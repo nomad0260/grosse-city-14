@@ -34,7 +34,7 @@ using Robust.Shared.Timing;
 
 namespace Content.Server._Grosse.Barnacle;
 
-public sealed class BarnacleSystem : EntitySystem
+public sealed partial class BarnacleSystem : EntitySystem
 {
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
@@ -273,7 +273,7 @@ public sealed class BarnacleSystem : EntitySystem
 
     private void OrphanChildren(EntityUid uid)
     {
-        if (!TryComp<TransformComponent>(uid, out var xform))
+        if (!TryComp(uid, out TransformComponent? xform))
             return;
 
         var coords = _transform.GetMapCoordinates(uid);
