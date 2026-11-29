@@ -38,6 +38,9 @@ namespace Content.IntegrationTests.Tests._Grosse;
 [TestOf(typeof(BarnacleSystem))]
 public sealed class BarnacleTest : GameTest
 {
+    private static readonly ProtoId<EmotePrototype> ScreamEmote = "Scream";
+    private static readonly ProtoId<EmotePrototype> GaspEmote = "Gasp";
+
     public override PoolSettings PoolSettings => PsDisconnected;
 
     [Test]
@@ -88,9 +91,9 @@ public sealed class BarnacleTest : GameTest
             Assert.That(speak.Cancelled, Is.True);
 
             var prototypes = server.ResolveDependency<IPrototypeManager>();
-            var scream = new BeforeEmoteEvent(human, prototypes.Index<EmotePrototype>("Scream"));
+            var scream = new BeforeEmoteEvent(human, prototypes.Index(ScreamEmote));
             ent.EventBus.RaiseLocalEvent(human, ref scream);
-            var gasp = new BeforeEmoteEvent(human, prototypes.Index<EmotePrototype>("Gasp"));
+            var gasp = new BeforeEmoteEvent(human, prototypes.Index(GaspEmote));
             ent.EventBus.RaiseLocalEvent(human, ref gasp);
             Assert.Multiple(() =>
             {
