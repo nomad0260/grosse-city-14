@@ -250,6 +250,11 @@ public abstract partial class SharedActionsSystem : EntitySystem
         DirtyField(ent, ent.Comp, nameof(ActionComponent.Enabled));
     }
 
+    public bool IsEnabled(Entity<ActionComponent?>? action)
+    {
+        return GetAction(action) is { } ent && ent.Comp.Enabled;
+    }
+
     #endregion
 
     #region Execution
