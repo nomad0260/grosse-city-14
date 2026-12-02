@@ -1,8 +1,11 @@
+using Content.Server._Grosse.ZLevels.Core.Components;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking.Rules;
 using Content.Server.Station.Components;
+using Content.Shared._Grosse.ZLevels.Core.Components;
 using Content.Shared.Station.Components;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Random;
 
 namespace Content.Server.Antag;
@@ -36,6 +39,9 @@ public sealed partial class AntagSpawnOnPrototypeSystem : GameRuleSystem<AntagSp
             }
         }
 
+        // Floors above and below the station. Markers on the station floor are handled separately.
+        var levelGrids = stations != null ? GetStationLevelGrids(stations) : null;
+
         var candidates = new List<EntityUid>();
         var query = EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var meta, out var xform))
@@ -43,7 +49,7 @@ public sealed partial class AntagSpawnOnPrototypeSystem : GameRuleSystem<AntagSp
             if (meta.EntityPrototype?.ID != ent.Comp.Prototype.Id)
                 continue;
 
-            if (!IsValidSpawn(xform, ent.Comp.StationOnly, stations))
+            if (!IsValidSpawn(xform, ent.Comp.StationOnly, stations, levelGrids))
                 continue;
 
             candidates.Add(uid);
@@ -68,7 +74,42 @@ public sealed partial class AntagSpawnOnPrototypeSystem : GameRuleSystem<AntagSp
         return stations;
     }
 
-    private bool IsValidSpawn(TransformComponent xform, bool stationOnly, HashSet<EntityUid>? stations)
+    private HashSet<EntityUid> GetStationLevelGrids(HashSet<EntityUid> stations)
+    {
+        var grids = new HashSet<EntityUid>();
+        var maps = EntityQueryEnumerator<GrosseZMapComponent, MapComponent>();
+        while (maps.MoveNext(out _, out var zMap, out var map))
+        {
+            // Depth 0 is the station floor. Its markers already count through station membership,
+            // and asteroids on that map do not. A floor above or below is the same station:
+            // every grid there can hold a marker, even several grids of the same size.
+            if (zMap.Depth == 0 || !BelongsToStation(zMap, stations))
+                continue;
+
+            var query = EntityQueryEnumerator<MapGridComponent, TransformComponent>();
+            while (query.MoveNext(out var uid, out _, out var xform))
+            {
+                if (xform.MapID == map.MapId)
+                    grids.Add(uid);
+            }
+        }
+
+        return grids;
+    }
+
+    private bool BelongsToStation(GrosseZMapComponent zMap, HashSet<EntityUid> stations)
+    {
+        foreach (var station in stations)
+        {
+            if (TryComp<GrosseStationZLevelsComponent>(station, out var levels)
+                && levels.ZNetworkEntity == zMap.NetworkUid)
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool IsValidSpawn(TransformComponent xform, bool stationOnly, HashSet<EntityUid>? stations, HashSet<EntityUid>? levelGrids)
     {
         if (xform.MapID == MapId.Nullspace)
             return false;
@@ -78,6 +119,10 @@ public sealed partial class AntagSpawnOnPrototypeSystem : GameRuleSystem<AntagSp
 
         if (xform.GridUid is not { } grid)
             return false;
+
+        // The spawn is the marker. Its grid counts when it is the station floor or a floor of that station.
+        if (levelGrids?.Contains(grid) ?? false)
+            return true;
 
         var station = CompOrNull<StationMemberComponent>(grid)?.Station ?? EntityUid.Invalid;
         return station != EntityUid.Invalid && stations!.Contains(station);

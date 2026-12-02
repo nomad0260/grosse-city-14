@@ -18,7 +18,10 @@ public sealed partial class AntagSpawnOnPrototypeComponent : Component
     public EntProtoId Prototype;
 
     /// <summary>
-    /// When true, only entities on a grid of a station with <c>StationEventEligibleComponent</c> are used.
+    /// When true, only markers on the station are used.
+    /// The station floor counts, and so does every floor above or below it:
+    /// each grid there can hold a marker, including several grids of the same size.
+    /// Asteroids on the station map do not.
     /// When false, any matching entity outside nullspace is used, including maps loaded by another rule.
     /// </summary>
     [DataField]

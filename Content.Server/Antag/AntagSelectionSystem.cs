@@ -680,8 +680,9 @@ public sealed partial class AntagSelectionSystem : GameRuleSystem<AntagSelection
         // If there's no valid position for us to be moved to, then just return the entity currently attached to the session.
         // We need a position to spawn a new entity so we can't spawn a new entity without a proper position.
         // Doesn't throw an error since for some antags this is intended behavior.
+        // A prototype spawn is a separate body, same as a nukie or wizard. Never reuse the crew member.
         if (!TryGetValidSpawnPosition(gameRule, prototype, out var coordinates, player))
-            return player.AttachedEntity;
+            return HasComp<AntagSpawnOnPrototypeComponent>(gameRule) ? null : player.AttachedEntity;
 
         if (TrySpawnAntagonist(gameRule, prototype, player, coordinates.Value, out var entity))
             return entity;
