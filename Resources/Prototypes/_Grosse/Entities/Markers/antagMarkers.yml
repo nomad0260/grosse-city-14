@@ -1,0 +1,24 @@
+- type: entity
+  id: BaseAntagMarker
+  parent: MarkerBase
+  suffix: Маркер Антагониста
+  abstract: true
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+
+- type: entity
+  id: SaboteurAntagMarker
+  name: метка саботеров
+  parent: BaseAntagMarker
+
+- type: entity
+  id: RebelCellLeaderAntagMarker
+  name: метка лидера ячейки сопротивления
+  parent: BaseAntagMarker
+
+- type: entity
+  id: BasicAntagMarker
+  name: базовая метка
+  parent: BaseAntagMarker

@@ -22,4 +22,4 @@
 #- type: startingGear
 #  id: SmugglerGear
 #  inhand:
-#    - SatchelThief
+#    - SmugglerBackpackEquip
