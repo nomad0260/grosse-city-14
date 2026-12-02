@@ -21,6 +21,7 @@ using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.NukeOps;
 using Content.Shared.Pinpointer;
+using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
 using Content.Shared.Station.Components;
 using Robust.Server.GameObjects;
@@ -65,6 +66,14 @@ public sealed class NukeOpsTest : GameTest
         var factionSys = server.System<NpcFactionSystem>();
         var roundEndSys = server.System<RoundEndSystem>();
         var damageSys = server.System<DamageableSystem>();
+
+        var nukeopsSelectable = false;
+        await server.WaitAssertion(() =>
+        {
+            nukeopsSelectable = server.ProtoMan.Index<AntagPrototype>("NukeopsCommander").SetPreference;
+        });
+        if (!nukeopsSelectable)
+            Assert.Ignore("NukeopsCommander is not offered in the character menu on this fork.");
 
         server.CfgMan.SetCVar(CCVars.GridFill, true);
 

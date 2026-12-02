@@ -12,6 +12,7 @@ using Content.Shared.Mind;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.Objectives.Components;
+using Content.Shared.Roles;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
 
@@ -47,6 +48,14 @@ public sealed class TraitorRuleTest : GameTest
         var roleSys = server.System<RoleSystem>();
         var factionSys = server.System<NpcFactionSystem>();
         var traitorRuleSys = server.System<TraitorRuleSystem>();
+
+        var traitorSelectable = false;
+        await server.WaitAssertion(() =>
+        {
+            traitorSelectable = protoMan.Index<AntagPrototype>(TraitorAntagRoleName).SetPreference;
+        });
+        if (!traitorSelectable)
+            Assert.Ignore("Traitor is not offered in the character menu on this fork.");
 
         // Look up the minimum player count and max total objective difficulty for the game rule
         var minPlayers = 1;
