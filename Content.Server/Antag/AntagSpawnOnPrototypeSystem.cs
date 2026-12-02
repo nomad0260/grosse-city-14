@@ -12,7 +12,7 @@ namespace Content.Server.Antag;
 /// Works for round-start selection and for rules that start during the round, because both ask
 /// for a location through <see cref="AntagSelectLocationEvent"/>.
 /// </summary>
-public sealed class AntagSpawnOnPrototypeSystem : GameRuleSystem<AntagSpawnOnPrototypeComponent>
+public sealed partial class AntagSpawnOnPrototypeSystem : GameRuleSystem<AntagSpawnOnPrototypeComponent>
 {
     [Dependency] private SharedTransformSystem _transform = default!;
 
