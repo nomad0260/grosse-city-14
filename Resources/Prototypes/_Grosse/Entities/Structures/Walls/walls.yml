@@ -239,6 +239,20 @@
       - id: WallConcreteCAC17
 
 - type: entity
+  parent: WallConcreteAC17
+  id: WallRedBrickC17
+  name: red brick wall
+  suffix: WallC17
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Walls/redkirpich.rsi
+  - type: Icon
+    sprite: _Grosse/Structures/Walls/redkirpich.rsi
+  - type: IconSmooth
+    key: kirpich
+    base: redkirpich
+
+- type: entity
   parent: BaseWallC17
   id: WallWoodenOakC17
   name: wooden oak wall

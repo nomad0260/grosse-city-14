@@ -42,6 +42,8 @@
   - type: Sprite
     snapCardinals: false
     noRot: true
+    offset: 0.0, 0.5
+    drawdepth: Mobs
     sprite: _Grosse/rsi/hlstaff/structure/ration-dispenser.rsi
     layers:
     - state: rationdispenser
@@ -61,3 +63,14 @@
     balance:
       CouponC17: 0
     refundAllowed: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,0.35,0.4,0.5"
+        density: 190
+        mask:
+        - BulletImpassable
+        layer:
+        - TabletopMachineLayer

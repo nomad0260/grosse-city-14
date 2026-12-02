@@ -12,8 +12,8 @@
     sprite: _Grosse/Structures/Walls/Half-Wall/wallbrick.rsi
     state: full
   - type: IconSmooth
-    enabled: false
-    mode: NoSprite
+    key: halfwall
+    base: wall
   - type: Cover
     shootThroughRadius: 1
 

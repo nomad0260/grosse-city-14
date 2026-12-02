@@ -1,6 +1,6 @@
 
 - type: entity
-  name: AKMS
+  name: AKM
   parent: BaseWeaponRifle
   id: WeaponAKMSRifleResistance
   suffix: Винтовка, Оружие 17
