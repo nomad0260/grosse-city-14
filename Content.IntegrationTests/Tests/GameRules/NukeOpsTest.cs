@@ -36,6 +36,7 @@ public sealed class NukeOpsTest : GameTest
 {
     private static readonly ProtoId<NpcFactionPrototype> SyndicateFaction = "Syndicate";
     private static readonly ProtoId<NpcFactionPrototype> NanotrasenFaction = "NanoTrasen";
+    private static readonly ProtoId<AntagPrototype> NukeopsCommanderAntag = "NukeopsCommander";
 
     public override PoolSettings PoolSettings => new()
     {
@@ -70,7 +71,7 @@ public sealed class NukeOpsTest : GameTest
         var nukeopsSelectable = false;
         await server.WaitAssertion(() =>
         {
-            nukeopsSelectable = server.ProtoMan.Index<AntagPrototype>("NukeopsCommander").SetPreference;
+            nukeopsSelectable = server.ProtoMan.Index(NukeopsCommanderAntag).SetPreference;
         });
         if (!nukeopsSelectable)
             Assert.Ignore("NukeopsCommander is not offered in the character menu on this fork.");
