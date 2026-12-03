@@ -15,6 +15,7 @@
     speciesOverride: Human
   - type: AntagSpawnOnPrototype
     prototype: SaboteurAntagMarker
+    stationOnly: false
 
 - type: entity
   parent: [ BaseTraitorRule, BaseRoundstartAntagRule ]
