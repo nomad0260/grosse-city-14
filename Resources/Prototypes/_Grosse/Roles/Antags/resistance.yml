@@ -17,6 +17,8 @@
   prefRoles:
   - ResistanceSaboteur
   startingGear: SaboteurGear
+  # BaseNukeops equips RoleSurvivalNukie. Saboteurs keep only SaboteurGear.
+  roleLoadout: []
   components:
   - type: NukeOperative
   - type: GrosseHeldGunBonus
