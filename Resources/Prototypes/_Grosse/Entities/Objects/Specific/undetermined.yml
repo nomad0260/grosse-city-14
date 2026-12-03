@@ -1,0 +1,33 @@
+- type: entity
+  id: SaboteurBackpackEquip
+  name: сумка снаряжения диверсанта
+  description: Вы снарядили эту сумку снаряжением еще на базе во время инструктажа. Осталось вспомнить что именно вы взяли.
+  parent: BaseItem
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/Back/Backpacks/green.rsi
+    state: icon
+  - type: ThiefUndeterminedBackpack
+    possibleSets:
+    - RebelTechSet
+    - RebelAssaulterSet
+    - RebelSupperterSet
+    maxSelectedSets: 1
+  - type: ActivatableUI
+    key: enum.ThiefBackpackUIKey.Key
+  - type: UserInterface
+    interfaces:
+      enum.ThiefBackpackUIKey.Key:
+        type: ThiefBackpackBoundUserInterface
+
+- type: entity
+  id: SmugglerBackpackEquip
+  name: сумка добра контрабандиста
+  description: В этой сумке то добро что вы собрали за длительное путешествие по пустошам. Осталось вспомнить что вы там собрали.
+  parent: SaboteurBackpackEquip
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/Back/Backpacks/backpack-gray.rsi
+  - type: ThiefUndeterminedBackpack
+    possibleSets:
+    - SmugglerGunsmithSet

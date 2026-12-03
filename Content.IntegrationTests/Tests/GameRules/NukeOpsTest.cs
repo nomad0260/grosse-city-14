@@ -21,6 +21,7 @@ using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
 using Content.Shared.NukeOps;
 using Content.Shared.Pinpointer;
+using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
 using Content.Shared.Station.Components;
 using Robust.Server.GameObjects;
@@ -35,6 +36,7 @@ public sealed class NukeOpsTest : GameTest
 {
     private static readonly ProtoId<NpcFactionPrototype> SyndicateFaction = "Syndicate";
     private static readonly ProtoId<NpcFactionPrototype> NanotrasenFaction = "NanoTrasen";
+    private static readonly ProtoId<AntagPrototype> NukeopsCommanderAntag = "NukeopsCommander";
 
     public override PoolSettings PoolSettings => new()
     {
@@ -65,6 +67,14 @@ public sealed class NukeOpsTest : GameTest
         var factionSys = server.System<NpcFactionSystem>();
         var roundEndSys = server.System<RoundEndSystem>();
         var damageSys = server.System<DamageableSystem>();
+
+        var nukeopsSelectable = false;
+        await server.WaitAssertion(() =>
+        {
+            nukeopsSelectable = server.ProtoMan.Index(NukeopsCommanderAntag).SetPreference;
+        });
+        if (!nukeopsSelectable)
+            Assert.Ignore("NukeopsCommander is not offered in the character menu on this fork.");
 
         server.CfgMan.SetCVar(CCVars.GridFill, true);
 

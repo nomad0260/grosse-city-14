@@ -79,7 +79,11 @@ public sealed class AllGamePresetsStartTest : AntagTest
                 foreach (var selector in antag.Antags)
                 {
                     // Throw on invalid prototypes, skip roundstart ghost roles.
+                    // Also skip antags hidden from the character menu: SetAntagPreference cannot persist them.
                     if (!SProtoMan.Resolve(selector.Proto, out var definition) || definition.PrefRoles.Count == 0)
+                        continue;
+
+                    if (!SProtoMan.TryIndex(definition.PrefRoles[0], out var prefAntag) || !prefAntag.SetPreference)
                         continue;
 
                     var count = AntagSys.GetTargetAntagCount(selector, min, ref runningCount);

@@ -129,28 +129,6 @@
     #- 3,3,5,3
 
 - type: entity
-  id: SaboteurBackpackEquip
-  name: сумка снаряжения диверсанта
-  description: This is where your favorite thief's supplies lie. Try to remember which ones.
-  parent: BaseItem
-  components:
-  - type: Sprite
-    sprite: _Grosse/Clothing/Back/Backpacks/green.rsi
-    state: icon
-  - type: ThiefUndeterminedBackpack
-    possibleSets:
-    - RebelTechSet
-    - RebelAssaulterSet
-    - RebelSupperterSet
-    maxSelectedSets: 1
-  - type: ActivatableUI
-    key: enum.ThiefBackpackUIKey.Key
-  - type: UserInterface
-    interfaces:
-      enum.ThiefBackpackUIKey.Key:
-        type: ThiefBackpackBoundUserInterface
-
-- type: entity
   parent: ClothingBackpackSatchelLeather
   id: ClothingBackpackSatchelLeatherC17
   suffix: City 14

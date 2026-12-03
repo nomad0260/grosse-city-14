@@ -1,0 +1,97 @@
+#region Саботерские сеты
+- type: thiefBackpackSet
+  id: RebelTechSet
+  name: Набор техника
+  description: Набор техника сопротивления, не обладает достаточной огневой мощью, но является незаменимым членом команды диверсантов, оснащен устройством взлома шифровок Альянса.
+  sprite:
+    sprite: Objects/Devices/communication.rsi
+    state: old-radio
+  content:
+    - MagazinePistolC17
+    - MagazinePistolC17
+    - MagazinePistolC17
+    - MagazinePistolSubMachineGun
+    - MagazinePistolSubMachineGun
+    - MedkitC17
+    - MedkitC17
+    - HealthvialC17
+    - HealthvialC17
+    - MultitoolResistancecC17
+    - WeaponPistolC17
+    - C4
+    - C4
+    - C4
+    - C4
+    - WeaponSubMachineGunC17
+    - ClothingOuterArmorCPC17
+
+- type: thiefBackpackSet
+  id: RebelAssaulterSet
+  name: Набор штурмовика
+  description: Набор штурмовика сопротивления, в отличии от остальных бойцов сопротивления, обладает базовыми знаниями CQC.
+  sprite:
+    sprite: _Grosse/rsi/Objects/Weapons/Guns/gunsx64/akms/big.rsi
+    state: icon
+  content:
+    - MagazinePistolC17
+    - MagazinePistolC17
+    - MagazinePistolC17
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - HealthvialC17
+    - HealthvialC17
+    - MedkitCombatFilled
+    - MedkitCombatFilled
+    - BookOfBaseCQC
+    - CombineGrenadeC17
+    - CombineGrenadeC17
+    - CombineGrenadeC17
+    - WeaponPistolC17
+    - WeaponAKMSRifleResistance
+    - ClothingOuterArmor6B13
+    - ClothingHeadHelmet6B7
+
+- type: thiefBackpackSet
+  id: RebelSupperterSet
+  name: Набор бойца поддержки
+  description: Набор бойца поддержки сопротивления, огромная огневая поддержка.
+  sprite:
+    sprite: _Grosse/rsi/Objects/Weapons/Guns/gunsx64/akms/big.rsi
+    state: icon
+  content:
+    - MagazineLightMachineGun762x39
+    - MagazineLightMachineGun762x39
+    - MagazineLightMachineGun762x39
+    - MagazineLightMachineGun762x39
+    - MagazineBoxMagnum
+    - MedkitC17
+    - MedkitC17
+    - MedkitC17
+    - MedkitC17
+    - MedkitC17
+    - MedkitC17
+    - MedkitCombatFilled
+    - MedkitCombatFilled
+    - WeaponRevolverInspector
+    - WeaponLightMachineGunRPD
+    - ClothingOuterArmorResistenceC17
+    - ClothingHeadjuggernautHelmetArmored
+
+#region смугглер сеты
+- type: thiefBackpackSet
+  id: SmugglerGunsmithSet
+  name: Набор оружейника
+  description: Набор подпольного "оружейника", делать оружие из хлама то еще дельце, но, вы уверены что данная авантюра не выйдет боком. Главное найти укромное местечко.
+  sprite:
+    sprite: _Grosse/Objects/Devices/workbench.rsi
+    state: icon
+  content:
+    - WeaponRevolverSelfmadeFilled
+    - AmmoBoxPistol
+    - SheetSteel
+    - SheetPlastic
+    - MaterialWoodPlank
+    - ClothingBackpackCampC17
