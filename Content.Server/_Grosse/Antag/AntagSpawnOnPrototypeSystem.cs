@@ -1,6 +1,7 @@
 using Content.Server._Grosse.ZLevels.Core.Components;
 using Content.Server.Antag.Components;
 using Content.Server.GameTicking.Rules;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Components;
 using Content.Shared._Grosse.ZLevels.Core.Components;
 using Content.Shared.Station.Components;
@@ -42,26 +43,64 @@ public sealed partial class AntagSpawnOnPrototypeSystem : GameRuleSystem<AntagSp
         // Floors above and below the station. Markers on the station floor are handled separately.
         var levelGrids = stations != null ? GetStationLevelGrids(stations) : null;
 
+        var candidates = FindPrototypeSpawns(ent.Comp.Prototype.Id, ent.Comp.StationOnly, stations, levelGrids);
+        if (candidates.Count == 0)
+        {
+            // A map with no marker, including the empty test station, still has a latejoin point.
+            candidates = FindLateJoinSpawns(ent.Comp.StationOnly, stations, levelGrids);
+            if (candidates.Count == 0)
+            {
+                Log.Warning($"Found no entities of prototype {ent.Comp.Prototype} or latejoin spawn points for {ToPrettyString(ent)}.");
+                return;
+            }
+
+            Log.Warning($"Found no entities of prototype {ent.Comp.Prototype} for {ToPrettyString(ent)}. Using a latejoin spawn point.");
+        }
+
+        args.Coordinates.Add(_transform.GetMapCoordinates(RobustRandom.Pick(candidates)));
+    }
+
+    private List<EntityUid> FindPrototypeSpawns(
+        string prototypeId,
+        bool stationOnly,
+        HashSet<EntityUid>? stations,
+        HashSet<EntityUid>? levelGrids)
+    {
         var candidates = new List<EntityUid>();
         var query = EntityQueryEnumerator<MetaDataComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var meta, out var xform))
         {
-            if (meta.EntityPrototype?.ID != ent.Comp.Prototype.Id)
+            if (meta.EntityPrototype?.ID != prototypeId)
                 continue;
 
-            if (!IsValidSpawn(xform, ent.Comp.StationOnly, stations, levelGrids))
+            if (!IsValidSpawn(xform, stationOnly, stations, levelGrids))
                 continue;
 
             candidates.Add(uid);
         }
 
-        if (candidates.Count == 0)
+        return candidates;
+    }
+
+    private List<EntityUid> FindLateJoinSpawns(
+        bool stationOnly,
+        HashSet<EntityUid>? stations,
+        HashSet<EntityUid>? levelGrids)
+    {
+        var candidates = new List<EntityUid>();
+        var query = EntityQueryEnumerator<SpawnPointComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var spawn, out var xform))
         {
-            Log.Warning($"Found no entities of prototype {ent.Comp.Prototype} for {ToPrettyString(ent)}.");
-            return;
+            if (spawn.SpawnType != SpawnPointType.LateJoin)
+                continue;
+
+            if (!IsValidSpawn(xform, stationOnly, stations, levelGrids))
+                continue;
+
+            candidates.Add(uid);
         }
 
-        args.Coordinates.Add(_transform.GetMapCoordinates(RobustRandom.Pick(candidates)));
+        return candidates;
     }
 
     private HashSet<EntityUid> GetEligibleStations()

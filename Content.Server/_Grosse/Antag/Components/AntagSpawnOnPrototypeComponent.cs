@@ -22,6 +22,7 @@ public sealed partial class AntagSpawnOnPrototypeComponent : Component
     /// The station floor counts, and so does every floor above or below it:
     /// each grid there can hold a marker, including several grids of the same size.
     /// Asteroids on the station map do not.
+    /// If no such marker exists, a latejoin spawn point is used instead.
     /// When false, any matching entity outside nullspace is used, including maps loaded by another rule.
     /// </summary>
     [DataField]

@@ -9,6 +9,7 @@ using Content.Server.Antag.Components;
 using Content.Server.GameTicking;
 using Content.Server.Mind;
 using Content.Server.Roles;
+using Content.Server.Spawners.Components;
 using Content.Server.Station.Systems;
 using Content.Shared.Antag;
 using Content.Shared.GameTicking;
@@ -139,6 +140,45 @@ public sealed class SaboteurSpawnTest : GameTest
             .ToArray();
         Assert.That(roles, Does.Contain(SaboteurMindRole));
         Assert.That(roles, Does.Not.Contain("MindRoleJob"));
+    }
+
+    [Test]
+    public async Task SaboteurWithoutMarkerUsesLateJoin()
+    {
+        var pair = Pair;
+        var server = pair.Server;
+        var entMan = server.EntMan;
+        var ticker = server.System<GameTicker>();
+        var mapSys = server.System<SharedMapSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var stationSys = server.System<StationSystem>();
+
+        await server.WaitPost(() =>
+        {
+            var stationMapId = mapSys.CreateMap();
+            var stationGrid = mapSys.CreateGridEntity(stationMapId);
+            FillGrid(mapSys, stationGrid);
+
+            var station = entMan.SpawnEntity(StationPrototype, MapCoordinates.Nullspace);
+            stationSys.AddGridToStation(station, stationGrid);
+
+            var lateJoin = entMan.SpawnEntity("SpawnPointLatejoin", new EntityCoordinates(stationGrid, new Vector2(2.5f, 0.5f)));
+            var job = entMan.SpawnEntity("SpawnPointAnyJob", new EntityCoordinates(stationGrid, new Vector2(0.5f, 0.5f)));
+            var lateJoinCoords = xformSys.GetMapCoordinates(lateJoin);
+            var jobCoords = xformSys.GetMapCoordinates(job);
+
+            var rule = ticker.AddGameRule(SaboteurRule);
+            var selection = entMan.GetComponent<AntagSelectionComponent>(rule);
+            var specifier = server.ProtoMan.Index(SaboteurSpecifier);
+            for (var i = 0; i < 10; i++)
+            {
+                var ev = new AntagSelectLocationEvent((rule, selection), specifier);
+                entMan.EventBus.RaiseLocalEvent(rule, ref ev);
+                Assert.That(ev.Coordinates, Has.Count.EqualTo(1));
+                Assert.That(ev.Coordinates[0], Is.EqualTo(lateJoinCoords));
+                Assert.That(ev.Coordinates[0], Is.Not.EqualTo(jobCoords));
+            }
+        });
     }
 
     private static void FillGrid(SharedMapSystem mapSys, Entity<MapGridComponent> grid)
