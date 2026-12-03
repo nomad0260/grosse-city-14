@@ -233,6 +233,18 @@ public record struct GetStoreEvent
     public Entity<StoreComponent>? Store;
 }
 
+// Grosse-edit-start
+/// <summary>
+/// Raised on a store so a listener can replace the balance shown in the UI
+/// with currency the buyer is holding.
+/// </summary>
+[ByRefEvent]
+public record struct StoreHeldCurrencyEvent(EntityUid User, StoreComponent Store)
+{
+    public Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>? Balance;
+}
+// Grosse-edit-end
+
 public sealed class CurrencyInsertAttemptEvent : CancellableEntityEventArgs
 {
     public readonly EntityUid User;

@@ -41,6 +41,18 @@ public sealed partial class NPCRetaliationSystem : EntitySystem
         TryRetaliate(ent, args.Source);
     }
 
+    // Grosse-edit-start: pack retaliation reads memories without touching the access-restricted field.
+    public bool HasHostileMemory(NPCRetaliationComponent component)
+    {
+        return component.AttackMemories.Count > 0;
+    }
+
+    public IEnumerable<EntityUid> GetRememberedHostiles(NPCRetaliationComponent component)
+    {
+        return component.AttackMemories.Keys;
+    }
+    // Grosse-edit-end
+
     public bool TryRetaliate(Entity<NPCRetaliationComponent> ent, EntityUid target)
     {
         // don't retaliate against inanimate objects.

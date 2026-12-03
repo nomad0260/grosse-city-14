@@ -1,0 +1,79 @@
+- type: entity
+  name: раздатчик рационов
+  id: MobRationVendorC17
+  parent: MobHuman
+  description: Ходит сам и торгует тем, что у покупателя в руках.
+  components:
+  - type: RandomHumanoidAppearance
+    randomizeName: false
+  - type: Loadout
+    prototypes:
+    - CitizenGear
+  - type: NpcFactionMember
+    factions:
+    - SimpleNeutral
+  - type: NPCRetaliation
+    attackMemoryLength: 10
+  - type: FactionException
+  - type: NpcPackRetaliation
+    group: RationVendor
+  - type: Tag
+    tags:
+    - RationVendorC17
+  - type: HTN
+    rootTask:
+      task: RationVendorCompound
+    blackboard:
+      IdleRange: !type:Single
+        5
+  - type: ActivatableUI
+    key: enum.StoreUiKey.Key
+  - type: Store
+    name: ration-vendor-store-name
+    categories:
+    - RationVendor
+    currencyWhitelist:
+    - CouponC17
+    balance:
+      CouponC17: 0
+    refundAllowed: false
+  - type: StorePayFromHands
+  - type: RationVendor
+    requiredTag: RationClientC17
+
+- type: entity
+  name: охрана выдачи
+  id: MobRationVendorGuardC17
+  parent: MobCombinePatrolUnitMelee
+  description: Держится у раздатчика и не бегает за убежавшим.
+  components:
+  - type: HTN
+    rootTask:
+      task: RationVendorGuardCompound
+    blackboard:
+      FollowCloseRange: !type:Single
+        1.5
+      FollowRange: !type:Single
+        2.5
+      MeleeRange: !type:Single
+        2.5
+  - type: NPCImprintingOnSpawnBehaviour
+    spawnFriendsSearchRadius: 8
+    whitelist:
+      tags:
+      - RationVendorC17
+  - type: NpcPackRetaliation
+    group: RationVendor
+    meleeReach: 2.5
+    holdLines:
+    - ration-vendor-guard-hold-1
+    - ration-vendor-guard-hold-2
+    - ration-vendor-guard-hold-3
+    - ration-vendor-guard-hold-4
+    - ration-vendor-guard-hold-5
+    - ration-vendor-guard-hold-6
+  - type: DatasetVocalizer
+    dataset: RationVendorGuardHoldLines
+  - type: Vocalizer
+    minVocalizeInterval: 1440m
+    maxVocalizeInterval: 1440m
