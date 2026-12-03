@@ -68,6 +68,15 @@
     - SelfmadeRevolverT1
 
 - type: entity
+  parent: WeaponRevolverSelfmade
+  id: WeaponRevolverSelfmadeFilled
+  components:
+  - type: RevolverAmmoProvider
+    proto: CartridgePistol
+    chambers: [ True, True, True, True, True ]
+    ammoSlots: [ null, null, null, null, null ]
+
+- type: entity
   name: самодельный револьвер
   parent: BaseWeaponRevolver
   id: WeaponRevolverSelfmadeT2
