@@ -1,14 +1,12 @@
+# Copy a concrete prototype and change three things for another squad:
+# the vendor tag, NpcPackRetaliation.group on every member, and Store categories / currency.
 - type: entity
-  name: раздатчик рационов
-  id: MobRationVendorC17
+  abstract: true
+  id: MobRationVendorBase
   parent: MobHuman
-  description: Ходит сам и торгует тем, что у покупателя в руках.
   components:
   - type: RandomHumanoidAppearance
     randomizeName: false
-  - type: Loadout
-    prototypes:
-    - CitizenGear
   - type: NpcFactionMember
     factions:
     - SimpleNeutral
@@ -16,10 +14,6 @@
     attackMemoryLength: 10
   - type: FactionException
   - type: NpcPackRetaliation
-    group: RationVendor
-  - type: Tag
-    tags:
-    - RationVendorC17
   - type: HTN
     rootTask:
       task: RationVendorCompound
@@ -30,22 +24,37 @@
     key: enum.StoreUiKey.Key
   - type: Store
     name: ration-vendor-store-name
-    categories:
-    - RationVendor
-    currencyWhitelist:
-    - CouponC17
-    balance:
-      CouponC17: 0
     refundAllowed: false
   - type: StorePayFromHands
   - type: RationVendor
     requiredTag: RationClientC17
 
 - type: entity
-  name: охрана выдачи
-  id: MobRationVendorGuardC17
+  name: раздатчик рационов
+  id: MobRationVendorC17
+  parent: MobRationVendorBase
+  description: Ходит сам и торгует тем, что у покупателя в руках.
+  components:
+  - type: Loadout
+    prototypes:
+    - CitizenGear
+  - type: Tag
+    tags:
+    - RationVendorC17
+  - type: NpcPackRetaliation
+    group: RationVendor
+  - type: Store
+    categories:
+    - RationVendor
+    currencyWhitelist:
+    - CouponC17
+    balance:
+      CouponC17: 0
+
+- type: entity
+  abstract: true
+  id: MobRationVendorGuardBase
   parent: MobCombinePatrolUnitMelee
-  description: Держится у раздатчика и не бегает за убежавшим.
   components:
   - type: HTN
     rootTask:
@@ -57,14 +66,9 @@
         2.5
       MeleeRange: !type:Single
         2.5
-  - type: NPCImprintingOnSpawnBehaviour
-    spawnFriendsSearchRadius: 8
-    whitelist:
-      tags:
-      - RationVendorC17
   - type: NpcPackRetaliation
-    group: RationVendor
     meleeReach: 2.5
+    leashRange: 8
     holdLines:
     - ration-vendor-guard-hold-1
     - ration-vendor-guard-hold-2
@@ -77,3 +81,70 @@
   - type: Vocalizer
     minVocalizeInterval: 1440m
     maxVocalizeInterval: 1440m
+
+- type: entity
+  name: охрана выдачи
+  id: MobRationVendorGuardC17
+  parent: MobRationVendorGuardBase
+  description: Держится у раздатчика и не бегает за убежавшим.
+  components:
+  - type: NPCImprintingOnSpawnBehaviour
+    spawnFriendsSearchRadius: 8
+    whitelist:
+      tags:
+      - RationVendorC17
+  - type: NpcPackRetaliation
+    group: RationVendor
+
+# Walks only inside FollowRange of its own spawn and shoots from there. No path to the target.
+- type: entity
+  abstract: true
+  id: MobRationVendorShooterBase
+  parent: MobCombinePatrolUnitRange
+  components:
+  - type: HTN
+    rootTask:
+      task: RationVendorShooterCompound
+    blackboard:
+      FollowCloseRange: !type:Single
+        1.5
+      FollowRange: !type:Single
+        3
+      RangedRange: !type:Single
+        10
+  - type: NPCImprintingOnSpawnBehaviour
+    follow: false
+    spawnFriendsSearchRadius: 8
+  - type: NpcPackRetaliation
+    anchorToSpawn: true
+    meleeReach: 3
+    leashRange: 3
+    hostileLeashRange: 0
+    requireLineOfSight: true
+    sightRange: 10
+    holdLines:
+    - ration-vendor-guard-hold-1
+    - ration-vendor-guard-hold-2
+    - ration-vendor-guard-hold-3
+    - ration-vendor-guard-hold-4
+    - ration-vendor-guard-hold-5
+    - ration-vendor-guard-hold-6
+  - type: DatasetVocalizer
+    dataset: RationVendorGuardHoldLines
+  - type: Vocalizer
+    minVocalizeInterval: 1440m
+    maxVocalizeInterval: 1440m
+
+- type: entity
+  name: стрелок выдачи
+  id: MobRationVendorShooterC17
+  parent: MobRationVendorShooterBase
+  description: Отходит не дальше трёх тайлов от места появления и стреляет только если видит цель.
+  components:
+  - type: NPCImprintingOnSpawnBehaviour
+    spawnFriendsSearchRadius: 8
+    whitelist:
+      tags:
+      - RationVendorC17
+  - type: NpcPackRetaliation
+    group: RationVendor

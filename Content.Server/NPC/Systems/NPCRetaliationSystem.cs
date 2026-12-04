@@ -70,6 +70,16 @@ public sealed partial class NPCRetaliationSystem : EntitySystem
         return true;
     }
 
+    // Grosse-edit-start: pack leash drops a chase without waiting out the memory.
+    public void ForgetHostile(Entity<NPCRetaliationComponent> ent, EntityUid target)
+    {
+        if (TryComp<FactionExceptionComponent>(ent, out var exception))
+            _npcFaction.DeAggroEntity((ent.Owner, exception), target);
+
+        ent.Comp.AttackMemories.Remove(target);
+    }
+    // Grosse-edit-end
+
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
@@ -84,7 +94,7 @@ public sealed partial class NPCRetaliationSystem : EntitySystem
                     continue;
 
                 _npcFaction.DeAggroEntity((uid, factionException), entity);
-                // TODO: should probably remove the AttackMemory, thats the whole point of the ValueList right??
+                retaliationComponent.AttackMemories.Remove(entity); // Grosse-edit: expired memory is no longer a chase
             }
         }
     }

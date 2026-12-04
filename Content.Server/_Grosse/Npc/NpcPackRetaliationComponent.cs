@@ -1,4 +1,5 @@
 using Robust.Shared.Localization;
+using Robust.Shared.Map;
 using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Server._Grosse.Npc;
@@ -22,6 +23,45 @@ public sealed partial class NpcPackRetaliationComponent : Component
 
     [DataField]
     public float MeleeReach = 2.5f;
+
+    /// <summary>
+    /// Drops the whole chase when this member wanders farther than this from its post.
+    /// The post is the protectee, unless <see cref="AnchorToSpawn"/> is set.
+    /// Zero disables that check.
+    /// </summary>
+    [DataField]
+    public float LeashRange = 8f;
+
+    /// <summary>
+    /// Keep this member inside <see cref="LeashRange"/> of the coordinates where it spawned.
+    /// </summary>
+    [DataField]
+    public bool AnchorToSpawn;
+
+    /// <summary>
+    /// Filled on map init when <see cref="AnchorToSpawn"/> is set.
+    /// </summary>
+    [DataField]
+    public EntityCoordinates SpawnAnchor;
+
+    /// <summary>
+    /// A remembered attacker farther than this from the protectee is forgotten.
+    /// Null uses <see cref="LeashRange"/>. Zero keeps the attacker no matter how far they ran.
+    /// </summary>
+    [DataField]
+    public float? HostileLeashRange;
+
+    /// <summary>
+    /// Forget an attacker this member cannot see from where it is standing.
+    /// </summary>
+    [DataField]
+    public bool RequireLineOfSight;
+
+    /// <summary>
+    /// How far <see cref="RequireLineOfSight"/> can see.
+    /// </summary>
+    [DataField]
+    public float SightRange = 10f;
 
     [DataField]
     public TimeSpan LineCooldown = TimeSpan.FromSeconds(8);
