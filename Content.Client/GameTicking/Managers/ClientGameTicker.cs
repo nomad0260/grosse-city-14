@@ -11,7 +11,7 @@ using Robust.Client.State;
 using Robust.Client.UserInterface;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Audio;
-using Content.Shared.GameTicking.Prototypes;
+using Content.Shared._Grosse.Lobby; // Grosse-edit
 
 namespace Content.Client.GameTicking.Managers
 {
@@ -29,7 +29,7 @@ namespace Content.Client.GameTicking.Managers
         [ViewVariables] public bool AreWeReady { get; private set; }
         [ViewVariables] public bool IsGameStarted { get; private set; }
         [ViewVariables] public ResolvedSoundSpecifier? RestartSound { get; private set; }
-        [ViewVariables] public ProtoId<LobbyBackgroundPrototype>? LobbyBackground { get; private set; }
+        [ViewVariables] public ProtoId<AnimatedLobbyScreenPrototype>? LobbyBackground { get; private set; } // Grosse-edit
         [ViewVariables] public bool DisallowedLateJoin { get; private set; }
         [ViewVariables] public string? ServerInfoBlob { get; private set; }
         [ViewVariables] public TimeSpan StartTime { get; private set; }
