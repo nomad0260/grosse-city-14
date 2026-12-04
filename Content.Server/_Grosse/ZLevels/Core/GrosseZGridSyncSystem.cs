@@ -100,7 +100,7 @@ public sealed partial class GrosseZGridSyncSystem : VirtualController
     }
     private void OnGridMoved(Entity<GrosseZGridComponent> ent, ref MoveEvent ev)
     {
-        if (_syncing || _inPhysicsTick)
+        if (_syncing || _inPhysicsTick || TerminatingOrDeleted(ent.Owner))
             return;
 
         if ((ev.NewPosition.Position - ev.OldPosition.Position).LengthSquared() < 1e-9f
