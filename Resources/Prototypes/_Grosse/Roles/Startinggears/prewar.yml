@@ -74,3 +74,13 @@
   equipment:
     jumpsuit: ClothingUniformPoliceMP
     shoes: ClothingShoesBootsJack
+
+- type: startingGear
+  id: PrewarFirefighterGear
+  equipment:
+    shoes: ClothingShoesBootsJack
+    outerClothing: ClothingOuterSuitFireFighterC17
+    suitstorage: OxygenTank
+    head: ClothingHeadHelmetFireFighterC17
+    gloves: ClothingHandsGlovesFireFighterC17
+    mask: ClothingMaskGasFireFighterC17

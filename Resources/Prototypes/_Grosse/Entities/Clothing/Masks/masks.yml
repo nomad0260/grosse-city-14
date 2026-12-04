@@ -189,3 +189,14 @@
     sprite: _Grosse/rsi/hlstaff/gasmask/cpsec.rsi
   - type: Clothing
     sprite: _Grosse/rsi/hlstaff/gasmask/cpsec.rsi
+
+- type: entity
+  parent: ClothingMaskGasAtmos
+  id: ClothingMaskGasFireFighterC17
+  name: пожарный противогаз
+  description: Противогаз с спец разьемом для кислородных баллонов.
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/Mask/firegasmask.rsi
+  - type: Clothing
+    sprite: _Grosse/Clothing/Mask/firegasmask.rsi

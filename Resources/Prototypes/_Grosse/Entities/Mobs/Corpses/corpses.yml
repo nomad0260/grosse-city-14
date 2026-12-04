@@ -137,3 +137,12 @@
       - PrewarPoliceMP2Gear
       - PrewarPoliceMP3Gear
       - PrewarPoliceMP4Gear
+
+- type: entity
+  parent: SalvageHumanCorpseC17
+  id: MobRandomPrewarFireFighterCorpseC17
+  suffix: Труп города 17, Довоенный Пожарный
+  components:
+  - type: Loadout
+    prototypes:
+      - PrewarFirefighterGear

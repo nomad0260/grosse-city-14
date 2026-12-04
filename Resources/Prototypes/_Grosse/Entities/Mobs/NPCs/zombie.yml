@@ -314,6 +314,20 @@
       - PrewarPoliceMP3Gear
       - PrewarPoliceMP4Gear
 
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedPrewarFireFighterZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби, Довоенный Пожарный
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: Loadout
+    prototypes:
+      - PrewarFirefighterGear
+
 #- type: entity
 #  id: MobHeadcrabedZombieSleep
 #  parent:

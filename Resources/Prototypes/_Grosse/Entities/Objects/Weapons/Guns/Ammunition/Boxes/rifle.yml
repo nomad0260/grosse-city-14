@@ -21,3 +21,30 @@
     size: Normal
     shape:
     - 0,0,1,1
+
+- type: entity
+  parent: AmmoBoxRifle
+  id: AmmoBoxSniper
+  name: sniper rounds box
+  components:
+  - type: Sprite
+    sprite: _Grosse/Objects/Weapons/Guns/Ammunition/Boxes/box54.rsi
+    layers:
+    - state: base
+      map: ["enum.GunVisualLayers.Base"]
+    - state: mag-1
+      map: ["enum.GunVisualLayers.Mag"]
+  - type: MagazineVisuals
+    magState: mag
+    steps: 3
+    zeroVisible: false
+  - type: BallisticAmmoProvider
+    capacity: 60
+    proto: CartridgeRifleLight762x54
+    whitelist:
+      tags:
+      - CartridgeRifle762x54
+  - type: Item
+    size: Normal
+    shape:
+    - 0,0,1,1

@@ -3,14 +3,14 @@
   path: /Textures/_Grosse/lobby.rsi
   state: lobby
 
-- type: animatedLobbyScreen
-  id: Hl2Dusk
-  path: /Textures/_Grosse/hl2_lobby_dusk.png
-
-- type: animatedLobbyScreen
-  id: Hl2Rain
-  path: /Textures/_Grosse/hl2_lobby_rain.png
-
-- type: animatedLobbyScreen
-  id: Hl2Combine
-  path: /Textures/_Grosse/hl2_lobby_combine.png
+#- type: animatedLobbyScreen
+#  id: Hl2Dusk
+#  path: /Textures/_Grosse/hl2_lobby_dusk.png
+#
+#- type: animatedLobbyScreen
+#  id: Hl2Rain
+#  path: /Textures/_Grosse/hl2_lobby_rain.png
+#
+#- type: animatedLobbyScreen
+#  id: Hl2Combine
+#  path: /Textures/_Grosse/hl2_lobby_combine.png

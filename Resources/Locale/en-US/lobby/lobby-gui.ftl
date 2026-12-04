@@ -67,7 +67,7 @@ lobby-tutorial-key-mouse = LMB
 lobby-tutorial-key-shift-mouse = Shift + LMB
 
 lobby-tutorial-basics-title = WHAT THIS IS
-lobby-tutorial-basics-intro = Grosse Alliance is a roleplay server for Space Station 14 set in the Half-Life 2 universe. The city here is called City 14, and it is laid out like City 17 from the original game. It is not a space station full of nuclear operatives and cultists.
+lobby-tutorial-basics-intro = Alliance: Grosse is a roleplay server for Space Station 14 set in the Half-Life 2 universe. The city here is called City 14, and it is laid out like City 17 from the original game. It is not a space station full of nuclear operatives and cultists.
 lobby-tutorial-basics-setting = The setting sets it apart at once. Instead of Nanotrasen and space there is the totalitarian Combine regime on Earth. Instead of a station there is a city split into sectors, with a train station, plazas and residential blocks.
 lobby-tutorial-basics-departments = The usual departments such as cargo, science and medbay are gone. Civil Protection keeps order, the Civil Workers Union hands out jobs, and everyone else lives as an ordinary citizen.
 lobby-tutorial-basics-death = This is hard roleplay with permanent death. A dead character does not come back to the same role in this round, and the only exceptions are special mechanics such as the refugee lottery.

@@ -95,3 +95,47 @@
     - SheetPlastic
     - MaterialWoodPlank
     - ClothingBackpackCampC17
+
+- type: thiefBackpackSet
+  id: SmugglerBotanicSet
+  name: Набор агронома
+  description: Набор подпольного "агронома", для любителей цветочков и выращивания агро-культур.
+  sprite:
+    sprite: _Grosse/Objects/Misc/meshok_pochv.rsi
+    state: meshokpochv3
+  content:
+    - HydroponicsToolMiniHoe
+    - HydroponicsToolClippers
+    - HydroponicsToolSpade
+    - HydroponicsToolHatchet
+    - ClothingBeltPlant
+    - AloeSeeds
+    - AppleSeeds
+    - TobaccoSeeds
+    - OrangeSeeds
+    - PotatoSeeds
+    - CannabisSeeds
+    - CabbageSeeds
+    - MeshokPochvC17
+    - MeshokPochvC17
+    - Bucket
+    - ClothingOuterApronBotanist
+    - ClothingHandsGlovesLeather
+    - ClothingBackpackCampC17
+
+- type: thiefBackpackSet
+  id: SmugglerSet
+  name: Набор контрабандиста
+  description: Набор "контрабандиста", ваша специальность это проносить всякую нелегальщину в места куда это протощить невозможно, а так же у вас есть все необходимое снаряжение для передвижение по пустошам.
+  sprite:
+    sprite: _Grosse/Objects/Weapons/Melee/product6x4.rsi
+    state: icon
+  content:
+    - StorageImplanterС17
+    - ClothingBackpackArmyC17
+    - ClothingBeltMilitaryWebbingC17
+    - CombatKnifeSovietC17
+    - WeaponPistolTTC17
+    - MagazinePistolPMC17
+    - MagazinePistolPMC17
+    - ClothingOuterArmor6B2

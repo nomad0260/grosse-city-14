@@ -26,7 +26,6 @@
 - type: startingGear
   id: CMBWorkerGear
   equipment:
-    jumpsuit: ClothingUniformJumpsuitCitizenC17
     shoes: ClothingShoesBootsWork
     id: UnionIDCardWorker
     outerClothing: ClothingOuterWorkerCMBC17

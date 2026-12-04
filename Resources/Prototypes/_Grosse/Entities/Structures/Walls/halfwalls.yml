@@ -16,6 +16,8 @@
     base: wall
   - type: Cover
     shootThroughRadius: 1
+  - type: Damageable
+    damageModifierSet: StructuralMetallic
 
 - type: entity
   parent: HalfWallBrickC17
@@ -96,3 +98,13 @@
     sprite: _Grosse/Structures/Walls/Half-Wall/wallpapergreen.rsi
   - type: Icon
     sprite: _Grosse/Structures/Walls/Half-Wall/wallpapergreen.rsi
+
+- type: entity
+  parent: HalfWallBrickC17
+  id: HalfWallRedBrickC17
+  name: red brick halfwall
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Walls/Half-Wall/wallredbrick.rsi
+  - type: Icon
+    sprite: _Grosse/Structures/Walls/Half-Wall/wallredbrick.rsi
