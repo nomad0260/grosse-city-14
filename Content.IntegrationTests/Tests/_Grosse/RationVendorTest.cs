@@ -36,7 +36,7 @@ namespace Content.IntegrationTests.Tests._Grosse;
 [TestFixture]
 public sealed class RationVendorTest : GameTest
 {
-    private static readonly ProtoId<TagPrototype> ClientTag = "TestRationClient";
+    private const string ClientTag = "TestRationClient";
     private const string PayId = "TestRationPay";
     private const string ProductId = "TestRationVendorProduct";
     private const string ListingId = "TestRationVendorListing";
