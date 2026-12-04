@@ -305,6 +305,7 @@ namespace Content.Client.Lobby
             Lobby!.TopServerType.Text = Loc.GetString(_pvp.LobbyEnabled
                 ? "ui-lobby-server-type-pvp"
                 : "ui-lobby-server-type-roleplay");
+            Lobby.ApplyLobbyScreen(_gameTicker.LobbyBackground); // Grosse-edit
         }
 
         private void UpdateNodeStatus()

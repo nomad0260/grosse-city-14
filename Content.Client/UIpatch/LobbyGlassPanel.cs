@@ -10,17 +10,16 @@ using Robust.Shared.Timing;
 
 namespace Content.Client.UIpatch;
 
+// Grosse-edit
 /// <summary>
-/// Translucent panel that shows a blurred copy of the animated lobby backdrop
-/// underneath its own screen rectangle. The blur is pre-baked at load time, so
-/// the client does not pay for a full-screen blur every frame.
+/// Translucent panel that samples the lobby backdrop under its own screen rectangle.
 /// </summary>
 public sealed class LobbyGlassPanel : Container
 {
     private static readonly Color DefaultTint = Color.FromHex("#080A0C").WithAlpha(0.58f);
     private static readonly Color DefaultEdge = Color.FromHex("#3A3E44").WithAlpha(0.35f);
 
-    public LobbyBackdrop? Backdrop { get; set; }
+    public AnimatedTextureRect? Backdrop { get; set; } // Grosse-edit
 
     public Color Tint { get; set; } = DefaultTint;
     public Color EdgeColor { get; set; } = DefaultEdge;
@@ -180,7 +179,7 @@ public sealed class LobbyGlassPanel : Container
         handle.DrawRect(new UIBox2(40f, 0f, 41f, MathF.Min(26f, span)), accent.WithAlpha(0.80f));
     }
 
-    private LobbyBackdrop? ResolveBackdrop()
+    private AnimatedTextureRect? ResolveBackdrop() // Grosse-edit
     {
         for (var p = Parent; p != null; p = p.Parent)
         {
@@ -197,68 +196,51 @@ public sealed class LobbyGlassPanel : Container
         return null;
     }
 
+    // Grosse-edit-start
     private void DrawBackdrop(DrawingHandleScreen handle, Vector2 size)
     {
         var backdrop = Backdrop!;
-        var view = backdrop.ViewSize;
+        var texture = backdrop.DisplayRect.Texture;
+        if (texture == null)
+            return;
+
+        var view = new Vector2(backdrop.PixelSize.X, backdrop.PixelSize.Y);
         if (view.X <= 0f || view.Y <= 0f)
             return;
 
-        var screenPosition = new Vector2(GlobalPixelPosition.X, GlobalPixelPosition.Y);
-        var zoom = backdrop.ViewZoom;
-        var pan = backdrop.ViewPan;
-        var fade = backdrop.BlurBlend;
-
-        var current = backdrop.CurrentBlurredTexture;
-        if (current != null)
-            DrawRegion(handle, current, screenPosition, size, view, zoom, pan, 1f);
-
-        var next = backdrop.NextBlurredTexture;
-        if (next == null || fade < 0f)
-            return;
-
-        DrawRegion(handle, next, screenPosition, size, view, zoom, pan, Easings.InOutQuad(fade));
+        var screenPosition = new Vector2(GlobalPixelPosition.X, GlobalPixelPosition.Y)
+                             - new Vector2(backdrop.GlobalPixelPosition.X, backdrop.GlobalPixelPosition.Y);
+        DrawCoverRegion(handle, texture, screenPosition, size, view);
     }
 
-    private static void DrawRegion(
+    /// <summary>
+    /// Same cover transform as <see cref="TextureRect.StretchMode.KeepAspectCovered"/>.
+    /// </summary>
+    private static void DrawCoverRegion(
         DrawingHandleScreen handle,
         Texture texture,
         Vector2 screenPosition,
         Vector2 size,
-        Vector2 view,
-        float zoom,
-        Vector2 pan,
-        float alpha)
+        Vector2 view)
     {
-        if (alpha <= 0.001f)
-            return;
-
         var textureSize = texture.Size;
         if (textureSize.X <= 0f || textureSize.Y <= 0f)
             return;
 
-        // Same cover transform as LobbyBackdrop.DrawCover.
-        var scale = MathF.Max(view.X / textureSize.X, view.Y / textureSize.Y) * zoom;
+        var scale = MathF.Max(view.X / textureSize.X, view.Y / textureSize.Y);
         var drawSize = textureSize * scale;
-        var overflow = drawSize - view;
-        var offset = -overflow * 0.5f + overflow * 0.5f * pan;
+        var offset = (view - drawSize) * 0.5f;
 
-        var uvTopLeft = (screenPosition - offset) / drawSize;
-        var uvBottomRight = (screenPosition + size - offset) / drawSize;
-
-        uvTopLeft = Vector2.Clamp(uvTopLeft, Vector2.Zero, Vector2.One);
-        uvBottomRight = Vector2.Clamp(uvBottomRight, Vector2.Zero, Vector2.One);
+        var uvTopLeft = Vector2.Clamp((screenPosition - offset) / drawSize, Vector2.Zero, Vector2.One);
+        var uvBottomRight = Vector2.Clamp((screenPosition + size - offset) / drawSize, Vector2.Zero, Vector2.One);
 
         var subRegion = new UIBox2(uvTopLeft * textureSize, uvBottomRight * textureSize);
         if (subRegion.Width <= 0f || subRegion.Height <= 0f)
             return;
 
-        handle.DrawTextureRectRegion(
-            texture,
-            new UIBox2(Vector2.Zero, size),
-            subRegion,
-            Color.White.WithAlpha(alpha));
+        handle.DrawTextureRectRegion(texture, new UIBox2(Vector2.Zero, size), subRegion);
     }
+    // Grosse-edit-end
 
     private void DrawTint(DrawingHandleScreen handle, Vector2 size)
     {

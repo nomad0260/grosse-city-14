@@ -8,8 +8,10 @@
     xmlns:widgets="clr-namespace:Content.Client.UserInterface.Systems.Chat.Widgets"
     xmlns:tut="clr-namespace:Content.Client._Grosse.Lobby.UI">
 
-    <!-- Задний фон — та же индустриальная сцена с медленным движением камеры -->
-    <combine:LobbyBackdrop Name="Background" Access="Public" VerticalExpand="True" HorizontalExpand="True" />
+    <!-- Задний фон: анимированный RSI или статичный кадр из прототипа animatedLobbyScreen. -->
+    <AnimatedTextureRect Name="Background" Access="Public"
+                         VerticalExpand="True" HorizontalExpand="True"
+                         MouseFilter="Ignore" RectClipContent="True" />
 
     <!-- Кинематографичный скрим: направленный градиент и виньетка -->
     <combine:LobbyScrim Name="Scrim" VerticalExpand="True" HorizontalExpand="True" />
