@@ -57,7 +57,7 @@ public sealed class RationVendorTest : GameTest
 
 - type: stack
   id: TestRationPay
-  name: test-ration-pay
+  name: stack-steel
   spawn: TestRationPay
   maxCount: 10
 
