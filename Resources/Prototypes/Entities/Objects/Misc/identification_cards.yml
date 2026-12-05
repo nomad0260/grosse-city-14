@@ -1322,6 +1322,14 @@
     - SyndicateAgent
     - Wizard
     - Xenoborg
+    #grosse-edit-start
+    - UnionBase
+    - UnionBaseSector
+    - UnionCPArmory
+    - UnionCP
+    - Engineering
+    - UnionAdmin
+    #grosse-edit-end
   - type: Tag #  Ignore Chameleon tags
     tags:
     - DoorBumpOpener
