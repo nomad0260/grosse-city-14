@@ -1,0 +1,253 @@
+# Copy a concrete prototype and change three things for another squad:
+# the vendor tag, NpcPackRetaliation.group on every member, and Store categories / currency.
+- type: entity
+  abstract: true
+  id: MobUndergroundBase
+  parent: MobHuman
+  components:
+  - type: Bloodstream
+    bloodlossThreshold: 0
+    bloodReferenceSolution:
+      reagents:
+      - ReagentId: Blood
+        Quantity: 50
+  - type: RandomHumanoidAppearance
+  - type: NpcFactionMember
+    factions:
+    - Criminal
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      100: Dead
+  - type: NpcPackRetaliation
+    group: RationVendor
+  - type: TriggerOnMobstateChange
+    keyOut: Dead
+    mobState:
+    - Dead
+  - type: TriggerOnSpawn
+    keyOut: GotRemoved
+  - type: TimerTrigger
+    popup: null
+    keysIn:
+    - GotRemoved
+  - type: AddComponentsOnTrigger
+    removeExisting: true
+    keysIn:
+    - timer
+    components:
+    - type: RemoveComponentsOnTrigger
+      keysIn:
+      - Dead
+      components:
+      - type: Hands
+    - type: AddComponentsOnTrigger
+      removeExisting: true
+      keysIn:
+      - Dead
+      components:
+      - type: Strippable
+
+  - type: RemoveComponentsOnTrigger
+    keysIn:
+    - GotRemoved
+    components:
+    - type: Strippable
+    - type: InteractionPopup
+    - type: Perishable
+
+- type: entity
+  name: диллер черного рынка
+  id: MobUndergroundDealerC17
+  parent: MobUndergroundBase
+  components:
+  - type: Loadout
+    prototypes:
+    - UndergroundDealerGear
+  - type: Tag
+    tags:
+    - RationVendorC17
+  - type: HTN
+    rootTask:
+      task: RationVendorCompound
+    blackboard:
+      IdleRange: !type:Single
+        5
+  - type: ActivatableUI
+    key: enum.StoreUiKey.Key
+  - type: NpcFactionMember
+    factions:
+    - SimpleNeutral
+  - type: NPCRetaliation
+    attackMemoryLength: 10
+  - type: FactionException
+  - type: NpcPackRetaliation
+    group: RationVendor
+    requiredTag: RationClientC17
+    recallLines:
+    - ration-vendor-recall-1
+    - ration-vendor-recall-2
+    - ration-vendor-recall-3
+    - ration-vendor-recall-4
+  - type: Store
+    name: ration-vendor-store-name
+    refundAllowed: false
+    categories:
+    - RationVendor
+    - WeaponBlackMarketC17
+    - ClothingBlackMarketC17
+    - GearBlackMarketC17
+    - AmmoBlackMarketC17
+    - MiscBlackMarketC17
+    currencyWhitelist:
+    - CouponC17
+    balance:
+      CouponC17: 0
+  - type: StorePayFromHands
+  - type: RationVendor
+    requiredTag: RationClientC17
+
+
+  - type: AddComponentsOnTrigger
+    removeExisting: true
+    keysIn:
+    - timer
+    components:
+    - type: RemoveComponentsOnTrigger
+      keysIn:
+      - Dead
+      components:
+      - type: Hands
+      - type: Store
+        name: ration-vendor-store-name
+        refundAllowed: false
+        categories:
+        - RationVendor
+        currencyWhitelist:
+        - CouponC17
+        balance:
+          CouponC17: 0
+      - type: StorePayFromHands
+      - type: RationVendor
+        requiredTag: RationClientC17
+      - type: ActivatableUI
+        key: enum.StoreUiKey.Key
+
+
+- type: entity
+  abstract: true
+  id: MobUndergroundGuardBase
+  parent: MobUndergroundBase
+  components:
+  - type: HTN
+    rootTask:
+      task: RationVendorGuardCompound
+    blackboard:
+      FollowCloseRange: !type:Single
+        1.5
+      FollowRange: !type:Single
+        2.5
+      MeleeRange: !type:Single
+        2.5
+  - type: NpcPackRetaliation
+    meleeReach: 2.5
+    leashRange: 8
+    holdLines:
+    - ration-vendor-guard-hold-1
+    - ration-vendor-guard-hold-2
+    - ration-vendor-guard-hold-3
+    - ration-vendor-guard-hold-4
+    - ration-vendor-guard-hold-5
+    - ration-vendor-guard-hold-6
+  - type: DatasetVocalizer
+    dataset: RationVendorGuardHoldLines
+  - type: Vocalizer
+    minVocalizeInterval: 1440m
+    maxVocalizeInterval: 1440m
+
+- type: entity
+  name: охранник черного рынка
+  id: MobUndergroundGuardC17
+  parent: MobUndergroundGuardBase
+  description: Держится у раздатчика и не бегает за убежавшим.
+  components:
+  - type: Loadout
+    prototypes:
+    - UndergroundGuardGear
+  - type: NPCImprintingOnSpawnBehaviour
+    spawnFriendsSearchRadius: 8
+    whitelist:
+      tags:
+      - RationVendorC17
+  - type: NpcPackRetaliation
+    group: RationVendor
+
+# Walks only inside FollowRange of its own spawn and shoots from there. No path to the target.
+- type: entity
+  abstract: true
+  id: MobUndergroundShooterBase
+  parent: MobUndergroundBase
+  components:
+  - type: HTN
+    rootTask:
+      task: RationVendorShooterCompound
+    blackboard:
+      FollowCloseRange: !type:Single
+        1.5
+      FollowRange: !type:Single
+        3
+      RangedRange: !type:Single
+        10
+  - type: NPCImprintingOnSpawnBehaviour
+    follow: false
+    spawnFriendsSearchRadius: 8
+    whitelist:
+      tags:
+      - RationVendorC17
+  - type: NpcPackRetaliation
+    anchorToSpawn: true
+    meleeReach: 3
+    leashRange: 3
+    hostileLeashRange: 0
+    requireLineOfSight: true
+    sightRange: 10
+    holdLines:
+    - ration-vendor-guard-hold-1
+    - ration-vendor-guard-hold-2
+    - ration-vendor-guard-hold-3
+    - ration-vendor-guard-hold-4
+    - ration-vendor-guard-hold-5
+    - ration-vendor-guard-hold-6
+  - type: DatasetVocalizer
+    dataset: RationVendorGuardHoldLines
+  - type: Vocalizer
+    minVocalizeInterval: 1440m
+    maxVocalizeInterval: 1440m
+
+- type: entity
+  name: стрелок черного рынка
+  id: MobUndergroundShooterC17
+  parent: MobUndergroundShooterBase
+  description: Отходит не дальше трёх тайлов от места появления и стреляет только если видит цель.
+  components:
+  - type: Loadout
+    prototypes:
+    - UndergroundGuardRangedGear
+  - type: SpawnOnTrigger
+    keysIn:
+    - Dead
+    proto: WeaponPistolC17
+
+- type: entity
+  name: стрелок тяжелый черного рынка
+  id: MobUndergroundHeavyShooterC17
+  parent: MobUndergroundShooterBase
+  description: Отходит не дальше трёх тайлов от места появления и стреляет только если видит цель.
+  components:
+  - type: Loadout
+    prototypes:
+    - UndergroundGuardRangedHeavyGear
+  - type: SpawnOnTrigger
+    keysIn:
+    - Dead
+    proto: WeaponAKMSRifleResistance

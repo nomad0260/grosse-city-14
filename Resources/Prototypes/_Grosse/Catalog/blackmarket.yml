@@ -1,0 +1,457 @@
+# Default stock only. The vendor reads whatever store categories its prototype lists.
+
+#region Food
+- type: listing
+  id: RationVendorMRE
+  name: ИРП
+  description: Коробка НАТОвского ИРП, мы нашли целую фуру набитую ими, так называемый лэнд-лиз.
+  productEntity: BoxMRE
+  cost:
+    CouponC17: 1
+  categories:
+  - RationVendor
+
+- type: listing
+  id: RationVendorVodka
+  name: ящик водки
+  description: Огненная вода что приносит счастье на короткий миг.
+  productEntity: BoxWoodenVodkaFillC17
+  cost:
+    CouponC17: 2
+  categories:
+  - RationVendor
+
+#region Weapon
+- type: listing
+  id: WeaponBlackMarketVendorCMBPistol
+  name: пистолет
+  description: Пистолет патруля Альянса, надежный и довольно удобный пистолет.
+  productEntity: WeaponPistolC17
+  cost:
+    CouponC17: 3
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorPistolPM
+  name: довоенный пистолет
+  description: Пистолет используемый еще в прошлой эпохе, до всего этого. Само устройство пистолета исправно, по крайней мере в этом вас убедил продавец.
+  productEntity: WeaponPistolPMC17
+  cost:
+    CouponC17: 2
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorRevolverColtPython
+  name: довоенный револьвер
+  description: Заморский револьвер, привезен во временна когда Россия открыла свои границы для беженцев с запада, в то время человечество объеденнилось против общего врага. Правда это не сильно то и помогло, за-то теперь этот револьвер можно купить на руинах России!
+  productEntity: WeaponRevolverColtPython
+  cost:
+    CouponC17: 3
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorPistolTT
+  name: старый довоенный пистолет
+  description: Очень старый экземпляр огнестрельного оружия, но все еще в рабочем состоянии.
+  productEntity: WeaponPistolTTC17
+  cost:
+    CouponC17: 2
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorSMGCMB
+  name: ПП
+  description: Пистолет-Пулемет патруля Альянса, вообще это HK MP-7, НАТОвский ПП, но с модификацией Альянса, местные оружейники так и не поняли что там Альянс изменил, но при повторной сборке кучность стрельбы упала. Видимо мы сломали его... Но он все еще стреляет.
+  productEntity: WeaponSubMachineGunC17
+  cost:
+    CouponC17: 4
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorAKM
+  name: AKM
+  description: АКМ, символ повстанческой деятельности.
+  productEntity: WeaponAKMSRifleResistance
+  cost:
+    CouponC17: 6
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorTOZ
+  name: ТОЗ
+  description: Охотничий дробовик, неубиваемая двухстволка.
+  productEntity: WeaponShotgunTOZ
+  cost:
+    CouponC17: 3
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorMosin
+  name: Мосинка
+  description: Мы когда обчищали армейские склады, нашли отдельное помещение под мосинки. Их настолько много производили в то время?
+  productEntity: WeaponRifleMosinka
+  cost:
+    CouponC17: 3
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorSPAS
+  name: SPAS-12
+  description: Дробовик добытый с трупа солдата Альянса, этот чудила в одиночку завалил несколько наших мордоворотов, а после когда мы начали снимать с него снаряжения, вовсе задушил бедолагу Олега. Так что вещь убойная.
+  productEntity: WeaponShotgun12CombineC17
+  cost:
+    CouponC17: 12
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorSVD
+  name: СВД
+  description: Общевойсковая снайперская винтовка первой армии мира. Вообще в наших рядах довольно много бывших военных, они расказывают что те даже после капитуляции продолжали бои. Ну, как бои, фронт поссыпался еще в первый час, а так, ударили и убежали. Наудивленее Альянс после капитуляции стал брать живыми.
+  productEntity: WeaponRifleSVD
+  cost:
+    CouponC17: 8
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorMosinSniper
+  name: Снайперская Мосинка
+  description: Снайперская вариация винтовки мосина и нет, это не просто мосинка с прицелом, тут из-за затвора прицел на обычную мосинку не поставишь, нужен особый затвор которые щас хрен найдешь, от чего и цена. Да, ты доплачиваешь за маленький кусок стали, самих прицелов у нас полно и мы цепляем их вообще ко всему.
+  productEntity: WeaponSniperMosinka
+  cost:
+    CouponC17: 6
+  categories:
+  - WeaponBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorAR2
+  name: АР2
+  description: Не знаю как повстанцы Лямбды их достают, но вот этот вариант мы подрезали у них, когда наши лутали заправку, наткнулись на отряд Лямбдовцев, а те взяли и открыли по нам огонь, прикинь, а наши что, взяли и настреляли их, прям вообще четко сработались что никого не потеряли, ну и там у одного из них была эта крошка.
+  productEntity: WeaponPulseRifleAR2C17
+  cost:
+    CouponC17: 20
+  conditions:
+  - !type:ListingLimitedStockCondition
+    stock: 1
+  categories:
+  - WeaponBlackMarketC17
+
+#region Ammo
+- type: listing
+  id: WeaponBlackMarketVendorPistolPMMag
+  name: магазин пистолета
+  description: Советский магазин от пистолета, 4 штуки.
+  productEntity: MeshokPMAmmoC17
+  icon: { sprite: /Textures/_Grosse/Objects/Weapons/Guns/Ammunition/pm_ammo.rsi, state: base }
+  cost:
+    CouponC17: 1
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorPistolCMBMag
+  name: магазин пистолета Альянса
+  description: Магазин Альянса, 2 штуки.
+  productEntity: MeshokCMBPistolAmmoC17
+  icon: { sprite: /Textures/_Grosse/Objects/Weapons/Guns/Ammunition/cmb_pistol_ammo.rsi, state: base }
+  cost:
+    CouponC17: 1
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorSMGMag
+  name: магазин пистолета-пулемета
+  description: Магазины для ПП, 2 штуки.
+  productEntity: MeshokSMGAmmoC17
+  icon: { sprite: /Textures/_Grosse/Objects/Weapons/Guns/Ammunition/smgmagSM.rsi, state: mag-5 }
+  cost:
+    CouponC17: 1
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorAKMag
+  name: магазин Калашникова
+  description: Магазин от калаша, пустой.
+  productEntity: MagazineRifleLightEmpty762x39
+  cost:
+    CouponC17: 1
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorMagnumSpeedloader
+  name: спид-лоадер магнума
+  description: 2 спид-лоадера под патрон магнума, с патронами!.
+  productEntity: MeshokMagnumAmmoC17
+  icon: { sprite: /Textures/Objects/Weapons/Guns/Ammunition/SpeedLoaders/Magnum/magnum_speed_loader.rsi, state: base }
+  cost:
+    CouponC17: 2
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorSVDMag
+  name: магазин от СВД
+  description: Магазин СВД с патронами.
+  productEntity: MagazineSVD
+  cost:
+    CouponC17: 2
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorMosinAmmo
+  name: обойма мосинки
+  description: Обойма от мосинки.
+  productEntity: SpeedLoaderLightRifle762x54
+  cost:
+    CouponC17: 1
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorAmmoBoxPistol
+  name: ящик патрон от пистолета
+  description: Целый ящик патрон, ого!.
+  productEntity: AmmoBoxPistol
+  cost:
+    CouponC17: 3
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorAmmoBoxRifle
+  name: ящик патрон для автомата
+  description: Целый ящик патрон, ого!.
+  productEntity: AmmoBoxRifle
+  cost:
+    CouponC17: 10
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorBoxMagnum
+  name: коробка патрон магнума
+  description: Коробочка с 12 патрон.
+  productEntity: MagazineBoxMagnum
+  cost:
+    CouponC17: 1
+  categories:
+  - AmmoBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorBoxLethalshot
+  name: коробка патрон для дробовика
+  description: Коробка с 16 патронами для дробовика. На качество не смотри, мы их сами делаем.
+  productEntity: BoxLethalshot
+  cost:
+    CouponC17: 1
+  categories:
+  - AmmoBlackMarketC17
+
+#region Clothing
+- type: listing
+  id: WeaponBlackMarketVendorArmor6B2
+  name: бронежилет 6Б2
+  description: Советский бронежилет, вроде бы еще не сильно прокис.
+  productEntity: ClothingOuterArmor6B2
+  cost:
+    CouponC17: 1
+  categories:
+  - ClothingBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorArmor6B13
+  name: бронежилет 6Б13
+  description: Новейший Российский общевойсковой бронежилет, его не успели всем раздать, но на складах их было достаточно.
+  productEntity: ClothingOuterArmor6B13
+  cost:
+    CouponC17: 2
+  categories:
+  - ClothingBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorArmor6B7
+  name: шлем 6Б7
+  description: Российский шлем для защиты пехоты от осколков.
+  productEntity: ClothingHeadHelmet6B7
+  cost:
+    CouponC17: 1
+  categories:
+  - ClothingBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorArmorRiotRu
+  name: шлем ПШ97
+  description: Российский полицейский шлем, входит в стандартное снаряжение для подавление митингов. Хорошо защищает от ударов.
+  productEntity: ClothingHeadHelmetRiotRU
+  cost:
+    CouponC17: 1
+  categories:
+  - ClothingBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorArmorTSH6
+  name: шлем ТШ-6
+  description: Тяжелый самопальный шлем, ласково названный ТШ-6, .
+  productEntity: ClothingHeadjuggernautHelmetArmored
+  cost:
+    CouponC17: 2
+  categories:
+  - ClothingBlackMarketC17
+
+#region Gear
+- type: listing
+  id: WeaponBlackMarketVendorStorageImplanterС17
+  name: инъектор "воровского кармана"
+  description: Шприц с жидкостью, который смягчает последствия использования естественных полостей человека для хранения в них вещей.
+  productEntity: StorageImplanterС17
+  cost:
+    CouponC17: 4
+  categories:
+  - GearBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorMilitaryWebbingC17
+  name: разгрузка "6Ш92"
+  description: Ременно-поясная система 6Ш92 Российской армии.
+  productEntity: ClothingBeltMilitaryWebbingC17
+  cost:
+    CouponC17: 1
+  categories:
+  - GearBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorSalvageWebbing
+  name: разгрузка
+  description: Ременно-поясная система.
+  productEntity: ClothingBeltSalvageWebbing
+  cost:
+    CouponC17: 2
+  categories:
+  - GearBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorBackpackArmyC17
+  name: армейский ранец
+  description: Армейский ранец Российской армии.
+  productEntity: ClothingBackpackArmyC17
+  cost:
+    CouponC17: 4
+  categories:
+  - GearBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorBackpackCampC17
+  name: походный рюкзак
+  description: Рюкзак для походов.
+  productEntity: ClothingBackpackCampC17
+  cost:
+    CouponC17: 2
+  categories:
+  - GearBlackMarketC17
+
+#region Misc
+- type: listing
+  id: WeaponBlackMarketVendorMetal
+  name: листы стали
+  description: 30 листов стали.
+  productEntity: SheetSteel
+  cost:
+    CouponC17: 2
+  categories:
+  - MiscBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorPlastic
+  name: пластик
+  description: 30 кусков пластика.
+  productEntity: SheetPlastic
+  cost:
+    CouponC17: 3
+  categories:
+  - MiscBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorPlank
+  name: доски
+  description: 30 досок.
+  productEntity: MaterialWoodPlank
+  cost:
+    CouponC17: 1
+  categories:
+  - MiscBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorPochvC17
+  name: мешок с почвой
+  description: Мешок с плодородной почвой, довольно редкая штука в наше время. Главное тут его не открывай, нереально воняет.
+  productEntity: MeshokPochvC17
+  cost:
+    CouponC17: 2
+  categories:
+  - MiscBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorHydroponic
+  name: ящик агронома
+  description: Ящик набитый вещами для создания своей плантации.
+  productEntity: BoxWoodenHydroponicFillC17
+  cost:
+    CouponC17: 2
+  categories:
+  - MiscBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorFarmer
+  name: ящик фермера
+  description: Ящик набитый семенами.
+  productEntity: BoxWoodenFarmerFillC17
+  cost:
+    CouponC17: 2
+  categories:
+  - MiscBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorCanisterС17
+  name: канистра
+  description: Пустая канистра.
+  productEntity: CanisterС17
+  cost:
+    CouponC17: 1
+  categories:
+  - MiscBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorCanisterWaterFullС17
+  name: канистра с водой
+  description: Канистра наполненная водой.
+  productEntity: CanisterWaterFullС17
+  cost:
+    CouponC17: 2
+  categories:
+  - MiscBlackMarketC17
+
+- type: listing
+  id: WeaponBlackMarketVendorCanisterFuelFullС17
+  name: канистра с топливом
+  description: Канистра наполненная топливом, это явно не 96.
+  productEntity: CanisterFuelFullС17
+  cost:
+    CouponC17: 2
+  categories:
+  - MiscBlackMarketC17

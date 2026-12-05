@@ -14,9 +14,6 @@
     - !type:HTNPrimitiveTask
       operator: !type:WaitOperator
         key: IdleTime
-  - tasks:
-    - !type:HTNCompoundTask
-      task: IdleCompound
 
 # Swing only when the enemy is already in melee range. No MoveTo, so a runner cannot pull the guard off the vendor.
 - type: htnCompound
@@ -61,7 +58,4 @@
         requireLOS: true
   - tasks:
     - !type:HTNCompoundTask
-      task: FollowCompound
-  - tasks:
-    - !type:HTNCompoundTask
-      task: IdleCompound
+      task: RangedCombatCompound

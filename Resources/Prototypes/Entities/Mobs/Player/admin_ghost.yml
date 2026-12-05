@@ -18,6 +18,7 @@
     - PreventAccessLogging
     - AllowBiomeLoading
     - NotGhostnadoWarpable
+    - RationClientC17 #grosse-edit
   - type: Input
     context: "aghost"
   - type: Ghost

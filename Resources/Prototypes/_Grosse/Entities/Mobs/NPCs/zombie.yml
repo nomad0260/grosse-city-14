@@ -32,6 +32,19 @@
   - type: HTN
     rootTask:
       task: SimpleHostileCompound
+    blackboard:
+      VisionRadius: !type:Single
+        40
+      AggroVisionRadius: !type:Single
+        40
+      NavClimb: !type:Bool
+        true
+      NavInteract: !type:Bool
+        true
+      NavPry: !type:Bool
+        true
+      NavSmash: !type:Bool
+        true
   - type: Prying
     pryPowered: !type:Bool
         true
@@ -76,6 +89,8 @@
     templateId: zombieC17
   - type: Sprite
     layers:
+    - state: human-template
+      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
     # Torso
     - map: [ "enum.HumanoidVisualLayers.Chest" ]
 
@@ -250,6 +265,14 @@
       - RefugeeHeavyGear6
       - RefugeeHeavyGear7
       - RefugeeHeavyGear8
+      - RefugeeGear
+      - RefugeeGear2
+      - RefugeeGear3
+      - RefugeeGear4
+      - RefugeeGear5
+      - RefugeeGear6
+      - RefugeeGear7
+      - RefugeeGear8
 
 - type: entity
   name: зомбированный

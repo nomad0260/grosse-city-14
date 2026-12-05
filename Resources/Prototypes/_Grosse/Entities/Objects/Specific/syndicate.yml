@@ -10,8 +10,8 @@
 
 - type: entity
   id: StorageImplanterС17
-  name: инъектор воровского кармана
-  description: Небольшой карман который помещается внутри вашего тела, довольно удобная штука.
+  name: инъектор "воровского кармана"
+  description: Шприц с жидкостью, который смягчает последствия использования естественных полостей человека для хранения в них вещей.
   parent: BaseImplantOnlyImplanterSyndi
   components:
   - type: Implanter
@@ -21,7 +21,7 @@
   parent: BaseSubdermalImplant
   id: StorageImplantС17
   name: воровской карман
-  description: Небольшой карман который помещается внутри вашего тела, довольно удобная штука.
+  description: Небольшой карман в который помещается внутри вашего тела, довольно удобная штука.
   categories: [ HideSpawnMenu ]
   components:
     - type: StorageImplant

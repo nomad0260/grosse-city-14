@@ -1,0 +1,94 @@
+- type: entity
+  id: MeshokPMAmmoC17
+  suffix: Патроны ПМ
+  parent: MeshokC17
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageFill
+      contents:
+        - id: MagazinePistolPMC17
+          amount: 4
+
+- type: entity
+  id: MeshokCMBPistolAmmoC17
+  suffix: Патроны Пистолета
+  parent: MeshokC17
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageFill
+      contents:
+        - id: MagazinePistolC17
+          amount: 2
+
+- type: entity
+  id: MeshokSMGAmmoC17
+  suffix: Патроны ПП
+  parent: MeshokC17
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageFill
+      contents:
+        - id: MagazinePistolSubMachineGun
+          amount: 2
+
+- type: entity
+  id: MeshokMagnumAmmoC17
+  suffix: Патроны Магнум
+  parent: MeshokC17
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageFill
+      contents:
+        - id: SpeedLoaderMagnum
+          amount: 2
+
+- type: entity
+  id: BoxWoodenVodkaFillC17
+  name: ящик водки
+  suffix: Водка
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: DrinkVodkaBottleFull
+          amount: 10
+        - id: DrinkShotGlass
+          amount: 4
+
+- type: entity
+  id: BoxWoodenHydroponicFillC17
+  name: ящик агронома
+  suffix: Гидропоника
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: HydroponicsToolHatchet
+        - id: HydroponicsToolSpade
+        - id: HydroponicsToolClippers
+        - id: HydroponicsToolMiniHoe
+        - id: ClothingHandsGlovesLeather
+        - id: Bucket
+
+- type: entity
+  id: BoxWoodenFarmerFillC17
+  name: ящик фермера
+  suffix: Ферма
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: AloeSeeds
+          amount: 2
+        - id: AppleSeeds
+          amount: 2
+        - id: OrangeSeeds
+          amount: 2
+        - id: TobaccoSeeds
+          amount: 2
+        - id: CannabisSeeds
+          amount: 2
+        - id: PotatoSeeds
+          amount: 2
+        - id: CabbageSeeds
+          amount: 2
