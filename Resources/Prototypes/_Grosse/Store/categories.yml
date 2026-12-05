@@ -2,3 +2,8 @@
   id: RationShop
   name: ration-store-category
   priority: 0
+
+- type: storeCategory
+  id: RationVendor
+  name: ration-vendor-category
+  priority: 0

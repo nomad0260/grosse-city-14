@@ -628,6 +628,10 @@ public abstract partial class SharedStrippableSystem : EntitySystem
         if (args.Handled || !args.Complex || args.Target == args.User)
             return;
 
+        // Grosse-edit: the ration vendor answers on this key. Stripping must not swallow it.
+        if (HasComp<Content.Shared._Grosse.Ration.RationVendorComponent>(uid))
+            return;
+
         if (TryOpenStrippingUi(args.User, (uid, component)))
             args.Handled = true;
     }
