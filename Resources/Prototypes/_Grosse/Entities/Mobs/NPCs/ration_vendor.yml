@@ -14,6 +14,11 @@
     attackMemoryLength: 10
   - type: FactionException
   - type: NpcPackRetaliation
+    recallLines:
+    - ration-vendor-recall-1
+    - ration-vendor-recall-2
+    - ration-vendor-recall-3
+    - ration-vendor-recall-4
   - type: HTN
     rootTask:
       task: RationVendorCompound

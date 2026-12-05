@@ -21,6 +21,13 @@ public sealed partial class NpcPackRetaliationComponent : Component
     [DataField]
     public List<LocId> HoldLines = new();
 
+    /// <summary>
+    /// Spoken by this member when a chase is dropped for being too far from the post.
+    /// The vendor carries these. Guards leave the list empty.
+    /// </summary>
+    [DataField]
+    public List<LocId> RecallLines = new();
+
     [DataField]
     public float MeleeReach = 2.5f;
 

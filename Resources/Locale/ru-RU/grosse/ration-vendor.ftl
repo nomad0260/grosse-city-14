@@ -12,6 +12,11 @@ ration-vendor-guard-hold-4 = Код 12. Объект под защитой, по
 ration-vendor-guard-hold-5 = Вижу отход. Остаюсь на посту.
 ration-vendor-guard-hold-6 = Центр, контакт сорван. Я на точке, погоню не веду.
 
+ration-vendor-recall-1 = Охрана, ко мне. За ним не бежать.
+ration-vendor-recall-2 = Назад к выдаче. Пусть бежит.
+ration-vendor-recall-3 = От поста не отходить. Погоню прекратить.
+ration-vendor-recall-4 = Хватит гнаться. Вернитесь.
+
 ent-MobRationVendorC17 = раздатчик рационов
     .desc = Ходит сам и торгует тем, что у покупателя в руках.
 ent-MobRationVendorGuardC17 = охрана выдачи

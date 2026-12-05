@@ -12,6 +12,11 @@ ration-vendor-guard-hold-4 = Code 12. Asset is covered. Do not pursue.
 ration-vendor-guard-hold-5 = I see him leaving. Staying on post.
 ration-vendor-guard-hold-6 = Dispatch, contact broken. I am on the point. No pursuit.
 
+ration-vendor-recall-1 = Guards, back to me. Do not chase him.
+ration-vendor-recall-2 = Back to the post. Let him run.
+ration-vendor-recall-3 = Do not leave the post. Call off the pursuit.
+ration-vendor-recall-4 = Enough chasing. Get back here.
+
 ent-MobRationVendorC17 = ration distributor
     .desc = Walks on his own and sells whatever the buyer is holding.
 ent-MobRationVendorGuardC17 = ration post guard

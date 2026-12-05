@@ -27,8 +27,12 @@ public sealed partial class NpcPackRetaliationSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ExamineSystemShared _examine = default!;
+    [Dependency] private HTNSystem _htn = default!;
+
+    private const string VendorLeashRange = "VendorLeashRange";
 
     private readonly Dictionary<(string Group, MapId Map), TimeSpan> _nextLine = new();
+    private readonly Dictionary<(string Group, MapId Map), TimeSpan> _nextRecall = new();
 
     public override void Initialize()
     {
@@ -40,6 +44,9 @@ public sealed partial class NpcPackRetaliationSystem : EntitySystem
 
     private void OnMapInit(Entity<NpcPackRetaliationComponent> ent, ref MapInitEvent args)
     {
+        // HostileLeashRange 0 means a shooter may fire past the post. Null uses LeashRange.
+        _npc.SetBlackboard(ent, VendorLeashRange, ent.Comp.HostileLeashRange ?? ent.Comp.LeashRange);
+
         if (!ent.Comp.AnchorToSpawn)
             return;
 
@@ -165,13 +172,14 @@ public sealed partial class NpcPackRetaliationSystem : EntitySystem
             follow = followed;
         }
 
-        if (!hasFollow && !pack.RequireLineOfSight)
+        if (!hasFollow && !pack.RequireLineOfSight && htn == null)
             return;
 
         var post = pack.AnchorToSpawn && pack.SpawnAnchor.IsValid(EntityManager) ? pack.SpawnAnchor : follow;
         var hasPost = pack.AnchorToSpawn && pack.SpawnAnchor.IsValid(EntityManager) || hasFollow;
         var memberLeft = hasPost && pack.LeashRange > 0f && !_transform.InRange(xform.Coordinates, post, pack.LeashRange);
         var hostileLeash = pack.HostileLeashRange ?? pack.LeashRange;
+        var droppedForDistance = false;
 
         foreach (var hostile in _retaliation.GetRememberedHostiles(retaliation).ToArray())
         {
@@ -181,7 +189,112 @@ public sealed partial class NpcPackRetaliationSystem : EntitySystem
             var hidden = pack.RequireLineOfSight && !_examine.InRangeUnOccluded(uid, hostile, pack.SightRange);
 
             if (!Exists(hostile) || memberLeft || hostileLeft || hidden)
+            {
                 _retaliation.ForgetHostile((uid, retaliation), hostile);
+                droppedForDistance |= memberLeft || hostileLeft;
+            }
         }
+
+        // Melee combat keeps steering at the target after the plan should have ended,
+        // because a follow plan is a worse branch than the stuck attack plan.
+        if (!droppedForDistance && !CombatLeftThePost(uid, follow, hasFollow, hostileLeash, memberLeft))
+            return;
+
+        AbandonPlan(uid);
+        if (droppedForDistance || memberLeft)
+            TrySayRecall(pack, xform.MapID, follow);
+    }
+
+    private bool CombatLeftThePost(
+        EntityUid uid,
+        EntityCoordinates follow,
+        bool hasFollow,
+        float hostileLeash,
+        bool memberLeft)
+    {
+        if (!TryGetCombatTarget(uid, out var target))
+            return false;
+
+        if (memberLeft)
+            return true;
+
+        return hasFollow
+            && hostileLeash > 0f
+            && !_transform.InRange(follow, Transform(target).Coordinates, hostileLeash);
+    }
+
+    private bool TryGetCombatTarget(EntityUid uid, out EntityUid target)
+    {
+        if (TryComp<NPCMeleeCombatComponent>(uid, out var melee) && melee.Target.IsValid())
+        {
+            target = melee.Target;
+            return true;
+        }
+
+        if (TryComp<NPCRangedCombatComponent>(uid, out var ranged) && ranged.Target.IsValid())
+        {
+            target = ranged.Target;
+            return true;
+        }
+
+        target = default;
+        return false;
+    }
+
+    private void AbandonPlan(EntityUid uid)
+    {
+        if (!TryComp<HTNComponent>(uid, out var htn) || htn.Plan == null)
+            return;
+
+        _htn.ShutdownTask(htn.Plan.CurrentOperator, htn.Blackboard, HTNOperatorStatus.Failed);
+        _htn.ShutdownPlan(htn);
+    }
+
+    private void TrySayRecall(NpcPackRetaliationComponent pack, MapId map, EntityCoordinates follow)
+    {
+        var key = (pack.Group, map);
+        if (_nextRecall.TryGetValue(key, out var next) && _timing.CurTime < next)
+            return;
+
+        if (!TryFindRecallSpeaker(pack.Group, map, follow, out var speaker, out var lines))
+            return;
+
+        _nextRecall[key] = _timing.CurTime + pack.LineCooldown;
+        var line = _random.Pick(lines);
+        _chat.TrySendInGameICMessage(speaker, Loc.GetString(line), InGameICChatType.Speak, false);
+    }
+
+    private bool TryFindRecallSpeaker(
+        string group,
+        MapId map,
+        EntityCoordinates follow,
+        out EntityUid speaker,
+        out List<LocId> lines)
+    {
+        if (follow.IsValid(EntityManager)
+            && TryComp<NpcPackRetaliationComponent>(follow.EntityId, out var anchored)
+            && anchored.Group == group
+            && anchored.RecallLines.Count > 0
+            && Transform(follow.EntityId).MapID == map)
+        {
+            speaker = follow.EntityId;
+            lines = anchored.RecallLines;
+            return true;
+        }
+
+        var query = EntityQueryEnumerator<NpcPackRetaliationComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var pack, out var xform))
+        {
+            if (pack.Group != group || xform.MapID != map || pack.RecallLines.Count == 0)
+                continue;
+
+            speaker = uid;
+            lines = pack.RecallLines;
+            return true;
+        }
+
+        speaker = default;
+        lines = new List<LocId>();
+        return false;
     }
 }

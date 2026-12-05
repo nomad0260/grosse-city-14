@@ -31,6 +31,9 @@
         - !type:TargetInRangePrecondition
           targetKey: Target
           rangeKey: MeleeRange
+        - !type:TargetNearAnchorPrecondition
+          targetKey: Target
+          rangeKey: VendorLeashRange
       operator: !type:MeleeOperator
         targetKey: Target
   - tasks:
