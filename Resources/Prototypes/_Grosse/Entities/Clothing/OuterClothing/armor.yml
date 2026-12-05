@@ -1,8 +1,7 @@
 - type: entity
-  abstract: true
   parent: [ClothingOuterBase, AllowSuitStorageClothing]
-  id: ClothingOuterEVASuitBaseC17
-  name: base EVA Suit
+  id: ClothingOuterBaseC17
+  abstract: true
   components:
   - type: PressureProtection
     highPressureMultiplier: 0.1
@@ -13,11 +12,21 @@
   - type: ClothingSpeedModifier
     walkModifier: 0.9
     sprintModifier: 0.9
-  - type: ClothingRequiredSlots
-    slots: [innerclothing]
   - type: HeldSpeedModifier
   - type: Item
     size: Huge
+  - type: Tag
+    tags:
+    - Hardsuit
+    - WhitelistChameleon
+
+- type: entity
+  parent: ClothingOuterBaseC17
+  id: ClothingOuterEVASuitBaseC17
+  abstract: true
+  components:
+  - type: ClothingRequiredSlots
+    slots: [innerclothing]
   - type: Tag
     tags:
     - TranshumanGear
@@ -207,83 +216,6 @@
     sprite: _Grosse/Clothing/OuterClothing/cphighcommand.rsi
   - type: Clothing
     sprite: _Grosse/Clothing/OuterClothing/cphighcommand.rsi
-
-- type: entity
-  parent: ClothingOuterEVASuitBaseC17
-  id: ClothingOuterWorkerCMBC17
-  name: CMB worker suit
-  description: На форме присутствует маркировка «CMB Worker Group 6». На груди заметна крупная «6», а под ней написано — «Бригада».
-  components:
-  - type: Sprite
-    sprite: _Grosse/Clothing/OuterClothing/workersuit.rsi
-    layers:
-    - state: icon
-    - state: icon-unshaded
-      shader: unshaded
-    - state: icon-shaded
-      shader: shaded
-    - state: icon-shaded
-      shader: shaded
-  - type: Clothing
-    sprite: _Grosse/Clothing/OuterClothing/workersuit.rsi
-    stripDelay: 5
-    unequipDelay: 5
-    equipDelay: 5
-    clothingVisuals:
-      outerClothing:
-      - state: equipped-OUTERCLOTHING
-      - state: unshaded
-        shader: unshaded
-      - state: shaded
-        shader: shaded
-      - state: shaded
-        shader: shaded
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.7
-        Slash: 0.7
-        Piercing: 0.8
-        Heat: 0.5
-        Shock: 0.5
-  - type: Storage
-    maxItemSize: Normal
-    defaultStorageOrientation: Vertical
-    grid:
-    - 0,0,5,1
-  - type: ContainerContainer
-    containers:
-      storagebase: !type:Container
-        ents: []
-  - type: UserInterface
-    interfaces:
-      enum.StorageUiKey.Key:
-        type: StorageBoundUserInterface
-  - type: ClothingSpeedModifier
-    walkModifier: 0.95
-    sprintModifier: 0.95
-
-- type: entity
-  parent: ClothingOuterWorkerCMBC17
-  id: ClothingOuterEngineerCMBC17
-  name: CMB engineer suit
-  description: На форме присутствует маркировка «CMB Engineer Group 2». На груди заметна крупная «2», а под ней написано — «Бригада».
-  components:
-  - type: Sprite
-    sprite: _Grosse/Clothing/OuterClothing/engineersuit.rsi
-  - type: Clothing
-    sprite: _Grosse/Clothing/OuterClothing/engineersuit.rsi
-
-- type: entity
-  parent: ClothingOuterWorkerCMBC17
-  id: ClothingOuterHeadCMBC17
-  name: CMB head suit
-  description: На форме присутствует маркировка «CMB Administration». На груди заметна крупная «Head».
-  components:
-  - type: Sprite
-    sprite: _Grosse/Clothing/OuterClothing/headsuit.rsi
-  - type: Clothing
-    sprite: _Grosse/Clothing/OuterClothing/headsuit.rsi
 
 - type: entity
   parent: ClothingOuterArmorBasic

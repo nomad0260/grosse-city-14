@@ -56,8 +56,3 @@
     sprite: _Grosse/Entities/Clothing/mvd/shoes.rsi
   - type: Clothing
     sprite: _Grosse/Entities/Clothing/mvd/shoes.rsi
-  - type: FootstepModifier
-    footstepSoundCollection:
-      collection: FootstepSoldier
-      params:
-        volume: -5

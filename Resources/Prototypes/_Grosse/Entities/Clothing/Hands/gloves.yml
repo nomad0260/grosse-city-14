@@ -1,0 +1,20 @@
+- type: entity
+  parent: ClothingHandsBase
+  id: ClothingHandsGlovesFireFighterC17
+  name: огнеупорные перчатки
+  description: Перчатки из плотной ткани для удержания реально горячих вещей, типо прехватки но более серьзные.
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/Gloves/firegloves.rsi
+  - type: Clothing
+    sprite: _Grosse/Clothing/Gloves/firegloves.rsi
+  - type: Fiber
+    fiberMaterial: fibers-durathread
+    fiberColor: fibers-black
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.95
+        Heat: 0.9
+        Cold: 0.9
+  - type: FingerprintMask

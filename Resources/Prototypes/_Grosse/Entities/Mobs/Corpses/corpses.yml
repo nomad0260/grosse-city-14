@@ -41,6 +41,17 @@
 
 - type: entity
   parent: SalvageHumanCorpseC17
+  id: MobRandomWorkerNotReadyCorpseC17
+  suffix: Труп города 17, Рабочий Не полный
+  components:
+  - type: Loadout
+    prototypes:
+    - CMBWorkerNotReadyGear
+    - CWUEngineer
+    - CMBWorkerMinerGear
+
+- type: entity
+  parent: SalvageHumanCorpseC17
   id: MobRandomRefugeeCorpseC17
   suffix: Труп города 17, Беженец, Вооруженый
   components:
@@ -91,3 +102,47 @@
   - type: Loadout
     prototypes:
       - CivilProtectionGear
+
+- type: entity
+  parent: SalvageHumanCorpseC17
+  id: MobRandomPrewarSoldierCorpseC17
+  suffix: Труп города 17, Довоенный Солдат
+  components:
+  - type: Loadout
+    prototypes:
+      - PrewarSoldierGear
+      - PrewarSoldier2Gear
+      - PrewarSoldier3Gear
+      - PrewarSoldier4Gear
+
+- type: entity
+  parent: SalvageHumanCorpseC17
+  id: MobRandomPrewarPoliceCorpseC17
+  suffix: Труп города 17, Довоенный Полицейский
+  components:
+  - type: Loadout
+    prototypes:
+      - PrewarPoliceGear
+      - PrewarPolice2Gear
+      - PrewarPolice3Gear
+
+- type: entity
+  parent: SalvageHumanCorpseC17
+  id: MobRandomPrewarPoliceMPCorpseC17
+  suffix: Труп города 17, Довоенный Внутренний Солдат
+  components:
+  - type: Loadout
+    prototypes:
+      - PrewarPoliceMPGear
+      - PrewarPoliceMP2Gear
+      - PrewarPoliceMP3Gear
+      - PrewarPoliceMP4Gear
+
+- type: entity
+  parent: SalvageHumanCorpseC17
+  id: MobRandomPrewarFireFighterCorpseC17
+  suffix: Труп города 17, Довоенный Пожарный
+  components:
+  - type: Loadout
+    prototypes:
+      - PrewarFirefighterGear

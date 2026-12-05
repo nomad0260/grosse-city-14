@@ -6,6 +6,7 @@ construction-insert-parts = детали
 construction-insert-gunpowder = порох
 construction-insert-round-blank = круглая заготовка
 construction-insert-meshok = мешок
+construction-insert-meshok-pochv = мешок почвы
 construction-insert-wooden-piece = деревянный заготовок
 construction-insert-revolver-t1 = самодельный револьвер Т1
 construction-insert-shotgun-t1 = самодельный дробовик Т1
@@ -13,3 +14,6 @@ construction-insert-smg-t1 = самодельный ПП Т1
 construction-insert-powercell-union = батарейка Альянса
 construction-insert-bolt-action-rifle = самодельная болтовка
 construction-insert-bolt-crossbow = болт арбалета
+
+construction-insert-cannabis = листья конопли
+construction-insert-tobacco = листья табака

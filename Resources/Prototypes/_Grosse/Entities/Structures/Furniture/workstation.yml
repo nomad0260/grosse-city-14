@@ -26,18 +26,18 @@
   - type: Damageable
     damageModifierSet: StructuralMetallic
   - type: Injurable
-    damageContainer: StructuralInorganic
+    damageContainer: Biological
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 10
+        damage: 20
       behaviors:
       - !type:SpawnEntitiesBehavior
         spawn:
           MaterialWoodPlank1:
-            min: 2
-            max: 5
+            min: 1
+            max: 2
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
 
@@ -79,3 +79,113 @@
     tags:
       - WorkBench
   - type: Appearance
+
+- type: entity
+  id: WorkStationDryerC17
+  name: деревянная сушилка
+  parent: WorkStationBase
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/mines.rsi
+    layers:
+    - state: support_beams
+  - type: Construction
+    graph: DryerC17
+    node: dryed
+  - type: Tag
+    tags:
+      - WorkBench
+
+- type: entity
+  id: WorkStationDryerCannabisC17
+  name: деревянная сушилка
+  parent: WorkStationBase
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/mines.rsi
+    layers:
+    - state: support_wall
+  - type: TriggerOnSpawn
+  - type: TimerTrigger
+    delay: 5
+    examinable: false
+    initialBeepDelay: 0
+    beepSound: null
+    popup: null
+  - type: RandomTimerTrigger
+    min: 60
+    max: 120
+  - type: DamageOnTrigger
+    keysIn:
+    - timer
+    damage:
+      types:
+        Asphyxiation: 1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 20
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Asphyxiation
+        damage: 1
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        offset: 0
+        spawn:
+          WorkStationDryerC17:
+            min: 1
+            max: 1
+          LeavesCannabisDried:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  id: WorkStationDryerTobaccoC17
+  parent: WorkStationDryerCannabisC17
+  components:
+  - type: Sprite
+    sprite: Objects/Decoration/mines.rsi
+    layers:
+    - state: support_wall
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 20
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTypeTrigger
+        damageType: Asphyxiation
+        damage: 1
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        offset: 0
+        spawn:
+          WorkStationDryerC17:
+            min: 1
+            max: 1
+          LeavesTobaccoDried:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+

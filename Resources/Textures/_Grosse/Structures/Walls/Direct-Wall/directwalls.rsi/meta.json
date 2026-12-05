@@ -1,0 +1,75 @@
+{
+    "version": 1,
+    "license": "Grosse Private Licence",
+    "copyright": "Made for Grosse-city-14 Project by alze_1",
+    "size": {
+        "x": 32,
+        "y": 64
+    },
+    "states": [
+        {
+            "name": "allianceAC",
+            "directions": 4
+        },
+        {
+            "name": "allianceB",
+            "directions": 4
+        },
+        {
+            "name": "beton",
+            "directions": 4
+        },
+        {
+            "name": "betona",
+            "directions": 4
+        },
+        {
+            "name": "betonb",
+            "directions": 4
+        },
+        {
+            "name": "betonc",
+            "directions": 4
+        },
+        {
+            "name": "betonca",
+            "directions": 4
+        },
+        {
+            "name": "glass",
+            "directions": 4
+        },
+        {
+            "name": "kirpich",
+            "directions": 4
+        },
+        {
+            "name": "kirpichmetall",
+            "directions": 4
+        },
+        {
+            "name": "kirpichpoloski",
+            "directions": 4
+        },
+        {
+            "name": "kirpichwallpapera",
+            "directions": 4
+        },
+        {
+            "name": "kirpichwallpaperb",
+            "directions": 4
+        },
+        {
+            "name": "kirpichwallpaperc",
+            "directions": 4
+        },
+        {
+            "name": "oakwall",
+            "directions": 4
+        },
+        {
+            "name": "reinforcedglass",
+            "directions": 4
+        }
+    ]
+}

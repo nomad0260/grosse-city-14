@@ -2,7 +2,9 @@
   id: MobHeadcrabNPC
   name: headcrab
   suffix: suppa Zombie
-  parent: SimpleSpaceMobBase
+  parent:
+  - MobBaseNpc
+  - BaseSlicingRefinable
   components:
     - type: ZombieImmune
     - type: TriggerOnMobstateChange
@@ -56,7 +58,13 @@
     - type: Butcherable
       spawned:
       - id: FoodMeatChicken
-        amount: 2
+        amount: 4
+    - type: ToolRefinable
+      sound: !type:SoundCollectionSpecifier
+        collection: gib
+      refineResult:
+      - id: FoodMeatChicken
+        amount: 1
     - type: DamageStateVisuals
       states:
         Alive:

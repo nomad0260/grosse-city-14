@@ -515,7 +515,7 @@
   id: SaboteurGear
   equipment:
     jumpsuit: ClothingUniformMilitaryRU
-    shoes: ClothingShoesBootsWork
+    shoes: ClothingShoesBootsJack
     belt: ClothingBeltSalvageWebbing
     back: ClothingBackpackArmyC17
     neck: ClothingNeckRebelBand
@@ -528,7 +528,7 @@
   id: Saboteur2Gear
   equipment:
     jumpsuit: ClothingUniformMilitaryRU
-    shoes: ClothingShoesBootsWork
+    shoes: ClothingShoesBootsJack
     belt: ClothingBeltSalvageWebbing
     back: ClothingBackpackArmyC17
     neck: ClothingNeckRebelBand

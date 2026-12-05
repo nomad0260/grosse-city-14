@@ -6,8 +6,17 @@
   components:
   - type: Sprite
     sprite: _Grosse/Clothing/OuterClothing/worker_coat.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
   - type: Clothing
     sprite: _Grosse/Clothing/OuterClothing/worker_coat.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: unshaded
+        shader: unshaded
   - type: Storage
     grid:
     - 0,0,0,1
@@ -21,8 +30,17 @@
   components:
   - type: Sprite
     sprite: _Grosse/Clothing/OuterClothing/engineer_coat.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
   - type: Clothing
     sprite: _Grosse/Clothing/OuterClothing/engineer_coat.rsi
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: unshaded
+        shader: unshaded
   - type: Storage
     grid:
     - 0,0,0,1
