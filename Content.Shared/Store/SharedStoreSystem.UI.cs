@@ -65,11 +65,29 @@ public abstract partial class SharedStoreSystem
             component.LastAvailableListings = GetAvailableListings(component.AccountOwner ?? user.Value, store, component).ToHashSet();
         }
 
-        //dictionary for all currencies, including 0 values for currencies on the whitelist
+        // Grosse-edit-start: a listener may replace the shown balance with currency in the buyer's hands.
+        Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>? inHands = null;
+        if (user != null)
+        {
+            var held = new StoreHeldCurrencyEvent(user.Value, component);
+            RaiseLocalEvent(store, ref held);
+            inHands = held.Balance;
+        }
+        // Grosse-edit-end
+
         Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2> allCurrency = new();
         foreach (var supported in component.CurrencyWhitelist)
         {
             allCurrency.Add(supported, FixedPoint2.Zero);
+
+            // Grosse-edit-start
+            if (inHands != null)
+            {
+                if (inHands.TryGetValue(supported, out var heldAmount))
+                    allCurrency[supported] = heldAmount;
+                continue;
+            }
+            // Grosse-edit-end
 
             if (component.Balance.TryGetValue(supported, out var value))
                 allCurrency[supported] = value;

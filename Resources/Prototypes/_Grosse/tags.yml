@@ -165,3 +165,9 @@
 
 - type: Tag
   id: TobaccoC17
+
+- type: Tag
+  id: RationClientC17
+
+- type: Tag
+  id: RationVendorC17

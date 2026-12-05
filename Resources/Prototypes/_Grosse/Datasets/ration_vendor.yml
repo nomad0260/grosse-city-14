@@ -1,0 +1,5 @@
+- type: localizedDataset
+  id: RationVendorGuardHoldLines
+  values:
+    prefix: ration-vendor-guard-hold-
+    count: 6
