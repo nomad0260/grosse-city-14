@@ -81,6 +81,9 @@
   - type: Vocalizer
     minVocalizeInterval: 1440m
     maxVocalizeInterval: 1440m
+  - type: NpcFactionMember
+    factions:
+    - SimpleNeutral
 
 - type: entity
   name: охрана выдачи
@@ -134,6 +137,9 @@
   - type: Vocalizer
     minVocalizeInterval: 1440m
     maxVocalizeInterval: 1440m
+  - type: NpcFactionMember
+    factions:
+    - SimpleNeutral
 
 - type: entity
   name: стрелок выдачи
