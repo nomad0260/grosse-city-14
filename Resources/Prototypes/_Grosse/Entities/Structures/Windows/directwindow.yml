@@ -11,8 +11,6 @@
     sprite: _Grosse/Structures/Walls/Direct-Wall/directwalls.rsi
     drawdepth: Mobs
   - type: Icon
-    sprite: _Grosse/Structures/Walls/Direct-Wall/directwalls.rsi
-    state: full
   - type: IconSmooth
     enabled: false
     mode: NoSprite

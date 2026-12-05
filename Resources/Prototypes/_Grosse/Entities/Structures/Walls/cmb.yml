@@ -16,7 +16,7 @@
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceA
 
 - type: entity
@@ -59,7 +59,7 @@
   - type: Icon
     sprite: _Grosse/Structures/Walls/allianceA.rsi
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceA
 
 - type: entity
@@ -73,7 +73,7 @@
   - type: Icon
     sprite: _Grosse/Structures/Walls/allianceAC.rsi
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceAC
 
 - type: entity
@@ -87,7 +87,7 @@
   - type: Icon
     sprite: _Grosse/Structures/Walls/allianceAD.rsi
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceAD
 
 - type: entity
@@ -101,7 +101,7 @@
   - type: Icon
     sprite: _Grosse/Structures/Walls/allianceAE.rsi
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceAE
 
 - type: entity
@@ -144,7 +144,7 @@
   - type: Icon
     sprite: _Grosse/Structures/Walls/allianceB.rsi
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceB
 
 - type: entity
@@ -158,7 +158,7 @@
   - type: Icon
     sprite: _Grosse/Structures/Walls/allianceBC.rsi
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceBC
 
 - type: entity
@@ -172,7 +172,7 @@
   - type: Icon
     sprite: _Grosse/Structures/Walls/allianceBD.rsi
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceBD
 
 - type: entity
@@ -186,7 +186,7 @@
   - type: Icon
     sprite: _Grosse/Structures/Walls/allianceBE.rsi
   - type: IconSmooth
-    key: walls
+    key: wallscmb
     base: allianceBE
 
 

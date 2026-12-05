@@ -35,9 +35,6 @@
   - type: Sprite
     sprite: _Grosse/Structures/Walls/Direct-Wall/directwalls.rsi
     drawdepth: Mobs
-  - type: Icon
-    sprite: _Grosse/Structures/Walls/Direct-Wall/directwalls.rsi
-    state: full
   - type: IconSmooth
     enabled: false
     mode: NoSprite
@@ -232,8 +229,9 @@
   - type: Transform
     anchored: true
   - type: Damageable
-    damageContainer: Inorganic
     damageModifierSet: FlimsyMetallic
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: Appearance
   - type: AnimationPlayer
 
@@ -273,9 +271,6 @@
         !type:DamageTrigger
         damage: 50
       behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          path: /Audio/Effects/metalbreak.ogg
       - !type:SpawnEntitiesBehavior
         spawn:
           PartRodMetal1:
@@ -291,9 +286,6 @@
   components:
   - type: Occluder
     boundingBox: "-0.5,-0.5,0.5,0.5"
-  - type: Icon
-    sprite: _Grosse/Structures/Walls/Direct-Wall/soviet.rsi
-    state: icon_straight
   - type: Sprite
     layers:
     - state: straight
@@ -347,9 +339,6 @@
   id: FenceBetonEnd
   suffix: WallC17, конец, эта хуйня будет переспрайчена когданибудь
   components:
-  - type: Icon
-    sprite: _Grosse/Structures/Walls/Direct-Wall/soviet.rsi
-    state: icon_end
   - type: Sprite
     layers:
     - state: end
