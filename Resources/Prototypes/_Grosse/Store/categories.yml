@@ -32,3 +32,11 @@
   id: MiscBlackMarketC17
   name: ration-vendor-misc-black
   priority: 0
+
+# Rebel radio
+
+- type: storeCategory
+  id: RebelBundlesC17
+  name: Наборы
+  priority: 0
+

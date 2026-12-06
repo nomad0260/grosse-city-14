@@ -18,10 +18,10 @@
   id: NanoTrasen
   hostile:
   - SimpleHostile
-  - Syndicate
+  #- Syndicate #Grosse-edit
   - Xeno
   - Zombie
-  - Revolutionary
+  #- Revolutionary #Grosse-edit
   - Dragon
   - AllHostile
   - Wizard
@@ -77,10 +77,10 @@
 - type: npcFaction
   id: Syndicate
   hostile:
-  - NanoTrasen
+  #- NanoTrasen #Grosse-edit
   - SimpleHostile
   - Xeno
-  - PetsNT
+  #- PetsNT #Grosse-edit
   - Zombie
   - Dragon
   - AllHostile
@@ -127,7 +127,7 @@
 - type: npcFaction
   id: Revolutionary
   hostile:
-  - NanoTrasen
+  #- NanoTrasen #Grosse-edit
   - Zombie
   - SimpleHostile
   - Dragon

@@ -316,10 +316,10 @@
 
 #region Gear
 - type: listing
-  id: WeaponBlackMarketVendorStorageImplanterС17
+  id: WeaponBlackMarketVendorStorageImplanterC17
   name: инъектор "воровского кармана"
   description: Шприц с жидкостью, который смягчает последствия использования естественных полостей человека для хранения в них вещей.
-  productEntity: StorageImplanterС17
+  productEntity: StorageImplanterC17
   cost:
     CouponC17: 4
   categories:
@@ -427,31 +427,100 @@
   - MiscBlackMarketC17
 
 - type: listing
-  id: WeaponBlackMarketVendorCanisterС17
+  id: WeaponBlackMarketVendorCanisterC17
   name: канистра
   description: Пустая канистра.
-  productEntity: CanisterС17
+  productEntity: CanisterC17
   cost:
     CouponC17: 1
   categories:
   - MiscBlackMarketC17
 
 - type: listing
-  id: WeaponBlackMarketVendorCanisterWaterFullС17
+  id: WeaponBlackMarketVendorCanisterWaterFullC17
   name: канистра с водой
   description: Канистра наполненная водой.
-  productEntity: CanisterWaterFullС17
+  productEntity: CanisterWaterFullC17
   cost:
     CouponC17: 2
   categories:
   - MiscBlackMarketC17
 
 - type: listing
-  id: WeaponBlackMarketVendorCanisterFuelFullС17
+  id: WeaponBlackMarketVendorCanisterFuelFullC17
   name: канистра с топливом
   description: Канистра наполненная топливом, это явно не 96.
-  productEntity: CanisterFuelFullС17
+  productEntity: CanisterFuelFullC17
   cost:
     CouponC17: 2
   categories:
   - MiscBlackMarketC17
+
+#region Повстанцы
+
+- type: listing
+  id: RebelBundleWeaponC17
+  name: набор вооружения
+  description: Набор вооружения состоящий из 2 смг и 2 пистолетов.
+  productEntity: BoxWoodenWeaponsFillC17
+  icon: { sprite: /Textures/_Grosse/Objects/Weapons/Guns/SMGs/smg/big.rsi, state: icon }
+  cost:
+    RebelCoupon: 2
+  categories:
+  - RebelBundlesC17
+
+- type: listing
+  id: RebelBundleAmmoC17
+  name: набор боеприпас
+  description: Набор боеприпас состоящий из 2 магазинов смг, 2 магазинов пистолетов и 4 ящика патрон пистолетных патрон.
+  productEntity: BoxWoodenAmmoFillC17
+  icon: { sprite: /Textures/_Grosse/Objects/Weapons/Guns/Ammunition/Boxes/box9mm.rsi, state: icon }
+  cost:
+    RebelCoupon: 1
+  categories:
+  - RebelBundlesC17
+
+- type: listing
+  id: RebelBundleMaterialC17
+  name: набор материалов
+  description: Набор материалов из 90 досок, 60 стали и целых 10 пластика!
+  productEntity: BoxWoodenMaterialBundleFillC17
+  icon: { sprite: /Textures/Objects/Materials/materials.rsi, state: wood_3 }
+  cost:
+    RebelCoupon: 1
+  categories:
+  - RebelBundlesC17
+
+- type: listing
+  id: RebelBundleMREC17
+  name: набор припасов
+  description: Набор ИРП войск НАТО, они... вообще я слышал что у них еда по лучше, но это не так.
+  productEntity: BoxWoodenMREBundleFillC17
+  icon: { sprite: /Textures/Objects/Consumable/Drinks/mreflask.rsi, state: icon }
+  cost:
+    RebelCoupon: 1
+  categories:
+  - RebelBundlesC17
+
+- type: listing
+  id: RebelBundleMedC17
+  name: набор медикоментов
+  description: Набор медикоментов.
+  productEntity: BoxWoodenHealthBundleFillC17
+  icon: { sprite: /Textures/Objects/Specific/Medical/firstaidkits.rsi, state: firstaid }
+  cost:
+    RebelCoupon: 1
+  categories:
+  - RebelBundlesC17
+
+- type: listing
+  id: RebelBundleHeavyWeaponC17
+  name: набор тяжелого вооружения
+  description: Набор тяжелого вооружение, включает в себя 1 пкм, 1 свд и патроны к ним.
+  productEntity: BoxWoodenheavyWeaponBundleFillC17
+  icon: { sprite: /Textures/_Grosse/Objects/Weapons/Guns/LMGs/pkm/big.rsi, state: icon }
+  cost:
+    RebelCoupon: 5
+  categories:
+  - RebelBundlesC17
+

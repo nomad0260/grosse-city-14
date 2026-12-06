@@ -15,7 +15,7 @@
     steps: 3
     zeroVisible: false
   - type: BallisticAmmoProvider
-    capacity: 60
+    capacity: 90
     proto: CartridgeRifleLight762x39
   - type: Item
     size: Normal

@@ -83,7 +83,6 @@
   - type: FactionException
   - type: NpcPackRetaliation
     group: RationVendor
-    requiredTag: RationClientC17
     recallLines:
     - ration-vendor-recall-1
     - ration-vendor-recall-2

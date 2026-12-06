@@ -1,0 +1,25 @@
+- type: entity
+  categories: [ HideSpawnMenu, Spawner ]
+  parent: BaseAntagSpawner
+  id: SpawnPointGhostCellLeader
+  components:
+  - type: GhostRole
+    name: Лидер Ячейки Сопротивления
+    description: Лидер ячейки сопротивления
+    mindRoles:
+    - MindRoleResistanceRole
+  - type: Sprite
+    layers:
+    - state: green
+
+- type: entity
+  categories: [ HideSpawnMenu, Spawner ]
+  parent: SpawnPointLoneNukeOperative
+  id: SpawnPointSaboteur
+  components:
+  - type: GhostRole
+    name: roles-antag-resistance-saboteur-name
+    description: roles-antag-resistance-saboteur-objective
+    rules: ghost-role-information-rules-team-antagonist
+    mindRoles:
+    - MindRoleSaboteur

@@ -1,6 +1,6 @@
 - type: entity
   parent: [ SolutionLarge, DrinkBaseMaterialStrongPlastic, DrinkBase ]
-  id: CanisterС17
+  id: CanisterC17
   name: канистра бензина
   description: Старая канистра для бензина, от сюда не понятно что в ней... Постой, может она  вообще пустая?
   components:
@@ -26,8 +26,8 @@
       Plastic: 50
 
 - type: entity
-  parent: CanisterС17
-  id: CanisterWaterFullС17
+  parent: CanisterC17
+  id: CanisterWaterFullC17
   suffix: Full Water
   components:
   - type: Solution
@@ -37,8 +37,8 @@
         Quantity: 1200
 
 - type: entity
-  parent: CanisterС17
-  id: CanisterFuelFullС17
+  parent: CanisterC17
+  id: CanisterFuelFullC17
   suffix: Full Fuel
   components:
   - type: Solution

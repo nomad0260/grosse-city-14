@@ -34,3 +34,7 @@ ent-SpawnMobRationVendorGuardC17 = спавнер охраны выдачи
     .desc = Ставит охранника рядом с раздатчиком.
 ent-SpawnMobRationVendorShooterC17 = спавнер стрелка выдачи
     .desc = Ставит стрелка рядом с раздатчиком.
+
+rebel-radio-get-out = Прием, кто это на связи? Сообщите коды авторизации.
+rebel-radio-mindshield = Пшшш, что говоришь? Пшшш, а?
+rebel-store-name = Сопротивление

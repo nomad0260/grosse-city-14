@@ -43,3 +43,48 @@
   components:
   - type: Stack
     count: 10
+
+- type: entity
+  id: RebelTicketC17
+  name: купон снабжения
+  description: Купон выдаваемый повстанцам, да-бы те могли вызвать поддержку с центра.
+  parent: BaseItem
+  components:
+  - type: Tag
+    tags:
+      - RebelCoupon
+  - type: Item
+    size: Tiny
+  - type: Sprite
+    sprite: _Grosse/rsi/hlstaff/misc/coupon.rsi #надо будет поменять спрайт
+    state: icon
+    layers:
+    - state: icon
+  - type: Stack
+    stackType: CouponC17
+    count: 1
+  - type: Currency
+    price:
+      RebelCoupon: 1
+
+- type: stack
+  id: RebelCoupon
+  name: купон снабжения
+  icon: { sprite: "_Grosse/rsi/hlstaff/misc/coupon.rsi", state: icon }
+  spawn: RebelTicketC17
+  maxCount: 10
+
+- type: currency
+  id: RebelCoupon
+  displayName: store-currency-display-coupon
+  cash:
+    1: RebelTicketC17
+  canWithdraw: true
+
+- type: entity
+  parent: RebelTicketC17
+  id: RebelTicketC1710
+  suffix: 10
+  components:
+  - type: Stack
+    count: 10

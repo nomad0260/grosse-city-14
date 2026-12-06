@@ -92,3 +92,84 @@
           amount: 2
         - id: CabbageSeeds
           amount: 2
+
+- type: entity
+  id: BoxWoodenWeaponsFillC17
+  suffix: Вооружение
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: WeaponSubMachineGunC17
+          amount: 2
+        - id: WeaponPistolC17
+          amount: 2
+
+- type: entity
+  id: BoxWoodenAmmoFillC17
+  suffix: Боеприпасы
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: MagazinePistolC17
+          amount: 2
+        - id: MagazinePistolSubMachineGun
+          amount: 2
+        - id: AmmoBoxPistol
+          amount: 4
+
+- type: entity
+  id: BoxWoodenMaterialBundleFillC17
+  suffix: Материалы
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: MaterialWoodPlank
+          amount: 3
+        - id: SheetSteel
+          amount: 2
+        - id: SheetPlastic10
+
+- type: entity
+  id: BoxWoodenMREBundleFillC17
+  suffix: Припасы
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: BoxMRE
+          amount: 6
+
+- type: entity
+  id: BoxWoodenHealthBundleFillC17
+  suffix: Медикоменты
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: HealthvialC17
+          amount: 6
+        - id: MedkitC17
+          amount: 3
+        - id: Gauze
+          amount: 4
+        - id: Brutepack
+          amount: 4
+        - id: MedicatedSuture
+          amount: 2
+
+- type: entity
+  id: BoxWoodenheavyWeaponBundleFillC17
+  suffix: Тяжелое вооружение
+  parent: BoxWoodenC17
+  components:
+    - type: Storage
+      maxItemSize: Huge
+    - type: StorageFill
+      contents:
+        - id: WeaponLightMachineGunRPD
+        - id: MagazineLightMachineGun762x39
+        - id: WeaponRifleSVD
+        - id: MagazineSVD

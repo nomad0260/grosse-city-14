@@ -171,3 +171,9 @@
 
 - type: Tag
   id: RationVendorC17
+
+- type: Tag
+  id: RebelCellLeader
+
+- type: Tag
+  id: RebelCoupon

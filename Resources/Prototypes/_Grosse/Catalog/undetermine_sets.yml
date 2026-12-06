@@ -131,7 +131,7 @@
     sprite: _Grosse/Objects/Weapons/Melee/product6x4.rsi
     state: icon
   content:
-    - StorageImplanterС17
+    - StorageImplanterC17
     - ClothingBackpackArmyC17
     - ClothingBeltMilitaryWebbingC17
     - CombatKnifeSovietC17
