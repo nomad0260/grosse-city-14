@@ -1,5 +1,5 @@
 - type: roleType
   id: Resistance
-  name: Член Сопротивления
+  name: role-type-rebels-name
   color: '#d82000'
   symbol: "⚔"
