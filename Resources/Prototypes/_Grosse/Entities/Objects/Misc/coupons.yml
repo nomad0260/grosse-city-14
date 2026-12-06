@@ -69,7 +69,7 @@
 
 - type: stack
   id: RebelCoupon
-  name: купон снабжения
+  name: stack-coupon-rebel
   icon: { sprite: "_Grosse/rsi/hlstaff/misc/coupon.rsi", state: icon }
   spawn: RebelTicketC17
   maxCount: 10
