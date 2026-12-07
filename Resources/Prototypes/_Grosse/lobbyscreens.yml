@@ -3,6 +3,18 @@
   path: /Textures/_Grosse/lobby.rsi
   state: lobby
 
+- type: animatedLobbyScreen
+  id: Hl2FoxyanZero
+  path: /Textures/_Grosse/Lobby/hl.png
+
+- type: animatedLobbyScreen
+  id: Hl2MEPH
+  path: /Textures/_Grosse/Lobby/Illustration.png
+
+- type: animatedLobbyScreen
+  id: Hl2BarnacleDoner
+  path: /Textures/_Grosse/Lobby/barnacle.png
+
 #- type: animatedLobbyScreen
 #  id: Hl2Dusk
 #  path: /Textures/_Grosse/hl2_lobby_dusk.png

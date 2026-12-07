@@ -17,14 +17,15 @@
           availableJobs:
             Citizen: [ -1, -1 ]
             # ГСР
-            Worker: [ 10, 10 ]
+            Worker: [ 12, 12 ]
             UnionMiner: [ 10, 10 ]
-            CWUEngineer: [ 6, 6 ]
-            CWUDoctor: [ 4, 4 ]
+            CWUEngineer: [ 10, 10 ]
+            CWUDoctor: [ 2, 2 ]
             # Главы
             UnionResearcher: [ 1, 1 ]
             UnionFactoryHead: [ 1, 1 ]
             UnionWorkersHead: [ 1, 1 ]
+            CityAdministrator: [ 1, 1 ]
             # ГэО
             CivilProtactionUnit: [ 20, 20 ]
             CivilProtactionUnit02: [ 8, 8 ]
