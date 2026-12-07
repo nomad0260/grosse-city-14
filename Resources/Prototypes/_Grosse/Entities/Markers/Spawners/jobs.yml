@@ -141,3 +141,14 @@
   - type: Sprite
     layers:
       - state: green
+
+- type: entity
+  id: SpawnPointCityAdministrator
+  parent: SpawnPointCivilProtactionUnit
+  name: администратор города
+  components:
+  - type: SpawnPoint
+    job_id: CityAdministrator
+  - type: Sprite
+    layers:
+      - state: green

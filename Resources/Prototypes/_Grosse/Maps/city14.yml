@@ -25,7 +25,7 @@
             UnionResearcher: [ 1, 1 ]
             UnionFactoryHead: [ 1, 1 ]
             UnionWorkersHead: [ 1, 1 ]
-            CityAdministrator: [ 1, 1 ]
+          #  CityAdministrator: [ 1, 1 ]
             # ГэО
             CivilProtactionUnit: [ 20, 20 ]
             CivilProtactionUnit02: [ 8, 8 ]
