@@ -10,6 +10,8 @@
     layers:
       - state: plastic_shelf
   - type: Appearance
+  - type: Damageable
+    damageModifierSet: StructuralSandbags
   - type: Destructible
     thresholds:
     - trigger:
@@ -24,15 +26,6 @@
             max: 4
       - !type:DoActsBehavior
         acts: ["Destruction"]
-  - type: Tag
-    tags:
-    - Structure
-  - type: Transform
-    anchored: true
-    noRot: true
-  - type: Physics
-    bodyType: Static
-  - type: Anchorable
   - type: Pullable
   - type: Storage
     grid:
