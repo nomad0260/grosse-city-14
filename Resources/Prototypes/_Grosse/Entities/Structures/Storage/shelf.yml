@@ -6,26 +6,30 @@
   components:
   - type: Sprite
     sprite: _Grosse/rsi/hlstaff/structure/shelf.rsi
-    snapCardinals: true
+    noRot: true
     layers:
       - state: plastic_shelf
   - type: Appearance
+  - type: Transform
+    noRot: true
   - type: Damageable
     damageModifierSet: StructuralSandbags
+  - type: Injurable
+    damageContainer: StructuralInorganic
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
         damage: 50
       behaviors:
-      - !type:EmptyAllContainersBehaviour
       - !type:SpawnEntitiesBehavior
         spawn:
           SheetSteel1:
             min: 2
-            max: 4
+            max: 5
+      - !type:EmptyAllContainersBehaviour
       - !type:DoActsBehavior
-        acts: ["Destruction"]
+        acts: [ "Destruction" ]
   - type: Pullable
   - type: Storage
     grid:

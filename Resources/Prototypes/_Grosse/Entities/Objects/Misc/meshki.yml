@@ -24,6 +24,8 @@
     sprite: _Grosse/Objects/Misc/meshok_sand.rsi
     layers:
     - state: meshoksand2
+  - type: StaticPrice
+    price: 75
 
 - type: entity
   id: MeshokPochvC17
