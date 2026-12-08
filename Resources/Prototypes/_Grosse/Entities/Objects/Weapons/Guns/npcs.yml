@@ -45,3 +45,57 @@
       path: /Audio/_Grosse/Vehicles/heli/charge_up.ogg
       params:
         volume: 2
+
+- type: entity
+  name: USP Match
+  parent: BaseWeaponSniper
+  id: WeaponPistolC17NPC
+  categories: [ HideSpawnMenu ]
+  description: Модифицированный Альянсом USP Match, созданный из местных материалов, состоит на вооружение офицеров Гражданской обороны.
+  components:
+  - type: Sprite
+    sprite: _Grosse/Objects/Weapons/Guns/Pistols/pistol.rsi
+  - type: Unremoveable
+  - type: Gun
+    fireRate: 1
+    minAngle: 1
+    maxAngle: 2
+    selectedMode: SemiAuto
+    availableModes:
+      - SemiAuto
+    soundGunshot:
+      path: /Audio/_Grosse/Weapons/Ranged/pistol_fire2.ogg
+      params:
+        volume: -2
+    soundEmpty:
+      path: /Audio/_Grosse/Weapons/Ranged/pistol_empty.ogg
+  - type: BallisticAmmoProvider
+    capacity: 999
+    cycleable: false
+    proto: CartridgePistol
+
+- type: entity
+  parent: WeaponAKMSRifleResistance
+  id: WeaponAKMSRifleNPC
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Unremoveable
+  - type: ItemSlots
+    slots:
+      gun_magazine:
+        name: Magazine
+        startingItem: MagazineRifleLightNPC762x39
+        insertSound: /Audio/_Grosse/Weapons/Ranged/ak47_reload.ogg
+        ejectSound: /Audio/_Grosse/Weapons/Ranged/ak47_unload.ogg
+        priority: 2
+        whitelist:
+          tags:
+            - MagazineLightRifle
+
+- type: entity
+  id: MagazineRifleLightNPC762x39
+  parent: MagazineRifleLight762x39
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: BallisticAmmoProvider
+    capacity: 999

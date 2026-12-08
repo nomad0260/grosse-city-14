@@ -22,13 +22,10 @@
   - type: TraitorRole
 
 - type: entity
-  categories: [ HideSpawnMenu, Spawner ]
-  parent: SpawnPointLoneNukeOperative
-  id: SpawnPointSaboteur
+  parent: [ BaseMindRoleAntag, MindRoleGhostRoleNeutral ]
+  id: MindRoleResistanceRole
+  name: Ghost Role (Free Agent)
   components:
-  - type: GhostRole
-    name: roles-antag-resistance-saboteur-name
-    description: roles-antag-resistance-saboteur-objective
-    rules: ghost-role-information-rules-team-antagonist
-    mindRoles:
-    - MindRoleSaboteur
+  - type: MindRole
+    roleType: Resistance
+    antagPrototype: GenericFreeAgent

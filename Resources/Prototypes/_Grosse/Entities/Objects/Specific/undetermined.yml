@@ -31,3 +31,5 @@
   - type: ThiefUndeterminedBackpack
     possibleSets:
     - SmugglerGunsmithSet
+    - SmugglerBotanicSet
+    - SmugglerSetC17

@@ -8,11 +8,13 @@
     drawdepth: Mobs
   - type: GrosseZLevelHighGround
   - type: GrosseZGridConnector
+  - type: Damageable
+    damageModifierSet: StructuralWallC17
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1000
+        damage: 500
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
@@ -237,6 +239,20 @@
       children:
       - id: WallConcreteC17
       - id: WallConcreteCAC17
+
+- type: entity
+  parent: WallConcreteAC17
+  id: WallRedBrickC17
+  name: red brick wall
+  suffix: WallC17
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Walls/redkirpich.rsi
+  - type: Icon
+    sprite: _Grosse/Structures/Walls/redkirpich.rsi
+  - type: IconSmooth
+    key: kirpich
+    base: redkirpich
 
 - type: entity
   parent: BaseWallC17

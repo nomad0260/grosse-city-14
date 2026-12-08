@@ -30,6 +30,20 @@
           steps:
             - tool: Prying
               doAfter: 15
+
+        - to: workbench17
+          completed:
+            - !type:SpawnPrototype
+              prototype: SmokingPipe
+              amount: 1
+          conditions:
+            - !type:EntityAnchored
+              anchored: true
+          steps:
+            - material: WoodPlank
+              amount: 1
+              doAfter: 15
+
           #region Ammo
         - to: workbench17
           completed:
@@ -246,3 +260,44 @@
             - material: WoodPlank
               amount: 4
               doAfter: 3
+
+#region Drier
+
+- type: constructionGraph
+  id: DryerC17
+  start: start
+  graph:
+    - node: start
+      edges:
+        - to: dryed
+          steps:
+            - material: WoodPlank
+              amount: 3
+              doAfter: 2
+    - node: dryed
+      entity: WorkStationDryerC17
+      edges:
+        - to: dryed
+          completed:
+            - !type:SpawnPrototype
+              prototype: WorkStationDryerCannabisC17
+              amount: 1
+          conditions:
+            - !type:EntityAnchored
+              anchored: true
+          steps:
+            - tag: CannabisC17
+              name: construction-insert-cannabis
+              doAfter: 4
+        - to: dryed
+          completed:
+            - !type:SpawnPrototype
+              prototype: WorkStationDryerTobaccoC17
+              amount: 1
+          conditions:
+            - !type:EntityAnchored
+              anchored: true
+          steps:
+            - tag: TobaccoC17
+              name: construction-insert-tobacco
+              doAfter: 4

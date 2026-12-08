@@ -236,3 +236,32 @@
     scale: 0.7, 0.7
   - type: Clothing
     sprite: _Grosse/Clothing/Head/Helmets/psh97.rsi
+
+- type: entity
+  parent: ClothingHeadHelmetBase
+  id: ClothingHeadHelmetFireFighterC17
+  name: огнеупорный шлем
+  description: Шлем огне-борцев.
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/Head/Helmets/firehelmet.rsi
+  - type: Clothing
+    sprite: _Grosse/Clothing/Head/Helmets/firehelmet.rsi
+    quickEquip: true
+    equipDelay: 2
+    unequipDelay: 2
+  - type: IngestionBlocker
+  - type: TemperatureProtection
+    heatingCoefficient: 0.5
+    coolingCoefficient: 0.8
+  - type: FireProtection
+    reduction: 0.15
+  - type: IdentityBlocker
+  - type: Tag
+    tags:
+    - WhitelistChameleon
+    - FireHelmet
+  - type: HideLayerClothing
+    layers:
+      Hair: HEAD
+      Snout: HEAD

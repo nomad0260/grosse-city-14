@@ -1,7 +1,12 @@
-ration-vendor-store-name = Раздатчик рационов
-ration-vendor-category = Рационы
+ration-vendor-store-name = Черный Рынок
+ration-vendor-category = Еда
+ration-vendor-weapon-black = Оружие
+ration-vendor-cloth-black = Снаряжение
+ration-vendor-gear-black = Приспособления
+ration-vendor-ammo-black = Патроны
+ration-vendor-misc-black = Прочее
 ration-vendor-get-out = Проваливай отсюда.
-ration-vendor-greeting = Доброго времени.
+ration-vendor-greeting = Доброго времени, у меня тут законно.
 ration-vendor-error-name = Ошибка
 ration-vendor-error-desc = Тестовый товар. В каталоге его можно заменить на что угодно.
 
@@ -29,3 +34,7 @@ ent-SpawnMobRationVendorGuardC17 = спавнер охраны выдачи
     .desc = Ставит охранника рядом с раздатчиком.
 ent-SpawnMobRationVendorShooterC17 = спавнер стрелка выдачи
     .desc = Ставит стрелка рядом с раздатчиком.
+
+rebel-radio-get-out = Прием, кто это на связи? Сообщите коды авторизации.
+rebel-radio-mindshield = Пшшш, что говоришь? Пшшш, а?
+rebel-store-name = Сопротивление

@@ -30,6 +30,8 @@
 - type: entity
   parent: CombatKnife
   id: CombatKnifeSovietC17
+  name: довоенный штык нож
+  description: Армейский штык-нож стоящий на вооружении страны которой уже нет или его сняли с вооружение незадолго до конца всего, я уже и не помню, да и какая разница.
   components:
   - type: Sprite
     sprite: _Grosse/Objects/Weapons/Melee/product6x4.rsi

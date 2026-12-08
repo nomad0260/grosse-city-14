@@ -1,0 +1,13 @@
+- type: constructionGraph
+  id: SoilC17
+  start: start
+  graph:
+    - node: start
+      edges:
+        - to: Soil
+          steps:
+            - tag: MeshokPochv
+              name: construction-insert-meshok-pochv
+              doAfter: 5
+    - node: Soil
+      entity: hydroponicsSoil

@@ -58,3 +58,18 @@
     Piercing: 5
     Heat: 5
     Structural: 5
+
+- type: damageModifierSet
+  id: StructuralWallC17
+  coefficients:
+    Blunt: 0.5
+    Slash: 0.5
+    Piercing: 0.5
+    Shock: 0.2
+    Structural: 0.25
+  flatReductions:
+    Blunt: 100
+    Slash: 100
+    Piercing: 100
+    Heat: 100
+    Structural: 100

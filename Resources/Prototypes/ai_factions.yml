@@ -12,15 +12,16 @@
   - Xenoborg
   # Grosse-edit
   - UniversalUnion
+  - Criminal
 
 - type: npcFaction
   id: NanoTrasen
   hostile:
   - SimpleHostile
-  - Syndicate
+  #- Syndicate #Grosse-edit
   - Xeno
   - Zombie
-  - Revolutionary
+  #- Revolutionary #Grosse-edit
   - Dragon
   - AllHostile
   - Wizard
@@ -68,6 +69,7 @@
   - Xenoborg
   # Grosse-edit
   - UniversalUnion
+  - Criminal
 
 - type: npcFaction
   id: SimpleNeutral
@@ -75,10 +77,10 @@
 - type: npcFaction
   id: Syndicate
   hostile:
-  - NanoTrasen
+  #- NanoTrasen #Grosse-edit
   - SimpleHostile
   - Xeno
-  - PetsNT
+  #- PetsNT #Grosse-edit
   - Zombie
   - Dragon
   - AllHostile
@@ -102,6 +104,7 @@
   - Xenoborg
   # Grosse-edit
   - UniversalUnion
+  - Criminal
 
 - type: npcFaction
   id: Zombie
@@ -119,11 +122,12 @@
   - Xenoborg
   # Grosse-edit
   - UniversalUnion
+  - Criminal
 
 - type: npcFaction
   id: Revolutionary
   hostile:
-  - NanoTrasen
+  #- NanoTrasen #Grosse-edit
   - Zombie
   - SimpleHostile
   - Dragon
@@ -151,6 +155,7 @@
   - Xenoborg
   # Grosse-edit
   - UniversalUnion
+  - Criminal
 
 - type: npcFaction
   id: Wizard
@@ -170,6 +175,7 @@
   - Xenoborg
   # Grosse-edit
   - UniversalUnion
+  - Criminal
 
 - type: npcFaction
   id: Xenoborg
@@ -188,3 +194,4 @@
   - AllHostile
   # Grosse-edit
   - UniversalUnion
+  - Criminal

@@ -16,6 +16,14 @@
   - Smuggler
   jobWhitelist:
   - Citizen
+  components:
+  - type: Tag
+    tags:
+    - RationClientC17
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+    - AnomalyHost
   mindRoles:
   - MindRoleGhostRoleFreeAgent
 

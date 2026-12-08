@@ -161,7 +161,19 @@
   id: SelfmadeBoltactionRifle
 
 - type: Tag
+  id: CannabisC17
+
+- type: Tag
+  id: TobaccoC17
+
+- type: Tag
   id: RationClientC17
 
 - type: Tag
   id: RationVendorC17
+
+- type: Tag
+  id: RebelCellLeader
+
+- type: Tag
+  id: RebelCoupon

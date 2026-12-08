@@ -1,0 +1,76 @@
+- type: entity
+  parent: FullWindowC17
+  id: BaseDirectWindowC17
+  abstract: true
+  components:
+  - type: Airtight
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+    - South
+  - type: Sprite
+    sprite: _Grosse/Structures/Walls/Direct-Wall/directwalls.rsi
+    drawdepth: Mobs
+  - type: Icon
+  - type: IconSmooth
+    enabled: false
+    mode: NoSprite
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.1"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - GlassLayer
+
+- type: entity
+  id: BaseReinforcedDirectWindowC17
+  parent: BaseDirectWindowC17
+  name: reinforced window
+  description: Don't smudge up the glass down there.
+  abstract: true
+  components:
+  - type: Damageable
+    damageModifierSet: RGlass
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Repairable
+    fuelCost: 10
+    doAfterDelay: 2
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 75
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WindowShatter
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          ShardGlassReinforced:
+            min: 1
+            max: 2
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseDirectWindowC17
+  id: DirectWindowC17
+  name: direct window
+  components:
+  - type: Sprite
+    layers:
+    - state: glass
+
+- type: entity
+  parent: BaseReinforcedDirectWindowC17
+  id: DirectWindowReinforcedC17
+  name: direct reinforced window
+  components:
+  - type: Sprite
+    layers:
+    - state: reinforcedglass

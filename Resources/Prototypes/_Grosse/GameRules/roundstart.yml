@@ -55,3 +55,23 @@
     cost: 75
   - type: GameRule
     cancelPresetOnTooFewPlayers: false
+
+- type: entity
+  parent: BaseAntagGhostRoleRule
+  id: CellLeaderSpawn
+  components:
+  - type: AntagSelection
+    agentName: roles-antag-resistance-cell-leader-name
+    antags:
+    - !type:LinearAntagCount
+      proto: CellLeader
+      range:
+        min: 2
+        max: 3
+  - type: AntagLoadProfileRule
+    speciesOverride: Human
+  - type: AntagSpawnOnPrototype
+    prototype: RebelCellLeaderAntagMarker
+    stationOnly: false
+  - type: DynamicRuleCost
+    cost: 75

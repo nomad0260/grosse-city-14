@@ -1,0 +1,58 @@
+- type: entity
+  parent: BaseWallmountMachine
+  id: StationMapC17
+  name: city map
+  description: A virtual map of the surrounding city.
+  suffix: Wall
+  components:
+  - type: WallMount
+    arc: 360
+  - type: Appearance
+  - type: StationMap
+  - type: Sprite
+    sprite: _Grosse/rsi/hlstaff/structure/console.rsi
+    offset: 0.0,-0.2
+    layers:
+    - state: monitor2
+    - state: monitor2-unshaded
+      shader: unshaded
+      map: [ "enum.PowerDeviceVisualLayers.Powered" ]
+  - type: Icon
+    sprite: _Grosse/rsi/hlstaff/structure/console.rsi
+    state: monitor2
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: { visible: true }
+          False: { visible: false }
+  - type: ContainerFill
+    containers:
+      board: [ StationMapCircuitboard ]
+  - type: ContainerContainer
+    containers:
+      board: !type:Container
+  - type: ApcPowerReceiver
+    powerLoad: 50
+  - type: PowerState
+    idlePowerDraw: 50
+    workingPowerDraw: 200
+  - type: UIPowerState
+  - type: ActivatableUIRequiresPower
+  - type: ActivatableUI
+    key: enum.StationMapUiKey.Key
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: GlassBreak
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: UserInterface
+    interfaces:
+      enum.StationMapUiKey.Key:
+        type: StationMapBoundUserInterface

@@ -10,7 +10,7 @@
               amount: 4
               doAfter: 3
     - node: barricadefull
-      entity: BarricadeWoodenAC17
+      entity: BarricadeWoodenRandomC17
       edges:
         - to: start
           completed:

@@ -44,9 +44,9 @@ public sealed class AnimatedLobbyScreenPrototypeTest : ContentUnitTest
         Assert.That(screens.Select(proto => proto.ID), Is.SupersetOf(new[]
         {
             "GrosseLobby",
-            "Hl2Dusk",
-            "Hl2Rain",
-            "Hl2Combine",
+            "Hl2FoxyanZero",
+            "Hl2MEPH",
+            "Hl2BarnacleDoner"
         }));
 
         Assert.Multiple(() =>

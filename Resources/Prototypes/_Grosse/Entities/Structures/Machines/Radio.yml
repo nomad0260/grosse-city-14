@@ -7,6 +7,7 @@
   - type: Sprite
     sprite: _Grosse/rsi/hlstaff/structure/radio.rsi
     drawdepth: SmallObjects
+    offset: 0,0.2
     layers:
     - state: icon
     - state: off
@@ -14,8 +15,6 @@
   - type: Icon
     sprite: _Grosse/rsi/hlstaff/structure/radio.rsi
     state: icon
-  - type: Physics
-    bodyType: Static
   - type: Fixtures
     fixtures:
       fix1:
@@ -27,3 +26,74 @@
         - TabletopMachineMask
         layer:
         - TabletopMachineLayer
+
+- type: entity
+  parent: BaseMachinePowered
+  id: CellRebelRadio
+  name: радио
+  description: Electronics technologies on the application of communication.
+  components:
+  - type: Sprite
+    sprite: _Grosse/rsi/hlstaff/structure/radio.rsi
+    drawdepth: SmallObjects
+    offset: 0,0.2
+    layers:
+    - state: icon
+    - state: on
+      shader: unshaded
+      map: ["enum.PowerDeviceVisualLayers.Powered"]
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.PowerDeviceVisuals.Powered:
+        enum.PowerDeviceVisualLayers.Powered:
+          True: {visible: true, state: on }
+          False: {visible: true, state: off }
+  - type: Icon
+    sprite: _Grosse/rsi/hlstaff/structure/radio.rsi
+    state: icon
+  - type: Physics
+    bodyType: Dynamic
+  - type: ActivatableUIRequiresPower
+  - type: Transform
+    anchored: false
+  - type: Item
+    size: Large
+    shape:
+    - 0,0,1,1
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.25,-0.25,0.25,0.25"
+        density: 25
+        mask:
+        - TabletopMachineMask
+        layer:
+        - TabletopMachineLayer
+
+  - type: Store
+    name: rebel-store-name
+    refundAllowed: false
+    categories:
+    - RebelBundlesC17
+    currencyWhitelist:
+    - RebelCoupon
+    balance:
+      RebelCoupon: 0
+  - type: StorePayFromHands
+  - type: RationVendor
+    requiredTag: RebelCellLeader
+    deniedMessage: rebel-radio-get-out
+    mindshieldMessage: rebel-radio-mindshield
+  - type: ActivatableUI
+    key: enum.StoreUiKey.Key
+
+  - type: TimedSpawner
+    intervalSeconds: 600
+    prototypes:
+    - RebelTicketC17
+    chance: 1
+    minimumEntitiesSpawned: 1
+    maximumEntitiesSpawned: 1

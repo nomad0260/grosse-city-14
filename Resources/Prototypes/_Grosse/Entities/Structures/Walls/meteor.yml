@@ -22,6 +22,7 @@
         icon-3: ""
   - type: Transform
     noRot: true
+  - type: Occluder
   - type: Damageable
     damageModifierSet: Rock
   - type: Injurable

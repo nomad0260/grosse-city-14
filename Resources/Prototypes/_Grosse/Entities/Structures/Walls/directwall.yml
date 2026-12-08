@@ -1,0 +1,357 @@
+- type: entity
+  parent: BaseStructure
+  id: BaseDirectWallC17
+  abstract: true
+  placement:
+    mode: SnapgridCenter
+    snap:
+    - Wall
+  components:
+  - type: Anchorable
+    flags:
+    - Anchorable
+  - type: RangedDamageSound
+    soundGroups:
+      Brute:
+        collection:
+          ConcreteBulletImpact
+    soundTypes:
+      Heat:
+        collection:
+          MetalLaserImpact
+  - type: Damageable
+    damageModifierSet: StructuralMetallic
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Physics
+    bodyType: Static
+  - type: Rotatable
+  - type: Occluder
+    boundingBox: "-0.5,-0.5,0.5,-0.25"
+  - type: Airtight
+    noAirWhenFullyAirBlocked: false
+    airBlockedDirection:
+    - South
+  - type: Sprite
+    sprite: _Grosse/Structures/Walls/Direct-Wall/directwalls.rsi
+    drawdepth: Mobs
+  - type: IconSmooth
+    enabled: false
+    mode: NoSprite
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.1"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+  - type: Tag
+    tags:
+    - Wall
+  - type: RadiationBlocker
+    resistance: 2
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallCMBACC17
+  name: combine direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: allianceAC
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallCMBBC17
+  name: combine direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: allianceB
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallConcreteC17
+  name: concrete direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: beton
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallConcreteAC17
+  name: concrete direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: betona
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallConcreteBC17
+  name: concrete direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: betonb
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallConcreteCC17
+  name: concrete direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: betonc
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallConcreteCAC17
+  name: concrete direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: betonca
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallBrickC17
+  name: brick direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: kirpich
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallBrickMetalC17
+  name: brick metal direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: kirpichmetall
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallBrickFacadeC17
+  name: brick facade direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: kirpichpoloski
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallBrickWallpaperAC17
+  name: concrete papered direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: kirpichwallpapera
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallBrickWallpaperBC17
+  name: concrete papered direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: kirpichwallpaperb
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallBrickWallpaperCC17
+  name: concrete papered direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: kirpichwallpaperc
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallRedBrickCC17
+  name: red brick direct wall
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Walls/Direct-Wall/redkirpichflat.rsi
+    layers:
+    - state: redkirpichflat
+
+- type: entity
+  parent: BaseDirectWallC17
+  id: DirectWallOakWallCC17
+  name: wooden direct wall
+  components:
+  - type: Sprite
+    layers:
+    - state: oakwall
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroyHeavy
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+#region ЖЕЛЕЗОБЕТОННЫЙ ЗАБОР
+
+- type: entity
+  parent: BaseStructure
+  id: BaseFenceBeton
+  name: железобетонный забор
+  description: Забор, выполненный из бетонных блоков или панелей, соединенных между собой специальными креплениями.
+  suffix: WallC17, эта хуйня будет переспрайчена когданибудь
+  abstract: true
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Walls/Direct-Wall/soviet.rsi
+    drawdepth: Mobs
+    noRot: true
+  - type: Physics
+    bodyType: Static
+  - type: Transform
+    anchored: true
+  - type: Damageable
+    damageModifierSet: FlimsyMetallic
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: Appearance
+  - type: AnimationPlayer
+
+- type: entity
+  parent: BaseFenceBeton
+  id: FenceBetonBroken
+  name: сломанный железобетонный забор
+  description: Забор, выполненный из бетонных блоков или панелей, соединенных между собой специальными креплениями. Интересно, кто же умудрился его сломать?
+  components:
+  - type: Sprite
+    layers:
+    - state: straight_broken
+  - type: Physics
+    canCollide: false
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,-0.40,0.5"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - TableLayer
+        - MidImpassable
+        - LowImpassable
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 100
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          PartRodMetal1:
+            min: 1
+            max: 1
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent: BaseFenceBeton
+  id: FenceBetonStraightC17
+  suffix: WallC17, прямой, эта хуйня будет переспрайчена когданибудь
+  components:
+  - type: Occluder
+    boundingBox: "-0.5,-0.5,0.5,0.5"
+  - type: Sprite
+    layers:
+    - state: straight
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.2,-0.5,0.2,0.5"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: BaseFenceBeton
+  id: FenceBetonCorner
+  suffix: WallC17, угол, эта хуйня будет переспрайчена когданибудь
+  components:
+  - type: Occluder
+    boundingBox: "-0.5,-0.5,0.5,0.5"
+  - type: Sprite
+    layers:
+    - state: corner
+  - type: Fixtures
+    fixtures:
+      # needs two shapes to properly handle a triangle corner without weirdness
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.2,-0.2,0.2,0.5"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - MidImpassable
+        - LowImpassable
+      fix2:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.2,-0.2,0.2"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
+
+- type: entity
+  parent: BaseFenceBeton
+  id: FenceBetonEnd
+  suffix: WallC17, конец, эта хуйня будет переспрайчена когданибудь
+  components:
+  - type: Sprite
+    layers:
+    - state: end
+  - type: Occluder
+    boundingBox: "-0.5,-0.5,0.5,0.0"
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.2,-0.5,0.2,0.0"
+        density: 1000
+        mask:
+        - FullTileMask
+        layer:
+        - WallLayer
