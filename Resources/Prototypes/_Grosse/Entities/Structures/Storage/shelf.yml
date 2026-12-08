@@ -7,11 +7,11 @@
   - type: Sprite
     sprite: _Grosse/rsi/hlstaff/structure/shelf.rsi
     noRot: true
+    drawdepth: Mobs
+    offset: 0.0,0.25
     layers:
       - state: plastic_shelf
   - type: Appearance
-  - type: Transform
-    noRot: true
   - type: Damageable
     damageModifierSet: StructuralSandbags
   - type: Injurable
@@ -30,6 +30,18 @@
       - !type:EmptyAllContainersBehaviour
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.4,0.45,-0.2"
+        density: 6000
+        mask:
+        - MachineMask
+        layer:
+        - MidImpassable
+        - LowImpassable
   - type: Pullable
   - type: Storage
     grid:
