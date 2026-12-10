@@ -19,6 +19,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Grosse.Containment;
@@ -37,9 +38,11 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedPointLightSystem _light = default!;
-    [Dependency] private ThermalEquipmentSystem _thermal = default!;
     [Dependency] private SingularitySystem _singularity = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private EntityQuery<ThermalEquipmentComponent> _thermalQuery = default!;
+    [Dependency] private EntityQuery<CoolingBlockCoolantComponent> _coolantQuery = default!;
 
     private const string WeldingQuality = "Welding";
 
@@ -57,6 +60,7 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ContainmentCoreComponent, MapInitEvent>(OnCoreMapInit);
         SubscribeLocalEvent<ContainmentCoreComponent, ExaminedEvent>(OnCoreExamined);
         SubscribeLocalEvent<ReactorSupportComponent, ExaminedEvent>(OnSupportExamined);
         SubscribeLocalEvent<ReactorDistributorComponent, ExaminedEvent>(OnDistributorExamined);
@@ -66,23 +70,33 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         SubscribeLocalEvent<ReactorDistributorComponent, ReactorSupportRepairDoAfterEvent>(OnDistributorRepaired);
     }
 
+    private void OnCoreMapInit(Entity<ContainmentCoreComponent> ent, ref MapInitEvent args)
+    {
+        // Первый шаг разносится при появлении, чтобы ядра на карте не просыпались в один тик.
+        ent.Comp.NextUpdate = _timing.CurTime + _random.Next(ent.Comp.UpdateInterval);
+    }
+
     public override void Update(float frameTime)
     {
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<ContainmentCoreComponent>();
+        var query = EntityQueryEnumerator<ContainmentCoreComponent, MetaDataComponent>();
 
-        while (query.MoveNext(out var uid, out var comp))
+        while (query.MoveNext(out var uid, out var comp, out var meta))
         {
+            if (Paused(uid, meta))
+                continue;
+
             if (now < comp.NextUpdate)
                 continue;
 
             comp.NextUpdate = now + comp.UpdateInterval;
-            UpdateCore(uid, comp, now);
+            UpdateCore((uid, comp), now);
         }
     }
 
-    private void UpdateCore(EntityUid uid, ContainmentCoreComponent comp, TimeSpan now)
+    private void UpdateCore(Entity<ContainmentCoreComponent> ent, TimeSpan now)
     {
+        var (uid, comp) = ent;
         var dt = (float) comp.UpdateInterval.TotalSeconds;
         var emitters = GetSortedStabilizers(uid);
         var workingEmitters = GetWorkingEmitters(emitters, comp.MaxStabilizers);
@@ -91,7 +105,7 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         // собираем эффекты жидкостей именно тех блоков, которые реально привязаны
         // к такому эмиттеру на этой карте.
         var allocatedCooling = AllocateEmitterCooling(workingEmitters, out var coolantEffects);
-        var (loop, screen, supportStabilization) = GetSupport(uid);
+        var (loop, screen, supportStabilization) = GetSupport(ent);
 
         var totalStabilization = 0f;
         var totalCompression = 0f;
@@ -116,13 +130,13 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         // греются сильнее, изнашиваются быстрее, растёт фон, а ядро держится хуже.
         var powerOverdrive = Math.Max(0f, comp.PowerScale - 1f);
 
-        foreach (var emitterUid in emitters)
+        foreach (var emitterEnt in emitters)
         {
             if (emitterCount >= comp.MaxStabilizers)
                 break;
 
-            if (!TryComp<ContainmentStabilizerComponent>(emitterUid, out var emitter))
-                continue;
+            var emitterUid = emitterEnt.Owner;
+            var emitter = emitterEnt.Comp;
 
             emitterCount++;
             emitter.Integrity = Math.Clamp(emitter.Integrity, 0f, 1f);
@@ -135,14 +149,11 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
             var intensity = Math.Clamp(emitter.Intensity, 0f, 200f);
             var intensityFactor = intensity / 100f;
             var overdrive = Math.Max(0f, intensityFactor - 1f);
-            var equipmentEfficiency = emitter.Integrity *
-                                      (TryComp<ThermalEquipmentComponent>(emitterUid, out _)
-                                          ? _thermal.GetEfficiency(emitterUid)
-                                          : 1f);
-            var efficiency = equipmentEfficiency * temperatureEfficiency;
+            var equipmentFactor = 1f;
 
-            if (TryComp<ThermalEquipmentComponent>(emitterUid, out var thermal))
+            if (_thermalQuery.TryComp(emitterUid, out var thermal))
             {
+                equipmentFactor = ThermalEquipmentSystem.GetEfficiency(thermal);
                 thermal.Load = working ? 1f : 0f;
                 // Тепло считает общая формула: она учитывает форсаж свыше 100%,
                 // иначе перегрузка давала бы выработку без роста нагрева.
@@ -159,6 +170,9 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
                     hasEmitterTemperature = true;
                 }
             }
+
+            var equipmentEfficiency = emitter.Integrity * equipmentFactor;
+            var efficiency = equipmentEfficiency * temperatureEfficiency;
 
             if (working)
             {
@@ -201,11 +215,11 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
 
         var coolingCapacity = 0f;
 
-        foreach (var (emitterUid, capacity) in allocatedCooling)
+        foreach (var (emitter, capacity) in allocatedCooling)
         {
             coolingCapacity += capacity;
 
-            if (!TryComp<ThermalEquipmentComponent>(emitterUid, out var thermal))
+            if (emitter.Comp2 is not { } thermal)
                 continue;
 
             thermal.HeatRemoved = Math.Min(
@@ -261,7 +275,7 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         _appearance.SetData(uid, PowerDeviceVisuals.Powered, comp.IsRunning);
         _light.SetEnabled(uid, comp.IsRunning);
 
-        var load = GetLoad(uid, comp);
+        var load = GetLoad(ent);
         comp.EnergyLoad = load;
 
         if (!comp.IsRunning)
@@ -271,7 +285,7 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
             comp.CompressionExcess = 0f;
             comp.Density = Approach(comp.Density, 100f, dt * comp.DensityRecoveryRate);
             comp.EnergyOutput = 0f;
-            comp.OverpoweredSince = TimeSpan.Zero;
+            comp.OverpoweredSince = null;
 
             // Сброс стержней гасит реакцию, но не остужает ядро. Остывание —
             // медленное и зависит от живого контура: с целыми охладителями
@@ -406,15 +420,12 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         {
             var damage = (comp.Temperature - 700f) / 300f;
 
-            foreach (var emitterUid in emitters)
+            foreach (var emitterEnt in emitters)
             {
-                if (TryComp<ContainmentStabilizerComponent>(emitterUid, out var emitter))
-                {
-                    emitter.Integrity = Math.Clamp(
-                        emitter.Integrity - dt * 0.002f * damage,
-                        0f,
-                        1f);
-                }
+                emitterEnt.Comp.Integrity = Math.Clamp(
+                    emitterEnt.Comp.Integrity - dt * 0.002f * damage,
+                    0f,
+                    1f);
             }
         }
 
@@ -479,19 +490,17 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         // CompressionLimit, а без роста плотности ядро исчезало бы без тревоги.
         if (compressing)
         {
-            comp.OverpoweredSince = comp.OverpoweredSince == TimeSpan.Zero
-                ? now
-                : comp.OverpoweredSince;
+            comp.OverpoweredSince ??= now;
 
-            if (now - comp.OverpoweredSince >= TimeSpan.FromSeconds(comp.CollapseDelay))
+            if (now - comp.OverpoweredSince.Value >= TimeSpan.FromSeconds(comp.CollapseDelay))
             {
-                Collapse(uid, comp);
+                Collapse(ent);
                 return;
             }
         }
         else
         {
-            comp.OverpoweredSince = TimeSpan.Zero;
+            comp.OverpoweredSince = null;
         }
 
         if (TryHandleMeltdown(uid, comp, now))
@@ -570,8 +579,8 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
 
-        args.PushMarkup("[color=lightblue]Задача:[/color] удерживать реакцию в штатном режиме.");
-        args.PushMarkup("Пуск и остановка — с центральной консоли РТМ.");
+        args.PushMarkup(Loc.GetString("reactor-core-task"));
+        args.PushMarkup(Loc.GetString("reactor-core-console"));
     }
 
     private void OnSupportExamined(Entity<ReactorSupportComponent> ent, ref ExaminedEvent args)
@@ -579,27 +588,29 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
 
-        var task = ent.Comp.Kind switch
+        var task = Loc.GetString(ent.Comp.Kind switch
         {
-            ReactorSupportKind.ContainmentLoop => "держать целостность камеры",
-            ReactorSupportKind.RadiationScreen => "снижать радиацию от ядра",
-            ReactorSupportKind.CoolingBlock => "отводить тепло от реактора",
-            _ => "обслуживать реактор",
-        };
+            ReactorSupportKind.ContainmentLoop => "reactor-support-task-loop",
+            ReactorSupportKind.RadiationScreen => "reactor-support-task-screen",
+            ReactorSupportKind.CoolingBlock => "reactor-support-task-cooling",
+            _ => "reactor-support-task-generic",
+        });
 
-        args.PushMarkup($"[color=lightblue]Задача:[/color] {task}.");
-        args.PushMarkup($"Исправность: [color={IntegrityColor(ent.Comp.Integrity)}]{ent.Comp.Integrity:P0}[/color]. " +
-                        "Ремонт — сварочным аппаратом.");
+        args.PushMarkup(Loc.GetString("reactor-support-task", ("task", task)));
+        args.PushMarkup(Loc.GetString("reactor-support-integrity",
+            ("color", ent.Comp.IntegrityColors.ColorFor(ent.Comp.Integrity)),
+            ("integrity", Percent(ent.Comp.Integrity))));
 
         if (ent.Comp.Kind == ReactorSupportKind.CoolingBlock)
         {
-            args.PushMarkup($"Мощность охлаждения: {ent.Comp.CoolingCapacity * ent.Comp.Integrity:0} ед. тепла/с. Обслуживает ближайший эмиттер.");
+            args.PushMarkup(Loc.GetString("reactor-support-cooling",
+                ("power", (ent.Comp.CoolingCapacity * ent.Comp.Integrity).ToString("0"))));
         }
         else if (ent.Comp.Kind == ReactorSupportKind.ContainmentLoop)
         {
-            args.PushMarkup($"Бонус: +{ent.Comp.StabilizationBonus * ent.Comp.Integrity:0} стабилизации, " +
-                            $"+{ent.Comp.ContainmentBonus * ent.Comp.Integrity:0} сдерживания. " +
-                            "Зажимы должны стоять прямо на ядре.");
+            args.PushMarkup(Loc.GetString("reactor-support-clamps",
+                ("stability", (ent.Comp.StabilizationBonus * ent.Comp.Integrity).ToString("0")),
+                ("containment", (ent.Comp.ContainmentBonus * ent.Comp.Integrity).ToString("0"))));
         }
     }
 
@@ -608,10 +619,11 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
 
-        args.PushMarkup("[color=lightblue]Задача:[/color] передавать выработку реактора в сеть.");
-        args.PushMarkup($"Нагрузка: {ent.Comp.Load:0} кВт. " +
-                        $"Исправность: [color={IntegrityColor(ent.Comp.Integrity)}]{ent.Comp.Integrity:P0}[/color]. " +
-                        "Ремонт — сварочным аппаратом.");
+        args.PushMarkup(Loc.GetString("reactor-distributor-task"));
+        args.PushMarkup(Loc.GetString("reactor-distributor-status",
+            ("load", ent.Comp.Load.ToString("0")),
+            ("color", ent.Comp.IntegrityColors.ColorFor(ent.Comp.Integrity)),
+            ("integrity", Percent(ent.Comp.Integrity))));
     }
 
     private void OnSupportInteract(Entity<ReactorSupportComponent> ent, ref InteractUsingEvent args)
@@ -640,7 +652,8 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         args.Handled = true;
         ent.Comp.Integrity = Math.Clamp(ent.Comp.Integrity + 0.25f, 0f, 1f);
         Dirty(ent.Owner, ent.Comp);
-        _popup.PopupEntity($"Исправность системы: {ent.Comp.Integrity:P0}", ent.Owner, args.User);
+        _popup.PopupEntity(Loc.GetString("reactor-support-repaired",
+            ("integrity", Percent(ent.Comp.Integrity))), ent.Owner, args.User);
     }
 
     private void OnDistributorRepaired(Entity<ReactorDistributorComponent> ent, ref ReactorSupportRepairDoAfterEvent args)
@@ -651,7 +664,8 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         args.Handled = true;
         ent.Comp.Integrity = Math.Clamp(ent.Comp.Integrity + 0.25f, 0f, 1f);
         Dirty(ent.Owner, ent.Comp);
-        _popup.PopupEntity($"Исправность распределителя: {ent.Comp.Integrity:P0}", ent.Owner, args.User);
+        _popup.PopupEntity(Loc.GetString("reactor-distributor-repaired",
+            ("integrity", Percent(ent.Comp.Integrity))), ent.Owner, args.User);
     }
 
     /// <summary>
@@ -664,58 +678,62 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
 
         if (comp.IsRunning)
         {
-            blocker = "Реактор уже работает.";
+            blocker = Loc.GetString("reactor-start-running");
             return false;
         }
 
         if (comp.Temperature > comp.ColdStartTemperature)
         {
-            blocker = $"Ядро не остыло: {comp.Temperature:0} K. Пуск возможен ниже {comp.ColdStartTemperature:0} K.";
+            blocker = Loc.GetString("reactor-start-hot",
+                ("temperature", comp.Temperature.ToString("0")),
+                ("limit", comp.ColdStartTemperature.ToString("0")));
             return false;
         }
 
-        if (comp.ScrammedAt != TimeSpan.Zero)
+        if (comp.ScrammedAt is { } scrammedAt)
         {
-            var sinceScram = (_timing.CurTime - comp.ScrammedAt).TotalSeconds;
+            var sinceScram = (_timing.CurTime - scrammedAt).TotalSeconds;
 
             if (sinceScram < comp.RestartLockout)
             {
-                blocker = $"Стержни возвращаются в исходное положение: осталось {comp.RestartLockout - sinceScram:0} с.";
+                blocker = Loc.GetString("reactor-start-lockout",
+                    ("seconds", (comp.RestartLockout - sinceScram).ToString("0")));
                 return false;
             }
         }
 
         var index = 0;
 
-        foreach (var emitterUid in GetSortedStabilizers(core))
+        foreach (var emitterEnt in GetSortedStabilizers(core))
         {
             index++;
-
-            if (!TryComp<ContainmentStabilizerComponent>(emitterUid, out var emitter))
-                continue;
+            var emitterUid = emitterEnt.Owner;
+            var emitter = emitterEnt.Comp;
 
             if (!emitter.Enabled)
             {
-                blocker = $"Эмиттер {index} выключен.";
+                blocker = Loc.GetString("reactor-start-emitter-off", ("index", index));
                 return false;
             }
 
             if (!emitter.HasCartridge || emitter.CartridgeResource <= 0.01f)
             {
-                blocker = $"В эмиттере {index} нет рабочего патрона.";
+                blocker = Loc.GetString("reactor-start-no-cartridge", ("index", index));
                 return false;
             }
 
             if (emitter.Integrity <= 0.05f)
             {
-                blocker = $"Эмиттер {index} неисправен.";
+                blocker = Loc.GetString("reactor-start-broken", ("index", index));
                 return false;
             }
 
             if (emitter.Intensity > SafeStartIntensity)
             {
-                blocker = $"Эмиттер {index} в форсаже: {emitter.Intensity:0}% " +
-                          $"(для пуска — не выше {SafeStartIntensity:0}%).";
+                blocker = Loc.GetString("reactor-start-overdrive",
+                    ("index", index),
+                    ("intensity", emitter.Intensity.ToString("0")),
+                    ("limit", SafeStartIntensity.ToString("0")));
                 return false;
             }
 
@@ -724,14 +742,14 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
                 cooler.Integrity <= 0.05f ||
                 cooler.CoolingCapacity <= 0.01f)
             {
-                blocker = $"Эмиттер {index} без рабочего охлаждения.";
+                blocker = Loc.GetString("reactor-start-no-cooling", ("index", index));
                 return false;
             }
         }
 
         if (index == 0)
         {
-            blocker = "В реакторе нет эмиттеров.";
+            blocker = Loc.GetString("reactor-start-no-emitters");
             return false;
         }
 
@@ -751,9 +769,9 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         Dirty(uid, comp);
     }
 
-    private static string IntegrityColor(float value)
+    private static int Percent(float fraction)
     {
-        return value >= 0.6f ? "#7BE07B" : value >= 0.25f ? "#FFB347" : "#FF6B6B";
+        return (int)MathF.Round(fraction * 100f);
     }
 
     private static Color GetLightColor(ContainmentCoreState state)
@@ -775,7 +793,7 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         return current + Math.Clamp(target - current, -maxDelta, maxDelta);
     }
 
-    private float GetLoad(EntityUid core, ContainmentCoreComponent comp)
+    private float GetLoad(Entity<ContainmentCoreComponent> core)
     {
         var corePosition = _transform.GetMapCoordinates(core);
         var load = 0f;
@@ -794,25 +812,28 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
             // Изношенный распределитель отдаёт в сеть меньше: исправность
             // чинится сваркой и не должна быть чисто декоративной.
             var integrity = Math.Clamp(distributor.Integrity, 0f, 1f);
+            var efficiency = 1f;
 
-            if (TryComp<ThermalEquipmentComponent>(uid, out var distributorThermal))
-                distributorThermal.Load = comp.IsRunning
+            if (_thermalQuery.TryComp(uid, out var distributorThermal))
+            {
+                distributorThermal.Load = core.Comp.IsRunning
                     ? Math.Clamp(distributor.Load * integrity / 1000f, 0f, 1f)
                     : 0f;
-
-            load += distributor.Load * integrity * _thermal.GetEfficiency(uid);
+                efficiency = ThermalEquipmentSystem.GetEfficiency(distributorThermal);
+            }
+            load += distributor.Load * integrity * efficiency;
         }
 
         return load;
     }
 
-    private (float Loop, float Screen, float Stabilization) GetSupport(EntityUid core)
+    private (float Loop, float Screen, float Stabilization) GetSupport(Entity<ContainmentCoreComponent> core)
     {
         var corePosition = _transform.GetMapCoordinates(core);
         var loop = 0f;
         var screen = 0f;
         var stabilization = 0f;
-        var running = TryComp<ContainmentCoreComponent>(core, out var coreComp) && coreComp.IsRunning;
+        var running = core.Comp.IsRunning;
 
         var query = EntityQueryEnumerator<ReactorSupportComponent, TransformComponent>();
         while (query.MoveNext(out var uid, out var support, out var xform))
@@ -826,15 +847,17 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
                 continue;
 
             var integrity = Math.Clamp(support.Integrity, 0f, 1f);
-            var efficiency = _thermal.GetEfficiency(uid);
+            var efficiency = 1f;
 
-            if (TryComp<ThermalEquipmentComponent>(uid, out var supportThermal))
+            if (_thermalQuery.TryComp(uid, out var supportThermal))
             {
+                efficiency = ThermalEquipmentSystem.GetEfficiency(supportThermal);
+
                 // Охладитель нагружается пропорционально своей текущей мощности:
                 // это связывает его нагрев с температурой хладагента и тепловым КПД.
                 if (support.Kind == ReactorSupportKind.CoolingBlock)
                 {
-                    var baseCapacity = TryComp<CoolingBlockCoolantComponent>(uid, out var coolant)
+                    var baseCapacity = _coolantQuery.TryComp(uid, out var coolant)
                         ? Math.Max(1f, coolant.BaseCoolingCapacity)
                         : 100f;
 
@@ -887,23 +910,22 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
     /// <summary>
     /// Работающие эмиттеры ядра в том же порядке и с тем же лимитом, что и в основном цикле.
     /// </summary>
-    private List<EntityUid> GetWorkingEmitters(List<EntityUid> emitters, int maxStabilizers)
+    private static List<Entity<ContainmentStabilizerComponent>> GetWorkingEmitters(
+        List<Entity<ContainmentStabilizerComponent>> emitters,
+        int maxStabilizers)
     {
-        var result = new List<EntityUid>();
+        var result = new List<Entity<ContainmentStabilizerComponent>>();
         var count = 0;
 
-        foreach (var emitterUid in emitters)
+        foreach (var emitter in emitters)
         {
             if (count >= maxStabilizers)
                 break;
 
-            if (!TryComp<ContainmentStabilizerComponent>(emitterUid, out var emitter))
-                continue;
-
             count++;
 
-            if (IsEmitterWorking(emitter))
-                result.Add(emitterUid);
+            if (IsEmitterWorking(emitter.Comp))
+                result.Add(emitter);
         }
 
         return result;
@@ -932,29 +954,32 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
     /// Потребность охладителя в прокачке: форсаж эмиттера сверх 100%
     /// заставляет расходовать больше хладагента.
     /// </summary>
-    private float GetCoolantDemand(EntityUid emitterUid)
+    private static float GetCoolantDemand(ContainmentStabilizerComponent emitter)
     {
-        if (!TryComp<ContainmentStabilizerComponent>(emitterUid, out var emitter))
-            return 1f;
-
         var factor = Math.Clamp(emitter.Intensity, 0f, 200f) / 100f;
         return 1f + Math.Max(0f, factor - 1f);
     }
 
-    private Dictionary<EntityUid, float> AllocateEmitterCooling(List<EntityUid> emitters,
-        out CoolantEffects effects)
+    private List<(Entity<ContainmentStabilizerComponent, ThermalEquipmentComponent?> Emitter, float Capacity)>
+        AllocateEmitterCooling(
+            List<Entity<ContainmentStabilizerComponent>> emitters,
+            out CoolantEffects effects)
     {
         effects = new CoolantEffects();
-        var result = new Dictionary<EntityUid, float>();
+        var result = new List<(Entity<ContainmentStabilizerComponent, ThermalEquipmentComponent?> Emitter, float Capacity)>();
         _emitterCoolers.Clear();
 
         if (emitters.Count == 0)
             return result;
 
-        var emitterPositions = new Dictionary<EntityUid, MapCoordinates>();
+        var candidates = new List<(Entity<ContainmentStabilizerComponent, ThermalEquipmentComponent?> Emitter, MapCoordinates Position)>(emitters.Count);
 
         foreach (var emitter in emitters)
-            emitterPositions[emitter] = _transform.GetMapCoordinates(emitter);
+        {
+            _thermalQuery.TryComp(emitter.Owner, out var thermal);
+            Entity<ContainmentStabilizerComponent, ThermalEquipmentComponent?> entity = (emitter.Owner, emitter.Comp, thermal);
+            candidates.Add((entity, _transform.GetMapCoordinates(emitter)));
+        }
 
         var assigned = new HashSet<EntityUid>();
         var query = EntityQueryEnumerator<ReactorSupportComponent, TransformComponent>();
@@ -974,10 +999,10 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
                 continue;
 
             var coolerPosition = _transform.GetMapCoordinates(coolerUid, xform);
-            EntityUid? bestEmitter = null;
+            Entity<ContainmentStabilizerComponent, ThermalEquipmentComponent?>? bestEmitter = null;
             var bestDistance = support.Range;
 
-            foreach (var (emitter, emitterPosition) in emitterPositions)
+            foreach (var (emitter, emitterPosition) in candidates)
             {
                 if (assigned.Contains(emitter))
                     continue;
@@ -999,17 +1024,20 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
 
             assigned.Add(target);
             _emitterCoolers[target] = coolerUid;
-            result[target] = support.CoolingCapacity *
-                             Math.Clamp(support.Integrity, 0f, 1f) *
-                             _thermal.GetEfficiency(coolerUid);
+            var coolerEfficiency = _thermalQuery.TryComp(coolerUid, out var coolerThermal)
+                ? ThermalEquipmentSystem.GetEfficiency(coolerThermal)
+                : 1f;
+            result.Add((target, support.CoolingCapacity *
+                                Math.Clamp(support.Integrity, 0f, 1f) *
+                                coolerEfficiency));
 
             // Форсаж эмиттера заставляет охладитель работать с повышенным расходом.
-            support.CoolantDemand = GetCoolantDemand(target);
+            support.CoolantDemand = GetCoolantDemand(target.Comp1);
 
             // Идёт в зачёт только блок, который действительно отводит тепло
             // (есть хладагент и ненулевая мощность).
             if (support.CoolingCapacity > 0.01f &&
-                TryComp<CoolingBlockCoolantComponent>(coolerUid, out var blockCoolant) &&
+                _coolantQuery.TryComp(coolerUid, out var blockCoolant) &&
                 FindCoolant(blockCoolant, support) is { } coolantData)
             {
                 effects.Merge(coolantData);
@@ -1041,20 +1069,20 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         var parts = new List<string>();
         var index = 0;
 
-        foreach (var emitterUid in GetSortedStabilizers(core))
+        foreach (var emitterEnt in GetSortedStabilizers(core))
         {
             if (index >= comp.MaxStabilizers)
                 break;
 
-            if (!TryComp<ContainmentStabilizerComponent>(emitterUid, out var emitter))
-                continue;
+            var emitterUid = emitterEnt.Owner;
+            var emitter = emitterEnt.Comp;
 
             index++;
             var name = DarkCoreCartridgeData.GetName(emitter.CartridgeType);
 
             if (!IsEmitterWorking(emitter))
             {
-                parts.Add($"{index}: {name} — не работает");
+                parts.Add(Loc.GetString("reactor-assembly-offline", ("index", index), ("name", name)));
                 continue;
             }
 
@@ -1063,12 +1091,15 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
             if (!_emitterCoolers.TryGetValue(emitterUid, out var coolerUid) ||
                 !TryComp<ReactorSupportComponent>(coolerUid, out var support))
             {
-                parts.Add($"{index}: {name} — нет охладителя (нужно {heat:0})");
+                parts.Add(Loc.GetString("reactor-assembly-no-cooler",
+                    ("index", index),
+                    ("name", name),
+                    ("heat", heat.ToString("0"))));
                 continue;
             }
 
             var capacity = support.CoolingCapacity * Math.Clamp(support.Integrity, 0f, 1f);
-            var coolant = "нет жидкости";
+            var coolant = Loc.GetString("reactor-assembly-no-liquid");
 
             if (support.CoolantReagent is { } reagentId &&
                 _prototype.TryIndex<ReagentPrototype>(reagentId, out var reagent))
@@ -1076,11 +1107,21 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
                 coolant = reagent.LocalizedName;
             }
 
-            var verdict = capacity + 0.01f >= heat ? "ок" : "НЕ ХВАТАЕТ";
-            parts.Add($"{index}: {name} + {coolant} {capacity:0}/{heat:0} — {verdict}");
+            var verdict = Loc.GetString(capacity + 0.01f >= heat
+                ? "reactor-assembly-ok"
+                : "reactor-assembly-short");
+            parts.Add(Loc.GetString("reactor-assembly-pair",
+                ("index", index),
+                ("name", name),
+                ("coolant", coolant),
+                ("capacity", capacity.ToString("0")),
+                ("heat", heat.ToString("0")),
+                ("verdict", verdict)));
         }
 
-        return parts.Count == 0 ? "эмиттеры не найдены" : string.Join(" · ", parts);
+        return parts.Count == 0
+            ? Loc.GetString("reactor-assembly-none")
+            : string.Join(" · ", parts);
     }
 
     /// <summary>
@@ -1097,19 +1138,17 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
 
         if (comp.Expansion < 100f && comp.ContainmentIntegrity > 1f)
         {
-            comp.DestabilizedSince = TimeSpan.Zero;
+            comp.DestabilizedSince = null;
             return false;
         }
 
-        comp.DestabilizedSince = comp.DestabilizedSince == TimeSpan.Zero
-            ? now
-            : comp.DestabilizedSince;
+        comp.DestabilizedSince ??= now;
 
         var delay = comp.ContainmentIntegrity <= 1f
             ? comp.ContainmentFailureDelay
             : comp.ExplodeDelay;
 
-        if (now - comp.DestabilizedSince < TimeSpan.FromSeconds(delay))
+        if (now - comp.DestabilizedSince.Value < TimeSpan.FromSeconds(delay))
             return false;
 
         Explode(uid, comp);
@@ -1166,14 +1205,15 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         QueueDel(uid);
     }
 
-    private void Collapse(EntityUid uid, ContainmentCoreComponent comp)
+    private void Collapse(Entity<ContainmentCoreComponent> ent)
     {
+        var (uid, comp) = ent;
         var coordinates = _transform.GetMapCoordinates(uid);
         var singularity = Spawn(comp.CollapseSpawn, coordinates);
 
         if (TryComp<SingularityComponent>(singularity, out var singularityComp))
         {
-            _singularity.SetEnergy(singularity, LevelToEnergy(comp.CollapseLevel), singularityComp);
+            _singularity.SetEnergy(singularity, comp.EnergyForCollapse(), singularityComp);
         }
 
         comp.State = ContainmentCoreState.Singularity;
@@ -1187,7 +1227,9 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
     /// </summary>
     private void MarkConsolesAftermath(EntityUid core)
     {
-        var query = EntityQueryEnumerator<ContainmentConsoleComponent>();
+        // Обычный запрос пропускает паузу. Консоль на паузе тоже должна запомнить
+        // гибель ядра, иначе после снятия паузы окно останется на старой телеметрии.
+        var query = AllEntityQuery<ContainmentConsoleComponent>();
 
         while (query.MoveNext(out _, out var console))
         {
@@ -1196,52 +1238,36 @@ public sealed partial class ContainmentCoreSystem : EntitySystem
         }
     }
 
-    private static float LevelToEnergy(byte level)
-    {
-        return level switch
-        {
-            >= 6 => 5000f,
-            5 => 2000f,
-            4 => 1000f,
-            3 => 500f,
-            2 => 200f,
-            _ => 180f,
-        };
-    }
-
     /// <summary>
     /// Эмиттеры, привязанные к ядру, по углу вокруг него.
     /// </summary>
-    public List<EntityUid> GetSortedStabilizers(EntityUid core)
+    public List<Entity<ContainmentStabilizerComponent>> GetSortedStabilizers(EntityUid core)
     {
-        // Взрыв удаляет ядро в том же тике, но консоль, сирена или пуск могут
-        // ещё обратиться к нему: Transform() удалённой сущности бросает
-        // KeyNotFoundException и роняет сервер. Отдаём пустой список.
-        if (!TryComp(core, out TransformComponent? coreXform))
-            return new List<EntityUid>();
+        // У живой сущности трансформ есть всегда. Удаляемое ядро в список не берём:
+        // к нему ещё обращаются консоль и сирена в том же тике, что и взрыв.
+        if (TerminatingOrDeleted(core))
+            return [];
 
-        var result = new List<(EntityUid Uid, float Angle)>();
-        var corePosition = coreXform.LocalPosition;
+        var result = new List<(Entity<ContainmentStabilizerComponent> Emitter, float Angle)>();
+        var corePosition = _transform.GetWorldPosition(core);
 
-        var query = EntityQueryEnumerator<ContainmentStabilizerComponent, TransformComponent>();
-        while (query.MoveNext(out var uid, out var stabilizer, out var xform))
+        var query = EntityQueryEnumerator<ContainmentStabilizerComponent>();
+        while (query.MoveNext(out var uid, out var stabilizer))
         {
-            if (stabilizer.Core != core)
+            if (stabilizer.Core != core || TerminatingOrDeleted(uid))
                 continue;
 
-            var offset = xform.LocalPosition - corePosition;
-            result.Add((uid, MathF.Atan2(offset.Y, offset.X)));
+            var offset = _transform.GetWorldPosition(uid) - corePosition;
+            result.Add(((uid, stabilizer), (float)offset.ToAngle().Theta));
         }
 
         result.Sort((a, b) => a.Angle.CompareTo(b.Angle));
 
-        var uids = new List<EntityUid>(result.Count);
-        foreach (var (uid, _) in result)
-        {
-            uids.Add(uid);
-        }
+        var emitters = new List<Entity<ContainmentStabilizerComponent>>(result.Count);
+        foreach (var (emitter, _) in result)
+            emitters.Add(emitter);
 
-        return uids;
+        return emitters;
     }
 
     public EntityUid? FindCore(EntityUid uid, float range)

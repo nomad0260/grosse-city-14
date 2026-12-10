@@ -1,4 +1,5 @@
 using Robust.Shared.GameObjects;
+using Robust.Shared.Prototypes;
 
 namespace Content.Shared._Grosse.Containment;
 
@@ -48,25 +49,30 @@ public static class DarkCoreCartridgeData
 {
     public static string GetName(DarkCoreCartridgeType type)
     {
-        return type switch
+        return Loc.GetString(type switch
         {
-            DarkCoreCartridgeType.Alpha => "Альфа",
-            DarkCoreCartridgeType.Beta => "Бета",
-            DarkCoreCartridgeType.Gamma => "Гамма",
-            DarkCoreCartridgeType.Digamma => "Дигамма",
-            _ => type.ToString(),
-        };
+            DarkCoreCartridgeType.Alpha => "reactor-cartridge-alpha",
+            DarkCoreCartridgeType.Beta => "reactor-cartridge-beta",
+            DarkCoreCartridgeType.Gamma => "reactor-cartridge-gamma",
+            DarkCoreCartridgeType.Digamma => "reactor-cartridge-digamma",
+            _ => "reactor-cartridge-none",
+        });
     }
 
-    public static string GetEntityId(DarkCoreCartridgeType type)
+    public static readonly EntProtoId Alpha = "DarkCoreCartridgeAlpha";
+    public static readonly EntProtoId Beta = "DarkCoreCartridgeBeta";
+    public static readonly EntProtoId Gamma = "DarkCoreCartridgeGamma";
+    public static readonly EntProtoId Digamma = "DarkCoreCartridgeDigamma";
+
+    public static EntProtoId GetEntityId(DarkCoreCartridgeType type)
     {
         return type switch
         {
-            DarkCoreCartridgeType.Alpha => "DarkCoreCartridgeAlpha",
-            DarkCoreCartridgeType.Beta => "DarkCoreCartridgeBeta",
-            DarkCoreCartridgeType.Gamma => "DarkCoreCartridgeGamma",
-            DarkCoreCartridgeType.Digamma => "DarkCoreCartridgeDigamma",
-            _ => "DarkCoreCartridgeAlpha",
+            DarkCoreCartridgeType.Alpha => Alpha,
+            DarkCoreCartridgeType.Beta => Beta,
+            DarkCoreCartridgeType.Gamma => Gamma,
+            DarkCoreCartridgeType.Digamma => Digamma,
+            _ => Alpha,
         };
     }
 }

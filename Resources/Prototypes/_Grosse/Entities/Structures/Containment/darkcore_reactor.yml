@@ -91,6 +91,14 @@
     slope: 0.15
   - type: ContainmentCore
     maxStabilizers: 4
+    collapseLevel: 4
+    collapseEnergy:
+      6: 5000
+      5: 2000
+      4: 1000
+      3: 500
+      2: 200
+    collapseEnergyFallback: 180
   - type: DarkMatterClotSource
     interval: 35
     maxNearby: 3

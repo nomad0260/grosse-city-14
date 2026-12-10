@@ -77,7 +77,11 @@ public sealed partial class ReactorCartridgeCommand : LocalizedCommands
         emitter.HeatCoefficient = data.Heat;
         emitter.CartridgeWearRate = data.WearRate;
 
-        _entities.Dirty(uid.Value, emitter);
+        _entities.DirtyField(uid.Value, emitter, nameof(ContainmentStabilizerComponent.HasCartridge));
+        _entities.DirtyField(uid.Value, emitter, nameof(ContainmentStabilizerComponent.Enabled));
+        _entities.DirtyField(uid.Value, emitter, nameof(ContainmentStabilizerComponent.CartridgeType));
+        _entities.DirtyField(uid.Value, emitter, nameof(ContainmentStabilizerComponent.CartridgeResource));
+        _entities.DirtyField(uid.Value, emitter, nameof(ContainmentStabilizerComponent.CartridgeMaxResource));
 
         shell.WriteLine($"Установлен {DarkCoreCartridgeData.GetName(kind)}-патрон: ресурс {data.Resource:0}, тепло {data.Heat:0.0}.");
     }

@@ -18,4 +18,8 @@ public sealed partial class ReactorDistributorComponent : Component
     /// <summary>Исправность распределителя; ремонтируется сварочным аппаратом.</summary>
     [DataField]
     public float Integrity = 1f;
+
+    /// <summary>Цвета исправности в осмотре.</summary>
+    [DataField]
+    public IntegrityExamineColors IntegrityColors = new();
 }

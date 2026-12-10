@@ -8,6 +8,7 @@ using Content.Shared.Radiation.Components;
 using Robust.Shared.Prototypes;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Grosse.Containment;
@@ -21,26 +22,40 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
     [Dependency] private IGameTiming _timing = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private ContainmentCoreSystem _core = default!;
+    [Dependency] private DarkCoreAlarmSystem _alarm = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ContainmentConsoleComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ContainmentConsoleComponent, ContainmentToggleStabilizerMessage>(OnToggleProjector);
         SubscribeLocalEvent<ContainmentConsoleComponent, ContainmentSetProjectorIntensityMessage>(OnSetProjectorIntensity);
         SubscribeLocalEvent<ContainmentConsoleComponent, ReactorSetPowerMessage>(OnSetPower);
         SubscribeLocalEvent<ContainmentConsoleComponent, ReactorEmergencyStopMessage>(OnEmergencyStop);
     }
 
+    private void OnMapInit(Entity<ContainmentConsoleComponent> ent, ref MapInitEvent args)
+    {
+        ent.Comp.NextRefresh = _timing.CurTime + _random.Next(ent.Comp.RefreshInterval);
+        // У компонента может быть только один обработчик MapInit, поэтому первую
+        // проверку сирены назначает консоль, а не вторая подписка.
+        _alarm.ScheduleFirstCheck(ent);
+    }
+
     public override void Update(float frameTime)
     {
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<ContainmentConsoleComponent>();
+        var query = EntityQueryEnumerator<ContainmentConsoleComponent, MetaDataComponent>();
 
-        while (query.MoveNext(out var uid, out var comp))
+        while (query.MoveNext(out var uid, out var comp, out var meta))
         {
+            if (Paused(uid, meta))
+                continue;
+
             if (now < comp.NextRefresh)
                 continue;
 
@@ -90,13 +105,13 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
 
         var projectors = new List<ReactorProjectorInfo>();
 
-        foreach (var projectorUid in _core.GetSortedStabilizers(core))
+        foreach (var projectorEnt in _core.GetSortedStabilizers(core))
         {
             if (projectors.Count >= coreComp.MaxStabilizers)
                 break;
 
-            if (!TryComp<ContainmentStabilizerComponent>(projectorUid, out var projector))
-                continue;
+            var projectorUid = projectorEnt.Owner;
+            var projector = projectorEnt.Comp;
 
             var temperature = TryComp<ThermalEquipmentComponent>(projectorUid, out var thermal)
                 ? thermal.Temperature
@@ -123,7 +138,7 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
                 projector.Intensity,
                 projector.Integrity,
                 projector.HasCartridge,
-                projector.HasCartridge ? DarkCoreCartridgeData.GetName(projector.CartridgeType) : "нет",
+                projector.HasCartridge ? DarkCoreCartridgeData.GetName(projector.CartridgeType) : Loc.GetString("reactor-cartridge-none"),
                 projector.CartridgeResource,
                 projector.CartridgeMaxResource,
                 temperature,
@@ -137,9 +152,9 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
             : 0f;
 
         var collapseTimeRemaining = coreComp.CompressionExcess >= coreComp.CompressionLimit &&
-                                    coreComp.OverpoweredSince != TimeSpan.Zero
+                                    coreComp.OverpoweredSince is { } overpoweredSince
             ? Math.Max(0f, coreComp.CollapseDelay -
-                             (float) (_timing.CurTime - coreComp.OverpoweredSince).TotalSeconds)
+                             (float) (_timing.CurTime - overpoweredSince).TotalSeconds)
             : 0f;
 
         _ui.SetUiState(uid, ContainmentConsoleUiKey.Key, new ContainmentConsoleState(
@@ -174,7 +189,7 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
         return mode == ReactorConsoleMode.Full || mode == required;
     }
 
-    private EntityUid? GetProjector(EntityUid console, ContainmentConsoleComponent comp, int index)
+    private Entity<ContainmentStabilizerComponent>? GetProjector(EntityUid console, ContainmentConsoleComponent comp, int index)
     {
         if (comp.Core is not { } core)
             return null;
@@ -205,14 +220,11 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
         if (!CanUse(comp.Mode, ReactorConsoleMode.Manual))
             return;
 
-        if (GetProjector(uid, comp, msg.Index) is not { } projectorUid)
+        if (GetProjector(uid, comp, msg.Index) is not { } projector)
             return;
 
-        if (!TryComp<ContainmentStabilizerComponent>(projectorUid, out var projector))
-            return;
-
-        projector.Enabled = !projector.Enabled;
-        Dirty(projectorUid, projector);
+        projector.Comp.Enabled = !projector.Comp.Enabled;
+        DirtyField(projector.Owner, projector.Comp, nameof(ContainmentStabilizerComponent.Enabled));
 
         UpdateUi(uid, comp);
     }
@@ -225,14 +237,11 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
         if (!CanUse(comp.Mode, ReactorConsoleMode.Manual))
             return;
 
-        if (GetProjector(uid, comp, msg.Index) is not { } projectorUid)
+        if (GetProjector(uid, comp, msg.Index) is not { } projector)
             return;
 
-        if (!TryComp<ContainmentStabilizerComponent>(projectorUid, out var projector))
-            return;
-
-        projector.Intensity = Math.Clamp(msg.Intensity, 0f, 200f);
-        Dirty(projectorUid, projector);
+        projector.Comp.Intensity = Math.Clamp(msg.Intensity, 0f, 200f);
+        DirtyField(projector.Owner, projector.Comp, nameof(ContainmentStabilizerComponent.Intensity));
 
         UpdateUi(uid, comp);
     }
@@ -265,13 +274,10 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
         if (penalty <= 0f)
             return;
 
-        foreach (var emitterUid in _core.GetSortedStabilizers(core))
+        foreach (var emitter in _core.GetSortedStabilizers(core))
         {
-            if (!TryComp<ContainmentStabilizerComponent>(emitterUid, out var emitter))
-                continue;
-
-            emitter.Integrity = Math.Clamp(emitter.Integrity - penalty, 0f, 1f);
-            Dirty(emitterUid, emitter);
+            emitter.Comp.Integrity = Math.Clamp(emitter.Comp.Integrity - penalty, 0f, 1f);
+            DirtyField(emitter.Owner, emitter.Comp, nameof(ContainmentStabilizerComponent.Integrity));
         }
     }
 
@@ -304,8 +310,8 @@ public sealed partial class ContainmentConsoleSystem : EntitySystem
                 return;
             }
 
-            coreComp.DestabilizedSince = TimeSpan.Zero;
-            coreComp.OverpoweredSince = TimeSpan.Zero;
+            coreComp.DestabilizedSince = null;
+            coreComp.OverpoweredSince = null;
 
             // Плотность — единственное состояние сжатия, которое переживает остановку.
             // Без сброса повторный пуск начинался с уже «сжатого» ядра и сразу звал тревогу.

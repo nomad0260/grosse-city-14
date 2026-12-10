@@ -9,6 +9,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
 using Robust.Shared.Player;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Grosse.Containment;
@@ -27,6 +28,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private ContainmentCoreSystem _core = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     private static readonly TimeSpan CheckInterval = TimeSpan.FromSeconds(0.5f);
 
@@ -60,8 +62,6 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
         public bool OverheatWarned;
         public bool CriticalTemperatureWarned;
         public bool WasRunning;
-        public TimeSpan PendingSince;
-        public TimeSpan NextCheck;
     }
 
     public override void Initialize()
@@ -69,18 +69,31 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
         base.Initialize();
 
         SubscribeLocalEvent<ContainmentConsoleComponent, ComponentShutdown>(OnConsoleShutdown);
+        SubscribeLocalEvent<ContainmentConsoleComponent, EntityPausedEvent>(OnConsolePaused);
+    }
+
+    /// <summary>
+    /// Первая проверка сирены. Вызывается из консоли при MapInit: вторую подписку
+    /// на то же событие движок не принимает.
+    /// </summary>
+    public void ScheduleFirstCheck(Entity<ContainmentConsoleComponent> ent)
+    {
+        ent.Comp.NextAlarmCheck = _timing.CurTime + _random.Next(CheckInterval);
     }
 
     public override void Update(float frameTime)
     {
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<ContainmentConsoleComponent>();
+        var query = EntityQueryEnumerator<ContainmentConsoleComponent, MetaDataComponent>();
 
-        while (query.MoveNext(out var uid, out var console))
+        while (query.MoveNext(out var uid, out var console, out var meta))
         {
             // Тревогу объявляет только центральная консоль. Остальные терминалы
             // повторяют её интерфейс и не должны дублировать сирену и сообщения.
             if (console.Mode != ReactorConsoleMode.Full)
+                continue;
+
+            if (Paused(uid, meta))
                 continue;
 
             if (!_alarms.TryGetValue(uid, out var alarm))
@@ -89,10 +102,10 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
                 _alarms[uid] = alarm;
             }
 
-            if (now < alarm.NextCheck)
+            if (now < console.NextAlarmCheck)
                 continue;
 
-            alarm.NextCheck = now + CheckInterval;
+            console.NextAlarmCheck = now + CheckInterval;
 
             if (console.Core is not { } core || Deleted(core) ||
                 !TryComp<ContainmentCoreComponent>(core, out var coreComp))
@@ -116,7 +129,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
             {
                 alarm.ReportSent = true;
                 Announce(uid, console,
-                    $"Сборка РТМ: {_core.BuildAssemblySummary(core, coreComp)}",
+                    Loc.GetString("reactor-assembly-report", ("summary", _core.BuildAssemblySummary(core, coreComp))),
                     InfoColor);
             }
 
@@ -128,9 +141,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
                               coreComp.StartupTimer < coreComp.StartupDelay;
 
                 Announce(uid, console,
-                    aborted
-                        ? "РТМ. Срыв разгона: условия пуска нарушены. Реактор остановлен, стержни сброшены."
-                        : "РТМ. Аварийный сброс. Реактор остановлен, подача энергии в сеть прекращена.",
+                    Loc.GetString(aborted ? "reactor-alarm-start-aborted" : "reactor-alarm-emergency-stop"),
                     WarningColor);
 
                 PlayVoice(uid, console, alarm, console.EmergencyStopSound);
@@ -146,7 +157,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
             {
                 alarm.LastState = state;
                 alarm.PendingState = state;
-                alarm.PendingSince = now;
+                console.AlarmPendingSince = now;
             }
 
             if (!IsAlarmState(state))
@@ -160,16 +171,18 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
 
                 StopAlarm(uid, console, alarm, cleared);
                 alarm.ActiveAlarmState = ContainmentCoreState.Offline;
+                console.AlarmPendingSince = null;
                 continue;
             }
 
             if (state != alarm.PendingState)
             {
                 alarm.PendingState = state;
-                alarm.PendingSince = now;
+                console.AlarmPendingSince = now;
             }
 
-            if (now - alarm.PendingSince < AlarmConfirmationDelay)
+            if (console.AlarmPendingSince is not { } pendingSince ||
+                now - pendingSince < AlarmConfirmationDelay)
                 continue;
 
             if (alarm.ActiveAlarmState == state && alarm.Stream != null)
@@ -199,7 +212,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
             filter,
             GetMessage(state, core, coreComp),
             source: uid,
-            sender: "РТМ",
+            sender: Loc.GetString("reactor-sender"),
             playSound: false,
             colorOverride: AlarmColor);
 
@@ -247,7 +260,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
         if (!wasAlarming || !announceClear)
             return;
 
-        Announce(uid, console, "РТМ. Авария устранена. Реактор в штатном режиме, угрозы установке нет.", InfoColor);
+        Announce(uid, console, Loc.GetString("reactor-alarm-clear"), InfoColor);
         PlayVoice(uid, console, alarm, console.ClearSound);
     }
 
@@ -271,8 +284,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
             alarm.OverheatWarned = true;
 
             Announce(uid, console,
-                $"РТМ. Критическая температура {core.Temperature:0} K. Оборудование разрушается, " +
-                "сдерживание теряется само по себе. Немедленно остановите реактор.",
+                Loc.GetString("reactor-alarm-temperature-critical", ("temperature", core.Temperature.ToString("0"))),
                 AlarmColor);
 
             PlayVoice(uid, console, alarm, console.CriticalTemperatureSound);
@@ -285,8 +297,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
         alarm.OverheatWarned = true;
 
         Announce(uid, console,
-            $"РТМ. Температура {core.Temperature:0} K выше 700 K. " +
-            "Эмиттеры и вспомогательные системы получают повреждения. Добавьте охлаждение или снизьте интенсивность.",
+            Loc.GetString("reactor-alarm-temperature-high", ("temperature", core.Temperature.ToString("0"))),
             WarningColor);
 
         PlayVoice(uid, console, alarm, console.OverheatSound);
@@ -307,7 +318,7 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
             BuildFilter(uid, console),
             message,
             source: uid,
-            sender: "РТМ",
+            sender: Loc.GetString("reactor-sender"),
             playSound: false,
             colorOverride: color);
     }
@@ -348,47 +359,61 @@ public sealed partial class DarkCoreAlarmSystem : EntitySystem
         var active = 0;
         var total = 0;
 
-        foreach (var projectorUid in _core.GetSortedStabilizers(core))
+        foreach (var projector in _core.GetSortedStabilizers(core))
         {
-            if (!TryComp<ContainmentStabilizerComponent>(projectorUid, out var projector))
-                continue;
-
             total++;
 
-            if (projector.Enabled && projector.Integrity > 0.05f && projector.HasCartridge && projector.CartridgeResource > 0f)
+            if (projector.Comp.Enabled &&
+                projector.Comp.Integrity > 0.05f &&
+                projector.Comp.HasCartridge &&
+                projector.Comp.CartridgeResource > 0f)
                 active++;
         }
 
         return state switch
         {
             ContainmentCoreState.Overload =>
-                $"РТМ. Перегрузка энергосети. Выработка {coreComp.EnergyOutput:0} кВт, нагрузка {coreComp.EnergyLoad:0} кВт. " +
-                "Требуется снижение нагрузки или повышение мощности ядра.",
+                Loc.GetString("reactor-alarm-overload",
+                    ("output", coreComp.EnergyOutput.ToString("0")),
+                    ("load", coreComp.EnergyLoad.ToString("0"))),
 
             ContainmentCoreState.Unstable =>
-                $"РТМ. Стабильность {stability:0}/100, сдерживание {integrity:0}/100. " +
-                $"Активных эмиттеров {active} из {total}. Требуется проверка патронов, лучей и охлаждения.",
+                Loc.GetString("reactor-alarm-unstable",
+                    ("stability", stability.ToString("0")),
+                    ("integrity", integrity.ToString("0")),
+                    ("active", active),
+                    ("total", total)),
 
             ContainmentCoreState.Expanding =>
-                $"РТМ. Расширение ядра {expansion:0}/200, стабильность {stability:0}/100. " +
-                $"До распада установки {coreComp.ExplodeDelay:0} с. " +
-                (coreComp.IsRunning
-                    ? "Требуется повышение стабилизации."
-                    : "Стержни сброшены, но ядро не остыло: охладите контур."),
+                Loc.GetString(coreComp.IsRunning ? "reactor-alarm-expanding" : "reactor-alarm-expanding-stopped",
+                    ("expansion", expansion.ToString("0")),
+                    ("stability", stability.ToString("0")),
+                    ("seconds", coreComp.ExplodeDelay.ToString("0"))),
 
             ContainmentCoreState.Compressing =>
-                $"РТМ. Сжатие {coreComp.Compression:0}, плотность {coreComp.Density:0}/200, " +
-                $"До коллапса {coreComp.CollapseDelay:0} с. Требуется снижение сжатия или интенсивности эмиттеров.",
+                Loc.GetString("reactor-alarm-compressing",
+                    ("compression", coreComp.Compression.ToString("0")),
+                    ("density", coreComp.Density.ToString("0")),
+                    ("seconds", coreComp.CollapseDelay.ToString("0"))),
 
             ContainmentCoreState.ContainmentFailure =>
-                $"РТМ. Потеря сдерживания. Сдерживание {integrity:0}/100. " +
-                $"До расплавления {coreComp.ContainmentFailureDelay:0} с. " +
-                (coreComp.IsRunning
-                    ? "Персоналу покинуть отсек."
-                    : "Стержни сброшены, но сдерживание не восстановилось. Персоналу покинуть отсек."),
+                Loc.GetString(coreComp.IsRunning
+                        ? "reactor-alarm-containment-failure"
+                        : "reactor-alarm-containment-failure-stopped",
+                    ("integrity", integrity.ToString("0")),
+                    ("seconds", coreComp.ContainmentFailureDelay.ToString("0"))),
 
-            _ => "РТМ. Параметры реактора вне допуска.",
+            _ => Loc.GetString("reactor-alarm-generic"),
         };
+    }
+
+    private void OnConsolePaused(EntityUid uid, ContainmentConsoleComponent comp, ref EntityPausedEvent args)
+    {
+        if (!_alarms.TryGetValue(uid, out var alarm))
+            return;
+
+        // Сирена играет глобально и сама на паузу карты не встаёт.
+        StopAlarm(uid, comp, alarm, false);
     }
 
     private void OnConsoleShutdown(EntityUid uid, ContainmentConsoleComponent comp, ComponentShutdown args)

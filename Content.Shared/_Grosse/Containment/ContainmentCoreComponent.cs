@@ -1,6 +1,8 @@
 using System;
+using Content.Shared.Explosion;
 using Robust.Shared.GameStates;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Grosse.Containment;
 
@@ -36,7 +38,7 @@ public enum ReactorSupportKind : byte
 /// стабильность 0–100, плотность 0–200, расширение 0–200,
 /// энергия 0–1000, температура 0–1000, радиация 0–1000, сдерживание 0–100.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState, AutoGenerateComponentPause]
 public sealed partial class ContainmentCoreComponent : Component
 {
     #region Состояние
@@ -71,7 +73,10 @@ public sealed partial class ContainmentCoreComponent : Component
     [ViewVariables] public bool StartConditionsEnforced;
 
     /// <summary>Время последнего сброса стержней. Ноль — сброса ещё не было.</summary>
-    [ViewVariables] public TimeSpan ScrammedAt = TimeSpan.Zero;
+    /// <summary>Момент сброса стержней. null — стержни на месте. На паузе срок не сгорает.</summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
+    public TimeSpan? ScrammedAt;
 
     /// <summary>Скорость остывания остановленного ядра, K/с без живого контура.</summary>
     [DataField] public float ScramCoolingRate = 8f;
@@ -227,14 +232,69 @@ public sealed partial class ContainmentCoreComponent : Component
     [DataField] public float LinkRange = 20f;
     [DataField] public float ExplosionIntensity = 4000f;
     [DataField] public float ExplosionSlope = 6f;
-    [DataField] public string ExplosionPrototype = "Default";
+    [DataField] public ProtoId<ExplosionPrototype> ExplosionPrototype = "Default";
     [DataField] public EntProtoId CollapseSpawn = "Singularity";
     [DataField] public byte CollapseLevel = 4;
+
+    /// <summary>
+    /// Энергия сингулярности по уровню коллапса. Точное совпадение с
+    /// <see cref="CollapseLevel"/>; уровень выше наибольшего ключа берёт его энергию,
+    /// уровень ниже всех ключей — <see cref="CollapseEnergyFallback"/>.
+    /// Сама сингулярность переводит энергию в свой уровень порогами 200, 500, 1000, 2000 и 5000.
+    /// </summary>
+    [DataField]
+    public Dictionary<byte, float> CollapseEnergy = new()
+    {
+        [6] = 5000f,
+        [5] = 2000f,
+        [4] = 1000f,
+        [3] = 500f,
+        [2] = 200f,
+    };
+
+    /// <summary>Энергия, если уровень коллапса не попал в <see cref="CollapseEnergy"/>.</summary>
+    [DataField]
+    public float CollapseEnergyFallback = 180f;
+
+    /// <summary>Энергия сингулярности для текущего <see cref="CollapseLevel"/>.</summary>
+    public float EnergyForCollapse()
+    {
+        if (CollapseEnergy.TryGetValue(CollapseLevel, out var exact))
+            return exact;
+
+        byte? highest = null;
+        var highestEnergy = 0f;
+
+        foreach (var (level, energy) in CollapseEnergy)
+        {
+            if (highest is { } known && level <= known)
+                continue;
+
+            highest = level;
+            highestEnergy = energy;
+        }
+
+        if (highest is { } top && CollapseLevel > top)
+            return highestEnergy;
+
+        return CollapseEnergyFallback;
+    }
+
     [DataField] public TimeSpan UpdateInterval = TimeSpan.FromSeconds(0.25f);
 
-    [ViewVariables] public TimeSpan NextUpdate;
-    [ViewVariables] public TimeSpan DestabilizedSince = TimeSpan.Zero;
-    [ViewVariables] public TimeSpan OverpoweredSince = TimeSpan.Zero;
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
+    public TimeSpan NextUpdate;
+
+    /// <summary>Начало отсчёта до распада. null — отсчёт не идёт.</summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
+    public TimeSpan? DestabilizedSince;
+
+    /// <summary>Начало отсчёта до коллапса. null — отсчёт не идёт.</summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
+    public TimeSpan? OverpoweredSince;
 
     #endregion
 }

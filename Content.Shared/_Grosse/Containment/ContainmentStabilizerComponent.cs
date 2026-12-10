@@ -1,11 +1,13 @@
 using Robust.Shared.GameStates;
+using Robust.Shared.Prototypes;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Grosse.Containment;
 
 /// <summary>
 /// Эмиттер стабилизации РТМ. Один корпус, характер луча задаётся патроном.
 /// </summary>
-[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState(fieldDeltas: true), AutoGenerateComponentPause]
 public sealed partial class ContainmentStabilizerComponent : Component
 {
     [DataField, AutoNetworkedField]
@@ -57,9 +59,16 @@ public sealed partial class ContainmentStabilizerComponent : Component
     public float LinkRange = 20f;
 
     [DataField]
-    public string BeamPrototype = "DarkCoreStabilizerBeam";
+    public EntProtoId BeamPrototype = "DarkCoreStabilizerBeam";
+
+    /// <summary>Пустой патрон после выработки. Идентификатор проверяет YAML-линтер.</summary>
+    [DataField]
+    public EntProtoId SpentCartridge = "DarkCoreCartridgeSpent";
 
     [ViewVariables] public List<EntityUid> Beams = new();
     [ViewVariables] public List<EntityUid> BeamControllers = new();
-    [ViewVariables] public TimeSpan NextRelink;
+    /// <summary>Следующая привязка и шаг расхода патрона. На паузе сдвигается.</summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
+    public TimeSpan NextRelink;
 }

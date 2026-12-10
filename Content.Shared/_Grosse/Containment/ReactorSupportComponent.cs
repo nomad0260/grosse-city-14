@@ -47,4 +47,38 @@ public sealed partial class ReactorSupportComponent : Component
     /// </summary>
     [ViewVariables]
     public string? CoolantReagent;
+
+    /// <summary>Цвета исправности в осмотре.</summary>
+    [DataField]
+    public IntegrityExamineColors IntegrityColors = new();
+}
+
+/// <summary>
+/// Пороги и цвета исправности для текста осмотра. Значение — доля от 0 до 1.
+/// </summary>
+[DataDefinition]
+public sealed partial class IntegrityExamineColors
+{
+    /// <summary>С этого значения и выше текст зелёный.</summary>
+    [DataField]
+    public float GoodAt = 0.6f;
+
+    /// <summary>С этого значения и до <see cref="GoodAt"/> текст жёлтый. Ниже — красный.</summary>
+    [DataField]
+    public float WarnAt = 0.25f;
+
+    [DataField]
+    public Color Good = Color.FromHex("#7BE07B");
+
+    [DataField]
+    public Color Warn = Color.FromHex("#FFB347");
+
+    [DataField]
+    public Color Bad = Color.FromHex("#FF6B6B");
+
+    public string ColorFor(float integrity)
+    {
+        var color = integrity >= GoodAt ? Good : integrity >= WarnAt ? Warn : Bad;
+        return color.ToHexNoAlpha();
+    }
 }

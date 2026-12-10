@@ -2,8 +2,8 @@
     xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
     xmlns:ui="clr-namespace:Content.Client._Grosse.Containment.UI"
     Title="РТМ · Центральный реактор"
-    MinSize="1180 660"
-    SetSize="1268 675">
+    MinSize="960 520"
+    SetSize="1080 620">
 
     <LayoutContainer Name="ScreenRoot" HorizontalExpand="True" VerticalExpand="True">
 
@@ -37,7 +37,7 @@
                     <Control VerticalExpand="True"/>
 
                     <BoxContainer Orientation="Vertical" Margin="17 8 12 12" SeparationOverride="3">
-                        <Label Text="РТМ-01 · КОНТУР УПРАВЛЕНИЯ" StyleClasses="LabelSubText"/>
+                        <Label Name="CircuitLabel" Text="РТМ-01 · КОНТУР УПРАВЛЕНИЯ" StyleClasses="LabelSubText"/>
                         <Label Name="ClockLabel" Text="00:00:00" StyleClasses="LabelSubText"/>
                         <ui:AccentSlashes Name="SidebarSlashes" MinSize="56 22" Margin="0 5 0 0"/>
                     </BoxContainer>
@@ -73,7 +73,9 @@
                 <TabContainer Name="Tabs" TabsVisible="False" HorizontalExpand="True" VerticalExpand="True">
 
                     <!-- Страница 1: дашборд из референса. -->
-                    <BoxContainer Name="DashboardPage" Orientation="Vertical" HorizontalExpand="True"
+                    <ScrollContainer Name="DashboardPage" HScrollEnabled="False" HorizontalExpand="True"
+                                     VerticalExpand="True">
+                    <BoxContainer Orientation="Vertical" HorizontalExpand="True"
                                   VerticalExpand="True" SeparationOverride="8">
 
                         <BoxContainer Name="DashboardTop" Orientation="Horizontal" HorizontalExpand="True"
@@ -93,9 +95,9 @@
                                 <PanelContainer Name="StabilityCard" HorizontalExpand="True" VerticalExpand="True">
                                     <BoxContainer Orientation="Vertical" Margin="13 9 13 10" SeparationOverride="3">
                                         <BoxContainer Orientation="Horizontal">
-                                            <Label Text="◈  Стабильность" StyleClasses="LabelSubText"/>
+                                            <Label Name="StabilityCaption" Text="◈  Стабильность" StyleClasses="LabelSubText"/>
                                             <Control HorizontalExpand="True"/>
-                                            <Label Text="норма" StyleClasses="LabelSubText"/>
+                                            <Label Name="StabilityHint" Text="норма" StyleClasses="LabelSubText"/>
                                         </BoxContainer>
                                         <Label Name="StabilityValue" Text="100.0%"/>
                                         <ui:CrtSegmentBar Name="StabilityBar" MinHeight="7" HorizontalExpand="True"/>
@@ -105,9 +107,9 @@
                                 <PanelContainer Name="TempCard" HorizontalExpand="True" VerticalExpand="True">
                                     <BoxContainer Orientation="Vertical" Margin="13 9 13 10" SeparationOverride="3">
                                         <BoxContainer Orientation="Horizontal">
-                                            <Label Text="◉  Температура" StyleClasses="LabelSubText"/>
+                                            <Label Name="TempCaption" Text="◉  Температура" StyleClasses="LabelSubText"/>
                                             <Control HorizontalExpand="True"/>
-                                            <Label Text="ядро" StyleClasses="LabelSubText"/>
+                                            <Label Name="TempHint" Text="ядро" StyleClasses="LabelSubText"/>
                                         </BoxContainer>
                                         <Label Name="TempValue" Text="—"/>
                                         <ui:CrtSegmentBar Name="TempBar" MinHeight="7" HorizontalExpand="True"/>
@@ -117,9 +119,9 @@
                                 <PanelContainer Name="OutputCard" HorizontalExpand="True" VerticalExpand="True">
                                     <BoxContainer Orientation="Vertical" Margin="13 9 13 10" SeparationOverride="2">
                                         <BoxContainer Orientation="Horizontal">
-                                            <Label Text="ϟ  Выработка энергии" StyleClasses="LabelSubText"/>
+                                            <Label Name="OutputCaption" Text="ϟ  Выработка энергии" StyleClasses="LabelSubText"/>
                                             <Control HorizontalExpand="True"/>
-                                            <Label Text="сеть" StyleClasses="LabelSubText"/>
+                                            <Label Name="OutputHint" Text="сеть" StyleClasses="LabelSubText"/>
                                         </BoxContainer>
                                         <Label Name="OutputValue" Text="0.00 MW"/>
                                         <ui:CrtSparkline Name="EnergySpark" MinHeight="25" HorizontalExpand="True"/>
@@ -129,9 +131,9 @@
                                 <PanelContainer Name="ContainmentCard" HorizontalExpand="True" VerticalExpand="True">
                                     <BoxContainer Orientation="Vertical" Margin="13 9 13 10" SeparationOverride="3">
                                         <BoxContainer Orientation="Horizontal">
-                                            <Label Text="⬡  Сдерживание" StyleClasses="LabelSubText"/>
+                                            <Label Name="ContainmentCaption" Text="⬡  Сдерживание" StyleClasses="LabelSubText"/>
                                             <Control HorizontalExpand="True"/>
-                                            <Label Text="поле" StyleClasses="LabelSubText"/>
+                                            <Label Name="ContainmentHint" Text="поле" StyleClasses="LabelSubText"/>
                                         </BoxContainer>
                                         <Label Name="ContainmentValue" Text="100.0%"/>
                                         <ui:CrtSegmentBar Name="ContainmentBar" MinHeight="7" HorizontalExpand="True"/>
@@ -202,19 +204,19 @@
                                             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                                                 <PanelContainer Name="StabilityLegendDot" MinSize="7 7"
                                                                 VerticalAlignment="Center"/>
-                                                <Label Text="Стабильность" StyleClasses="LabelSubText"/>
+                                                <Label Name="LegendStability" Text="Стабильность" StyleClasses="LabelSubText"/>
                                             </BoxContainer>
                                             <Label Name="StabilityLegendValue" Text="100.0%"/>
                                             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                                                 <PanelContainer Name="TempLegendDot" MinSize="7 7"
                                                                 VerticalAlignment="Center"/>
-                                                <Label Text="Температура" StyleClasses="LabelSubText"/>
+                                                <Label Name="LegendTemperature" Text="Температура" StyleClasses="LabelSubText"/>
                                             </BoxContainer>
                                             <Label Name="TempLegendValue" Text="—"/>
                                             <BoxContainer Orientation="Horizontal" SeparationOverride="6">
                                                 <PanelContainer Name="EnergyLegendDot" MinSize="7 7"
                                                                 VerticalAlignment="Center"/>
-                                                <Label Text="Выработка" StyleClasses="LabelSubText"/>
+                                                <Label Name="LegendOutput" Text="Выработка" StyleClasses="LabelSubText"/>
                                             </BoxContainer>
                                             <Label Name="EnergyLegendValue" Text="0.00 MW"/>
                                         </BoxContainer>
@@ -224,7 +226,7 @@
                                                   VerticalExpand="True" SeparationOverride="4">
                                         <RichTextLabel Name="DashboardDiagnosticsLabel"
                                                        Text="Диагностика ядра и контура."/>
-                                        <Label Text="Сводка обновляется вместе с телеметрией."
+                                        <Label Name="DiagnosticsHint" Text="Сводка обновляется вместе с телеметрией."
                                                StyleClasses="LabelSubText"/>
                                     </BoxContainer>
 
@@ -233,6 +235,7 @@
                         </PanelContainer>
 
                     </BoxContainer>
+                    </ScrollContainer>
 
                     <!-- Страница 2: эмиттеры и поле. -->
                     <ScrollContainer Name="SystemsPage" HScrollEnabled="False" HorizontalExpand="True"
@@ -240,8 +243,8 @@
                         <BoxContainer Orientation="Vertical" Margin="2 2 8 4" SeparationOverride="8"
                                       HorizontalExpand="True">
 
-                            <Label Text="СИСТЕМЫ РЕАКТОРА" StyleClasses="LabelHeadingBigger"/>
-                            <Label Text="Исправность эмиттеров, патроны и параметры сдерживающего поля."
+                            <Label Name="SystemsTitle" Text="СИСТЕМЫ РЕАКТОРА" StyleClasses="LabelHeadingBigger"/>
+                            <Label Name="SystemsHint" Text="Исправность эмиттеров, патроны и параметры сдерживающего поля."
                                    StyleClasses="LabelSubText"/>
 
                             <PanelContainer Name="ProjectorsCard">
@@ -250,8 +253,8 @@
                                     <BoxContainer Orientation="Horizontal" SeparationOverride="8">
                                         <BoxContainer Orientation="Vertical" SeparationOverride="1"
                                                       HorizontalExpand="True">
-                                            <Label Text="ЭМИТТЕРЫ СТАБИЛИЗАЦИИ" StyleClasses="LabelKeyText"/>
-                                            <Label Text="Интенсивность задаёт нагрузку луча и расход патрона."
+                                            <Label Name="ProjectorsTitle" Text="ЭМИТТЕРЫ СТАБИЛИЗАЦИИ" StyleClasses="LabelKeyText"/>
+                                            <Label Name="ProjectorsHint" Text="Интенсивность задаёт нагрузку луча и расход патрона."
                                                    StyleClasses="LabelSubText"/>
                                         </BoxContainer>
                                         <RichTextLabel Name="ProjectorsCountLabel" VerticalAlignment="Center"/>
@@ -260,12 +263,12 @@
                                     <PanelContainer Name="ProjectorHeaderPanel">
                                         <BoxContainer Orientation="Horizontal" SeparationOverride="8" Margin="10 4">
                                             <Label Text="#" StyleClasses="LabelSubText" MinWidth="20"/>
-                                            <Label Text="ИСПРАВНОСТЬ · ХЛАДАГЕНТ · ПАТРОН" StyleClasses="LabelSubText" MinWidth="150"
+                                            <Label Name="HeaderHealth" Text="ИСПРАВНОСТЬ · ХЛАДАГЕНТ · ПАТРОН" StyleClasses="LabelSubText" MinWidth="150"
                                                    HorizontalExpand="True"/>
-                                            <Label Text="ПАТРОН / ХЛАДАГЕНТ" StyleClasses="LabelSubText" MinWidth="132"/>
-                                            <Label Text="ВКЛ" StyleClasses="LabelSubText" MinWidth="48"
+                                            <Label Name="HeaderCartridge" Text="ПАТРОН / ХЛАДАГЕНТ" StyleClasses="LabelSubText" MinWidth="132"/>
+                                            <Label Name="HeaderToggle" Text="ВКЛ" StyleClasses="LabelSubText" MinWidth="48"
                                                    HorizontalAlignment="Center"/>
-                                            <Label Text="ИНТЕНСИВНОСТЬ" StyleClasses="LabelSubText" MinWidth="190"
+                                            <Label Name="HeaderIntensity" Text="ИНТЕНСИВНОСТЬ" StyleClasses="LabelSubText" MinWidth="190"
                                                    HorizontalAlignment="Center"/>
                                         </BoxContainer>
                                     </PanelContainer>
@@ -408,7 +411,7 @@
                                            VSeparationOverride="8">
                                 <PanelContainer Name="FieldPreviewCard" HorizontalExpand="True">
                                     <BoxContainer Orientation="Vertical" Margin="12 9" SeparationOverride="4">
-                                        <Label Text="СДЕРЖИВАЮЩЕЕ ПОЛЕ" StyleClasses="LabelKeyText"/>
+                                        <Label Name="FieldTitle" Text="СДЕРЖИВАЮЩЕЕ ПОЛЕ" StyleClasses="LabelKeyText"/>
                                         <BoxContainer Orientation="Horizontal" SeparationOverride="10">
                                             <ui:CrtFieldPreview Name="FieldPreview" MinSize="190 132"/>
                                             <BoxContainer Orientation="Vertical" SeparationOverride="4"
@@ -419,7 +422,7 @@
                                             </BoxContainer>
                                         </BoxContainer>
                                         <BoxContainer Orientation="Horizontal" SeparationOverride="8">
-                                            <Label Text="Сжатие поля" StyleClasses="LabelSubText" MinWidth="92"
+                                            <Label Name="FieldCompressionCaption" Text="Сжатие поля" StyleClasses="LabelSubText" MinWidth="92"
                                                    VerticalAlignment="Center"/>
                                             <ui:CrtSegmentBar Name="CompressionBar" MinHeight="8"
                                                               HorizontalExpand="True" VerticalAlignment="Center"/>
@@ -430,7 +433,7 @@
 
                                 <PanelContainer Name="CoolingCard" HorizontalExpand="True">
                                     <BoxContainer Orientation="Vertical" Margin="12 9" SeparationOverride="4">
-                                        <Label Text="ОХЛАЖДЕНИЕ" StyleClasses="LabelKeyText"/>
+                                        <Label Name="CoolingTitle" Text="ОХЛАЖДЕНИЕ" StyleClasses="LabelKeyText"/>
                                         <RichTextLabel Name="CoolingStatusLabel"/>
                                         <ui:CrtSegmentBar Name="CoolingBar" MinHeight="8" HorizontalExpand="True"/>
                                         <RichTextLabel Name="CoolingHint"/>
@@ -446,15 +449,15 @@
                                      VerticalExpand="True">
                         <BoxContainer Orientation="Vertical" Margin="2 2 8 4" SeparationOverride="8"
                                       HorizontalExpand="True">
-                            <Label Text="НАСТРОЙКИ РЕАКТОРА" StyleClasses="LabelHeadingBigger"/>
-                            <Label Text="Мощность ядра, баланс сети и радиационный контур."
+                            <Label Name="SettingsTitle" Text="НАСТРОЙКИ РЕАКТОРА" StyleClasses="LabelHeadingBigger"/>
+                            <Label Name="SettingsHint" Text="Мощность ядра, баланс сети и радиационный контур."
                                    StyleClasses="LabelSubText"/>
 
                             <PanelContainer Name="PowerSettingsCard">
                                 <BoxContainer Orientation="Vertical" Margin="14 11" SeparationOverride="6">
-                                    <Label Text="МОЩНОСТЬ ЯДРА" StyleClasses="LabelKeyText"/>
+                                    <Label Name="PowerTitle" Text="МОЩНОСТЬ ЯДРА" StyleClasses="LabelKeyText"/>
                                     <BoxContainer Orientation="Horizontal" SeparationOverride="10">
-                                        <Label Text="Мощность ядра" StyleClasses="LabelSubText" MinWidth="112"
+                                        <Label Name="PowerCaption" Text="Мощность ядра" StyleClasses="LabelSubText" MinWidth="112"
                                                VerticalAlignment="Center"/>
                                         <Slider Name="PowerSlider" MinValue="0" MaxValue="300" Rounded="True"
                                                 RoundingDecimals="0" HorizontalExpand="True" MinWidth="160"
@@ -468,7 +471,7 @@
 
                             <PanelContainer Name="LoadCard">
                                 <BoxContainer Orientation="Vertical" Margin="14 11" SeparationOverride="5">
-                                    <Label Text="БАЛАНС СЕТИ" StyleClasses="LabelKeyText"/>
+                                    <Label Name="LoadTitle" Text="БАЛАНС СЕТИ" StyleClasses="LabelKeyText"/>
                                     <RichTextLabel Name="PowerLoadLabel"/>
                                     <ui:CrtSegmentBar Name="LoadBalanceBar" MinHeight="8" HorizontalExpand="True"/>
                                 </BoxContainer>
@@ -476,7 +479,7 @@
 
                             <PanelContainer Name="RadiationCard">
                                 <BoxContainer Orientation="Horizontal" Margin="14 11" SeparationOverride="10">
-                                    <Label Text="РАДИАЦИЯ" StyleClasses="LabelKeyText" MinWidth="102"
+                                    <Label Name="RadiationTitle" Text="РАДИАЦИЯ" StyleClasses="LabelKeyText" MinWidth="102"
                                            VerticalAlignment="Center"/>
                                     <RichTextLabel Name="RadiationValue" MinWidth="110"/>
                                     <ui:CrtSegmentBar Name="RadiationBar" MinHeight="8" HorizontalExpand="True"

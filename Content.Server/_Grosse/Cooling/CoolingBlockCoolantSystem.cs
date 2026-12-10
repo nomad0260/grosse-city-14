@@ -26,6 +26,7 @@ public sealed partial class CoolingBlockCoolantSystem : EntitySystem
     [Dependency] private SolutionTransferSystem _transfer = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private EntityQuery<ThermalEquipmentComponent> _thermalQuery = default!;
 
     public override void Initialize()
     {
@@ -75,7 +76,7 @@ public sealed partial class CoolingBlockCoolantSystem : EntitySystem
             // температуру в кельвинах. Раствор сам по себе не связан с нагревом
             // охладителя, поэтому берём температуру его корпуса.
             var temperature = solution.Temperature;
-            if (TryComp<ThermalEquipmentComponent>(uid, out var thermal))
+            if (_thermalQuery.TryComp(uid, out var thermal))
                 temperature = Math.Max(temperature, thermal.Temperature);
 
             var minTemperature = mixture.MinTemperatureCelsius + CelsiusToKelvin;
@@ -198,7 +199,7 @@ public sealed partial class CoolingBlockCoolantSystem : EntitySystem
 
         if (mixture == null)
         {
-            args.PushMarkup("[color=orange]Бак пуст: залейте хладагент канистрой.[/color]");
+            args.PushMarkup($"[color=orange]{Loc.GetString("reactor-cooling-block-empty")}[/color]");
             return;
         }
 
@@ -210,22 +211,26 @@ public sealed partial class CoolingBlockCoolantSystem : EntitySystem
             ? reagent.LocalizedName
             : mixture.DominantReagent;
 
-        args.PushMarkup($"Хладагент: {name}, {mixture.Total:0} ед., загрязнение {contamination:P0}.");
+        args.PushMarkup(Loc.GetString("reactor-cooling-block-contents",
+            ("name", name),
+            ("amount", mixture.Total.ToString("0")),
+            ("contamination", ((int)MathF.Round(contamination * 100f)).ToString())));
 
         if (mixture.Components > 1)
-            args.PushMarkup("[color=orange]В баке смесь жидкостей: отвод снижен.[/color]");
+            args.PushMarkup($"[color=orange]{Loc.GetString("reactor-cooling-block-mixture")}[/color]");
 
         var support = CompOrNull<ReactorSupportComponent>(ent.Owner);
 
         if (support != null)
-            args.PushMarkup($"Теплоотвод: {support.CoolingCapacity:0} ед. тепла/с.");
+            args.PushMarkup(Loc.GetString("reactor-cooling-block-rate",
+                ("power", support.CoolingCapacity.ToString("0"))));
 
         if (waste >= ent.Comp.MaxWaste)
-            args.PushMarkup("[color=red]Отстойник полон: слейте отработку, блок не охлаждает.[/color]");
+            args.PushMarkup($"[color=red]{Loc.GetString("reactor-cooling-block-sump-full")}[/color]");
         else if (support is { CoolingCapacity: <= 0.01f })
-            args.PushMarkup("[color=red]Блок не отводит тепло: проверьте жидкость, температуру бака и загрязнение.[/color]");
+            args.PushMarkup($"[color=red]{Loc.GetString("reactor-cooling-block-no-transfer")}[/color]");
         else
-            args.PushMarkup("Один блок обслуживает один эмиттер — держите его ближе к своему эмиттеру.");
+            args.PushMarkup(Loc.GetString("reactor-cooling-block-pair"));
     }
 
     private void AddDrainVerb(Entity<CoolingBlockCoolantComponent> ent, ref GetVerbsEvent<AlternativeVerb> args)
@@ -247,7 +252,7 @@ public sealed partial class CoolingBlockCoolantSystem : EntitySystem
         var user = args.User;
         args.Verbs.Add(new AlternativeVerb
         {
-            Text = "Слить хладагент в ёмкость",
+            Text = Loc.GetString("reactor-cooling-block-drain-verb"),
             Priority = 10,
             Act = () => DrainIntoHeld(ent, held, user),
         });
@@ -273,6 +278,7 @@ public sealed partial class CoolingBlockCoolantSystem : EntitySystem
             amount));
 
         if (transferred > FixedPoint2.Zero)
-            _popup.PopupEntity($"Слито {transferred:0} единиц хладагента.", ent.Owner, user);
+            _popup.PopupEntity(Loc.GetString("reactor-cooling-block-drained",
+                ("amount", transferred.Float().ToString("0"))), ent.Owner, user);
     }
 }

@@ -51,7 +51,7 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
     private static readonly Color BorderColor = Color.FromHex("#2A1416");
     private static readonly Color BorderSoftColor = Color.FromHex("#1E1012");
 
-    private readonly (Label Index, CrtSegmentBar Bar, CrtSegmentBar CoolantBar, CrtSegmentBar CartridgeBar,
+    private readonly (PanelContainer Root, Label Index, CrtSegmentBar Bar, CrtSegmentBar CoolantBar, CrtSegmentBar CartridgeBar,
         Label Health, Label Cartridge, Label Coolant, Button Toggle,
         Slider Slider, Label Intensity, Button Minus, Button Plus)[] _rows;
 
@@ -124,19 +124,20 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
     {
         RobustXamlLoader.Load(this);
         IoCManager.InjectDependencies(this);
+        ApplyChrome();
 
         _rows = new[]
         {
-            (Proj1Label, Proj1Bar, Proj1CoolantBar, Proj1CartridgeBar,
+            (Proj1Row, Proj1Label, Proj1Bar, Proj1CoolantBar, Proj1CartridgeBar,
                 Proj1Health, Proj1Cartridge, Proj1Coolant, Proj1Toggle, Proj1Slider,
                 Proj1Intensity, Proj1Minus, Proj1Plus),
-            (Proj2Label, Proj2Bar, Proj2CoolantBar, Proj2CartridgeBar,
+            (Proj2Row, Proj2Label, Proj2Bar, Proj2CoolantBar, Proj2CartridgeBar,
                 Proj2Health, Proj2Cartridge, Proj2Coolant, Proj2Toggle, Proj2Slider,
                 Proj2Intensity, Proj2Minus, Proj2Plus),
-            (Proj3Label, Proj3Bar, Proj3CoolantBar, Proj3CartridgeBar,
+            (Proj3Row, Proj3Label, Proj3Bar, Proj3CoolantBar, Proj3CartridgeBar,
                 Proj3Health, Proj3Cartridge, Proj3Coolant, Proj3Toggle, Proj3Slider,
                 Proj3Intensity, Proj3Minus, Proj3Plus),
-            (Proj4Label, Proj4Bar, Proj4CoolantBar, Proj4CartridgeBar,
+            (Proj4Row, Proj4Label, Proj4Bar, Proj4CoolantBar, Proj4CartridgeBar,
                 Proj4Health, Proj4Cartridge, Proj4Coolant, Proj4Toggle, Proj4Slider,
                 Proj4Intensity, Proj4Minus, Proj4Plus),
         };
@@ -459,8 +460,8 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
         }
 
         _scramArmedUntil = now + TimeSpan.FromSeconds(3);
-        ScramButton.Text = "⚠  Подтвердить сброс";
-        ScramHint.Text = "Нажмите ещё раз в течение 3 секунд";
+        ScramButton.Text = Loc.GetString("reactor-ui-scram-confirm");
+        ScramHint.Text = Loc.GetString("reactor-ui-scram-confirm-hint");
     }
 
     protected override void FrameUpdate(FrameEventArgs args)
@@ -655,12 +656,12 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
     /// <summary>«Баги» интерфейса: заголовки и предупреждение на время всплеска теряют буквы.</summary>
     private void ApplyGlitchText()
     {
-        RunningLabel.SetMarkup($"[color={BadHex}]{Scramble("СИГНАЛ ПОТЕРЯН")}[/color]");
-        ModeTitle.Text = Scramble("Реактор");
-        ModeSubtitle.Text = Scramble("Центральный реактор станции");
+        RunningLabel.SetMarkup($"[color={BadHex}]{Scramble(Loc.GetString("reactor-ui-signal-lost"))}[/color]");
+        ModeTitle.Text = Scramble(Loc.GetString("reactor-ui-mode-reactor"));
+        ModeSubtitle.Text = Scramble(Loc.GetString("reactor-ui-mode-reactor-sub"));
 
         if (WarningPanel.Visible)
-            WarningLabel.SetMarkup($"[color={BadHex}]{Scramble("Нет связи с ядром. Канал повреждён.")}[/color]");
+            WarningLabel.SetMarkup($"[color={BadHex}]{Scramble(Loc.GetString("reactor-ui-glitch-warning"))}[/color]");
     }
 
     protected override void Opened()
@@ -672,8 +673,8 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
         if (screen.Y <= 0f)
             return;
 
-        var width = MathF.Min(1320f, MathF.Max(1180f, screen.X - 32f));
-        var height = MathF.Min(820f, MathF.Max(660f, screen.Y - 24f));
+        var width = MathF.Min(1320f, MathF.Max(960f, screen.X - 32f));
+        var height = MathF.Min(820f, MathF.Max(520f, screen.Y - 96f));
         SetSize = new Vector2(width, height);
         RecenterWindow(new Vector2(0.5f, 0.5f));
     }
@@ -742,19 +743,21 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
             TempLegendValue.Text = state.Running ? $"{state.Temperature:0.0} K" : "—";
             EnergyLegendValue.Text = $"{state.EnergyOutput / 1000f:0.00} MW";
 
-            DashboardDiagnosticsLabel.SetMarkup(
-                $"Ядро [color={Quality(state.Stability, 75f, 40f)}]{state.Stability:0.0}/100[/color] · " +
-                $"поле [color={Quality(state.ContainmentIntegrity, 75f, 40f)}]" +
-                $"{state.ContainmentIntegrity:0.0}/100[/color] · " +
-                $"радиация {state.Radiation:0} рад/с · " +
-                $"эмиттеры {CountActiveProjectors(state)}/{state.Projectors.Count}");
+            DashboardDiagnosticsLabel.SetMarkup(Loc.GetString("reactor-ui-dashboard",
+                ("stabilityColor", Quality(state.Stability, 75f, 40f)),
+                ("stability", state.Stability.ToString("0.0")),
+                ("fieldColor", Quality(state.ContainmentIntegrity, 75f, 40f)),
+                ("field", state.ContainmentIntegrity.ToString("0.0")),
+                ("radiation", state.Radiation.ToString("0")),
+                ("active", CountActiveProjectors(state)),
+                ("total", state.Projectors.Count)));
         }
         else
         {
             StabilityLegendValue.Text = "—";
             TempLegendValue.Text = "—";
             EnergyLegendValue.Text = "—";
-            DashboardDiagnosticsLabel.SetMarkup($"[color={BadHex}]Нет связи с ядром.[/color]");
+            DashboardDiagnosticsLabel.SetMarkup($"[color={BadHex}]{Loc.GetString("reactor-ui-no-core-short")}[/color]");
         }
 
         _updating = false;
@@ -764,12 +767,12 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
     {
         var (title, subtitle) = state.Mode switch
         {
-            ReactorConsoleMode.Full => ("Реактор", "Центральный реактор станции"),
-            ReactorConsoleMode.Manual => ("Эмиттеры", "Контур стабилизации ядра"),
-            ReactorConsoleMode.Containment => ("Поле", "Камера сдерживания"),
-            ReactorConsoleMode.Power => ("Мощность", "Энергия и нагрузка"),
-            ReactorConsoleMode.Diagnostic => ("Журнал", "Диагностика реактора"),
-            _ => ("РТМ", "Терминал управления"),
+            ReactorConsoleMode.Full => (Loc.GetString("reactor-ui-mode-reactor"), Loc.GetString("reactor-ui-mode-reactor-sub")),
+            ReactorConsoleMode.Manual => (Loc.GetString("reactor-ui-mode-emitters"), Loc.GetString("reactor-ui-mode-emitters-sub")),
+            ReactorConsoleMode.Containment => (Loc.GetString("reactor-ui-mode-field"), Loc.GetString("reactor-ui-mode-field-sub")),
+            ReactorConsoleMode.Power => (Loc.GetString("reactor-ui-mode-power"), Loc.GetString("reactor-ui-mode-power-sub")),
+            ReactorConsoleMode.Diagnostic => (Loc.GetString("reactor-ui-mode-log"), Loc.GetString("reactor-ui-mode-log-sub")),
+            _ => (Loc.GetString("reactor-ui-mode-terminal"), Loc.GetString("reactor-ui-mode-terminal-sub")),
         };
 
         ModeTitle.Text = title;
@@ -783,12 +786,12 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
                     ? GoodHex
                     : BadHex;
         var status = !state.CorePresent
-            ? "Нет связи"
+            ? Loc.GetString("reactor-ui-status-none")
             : !state.Running
-                ? "Система остановлена"
+                ? Loc.GetString("reactor-ui-status-stopped")
                 : state.CoreState == ContainmentCoreState.Nominal
-                    ? "Система в норме"
-                    : "Система нестабильна";
+                    ? Loc.GetString("reactor-ui-status-nominal")
+                    : Loc.GetString("reactor-ui-status-unstable");
 
         RunningLabel.SetMarkup($"[color={statusColor}]{status}[/color]");
         HealthDot.Color = Color.FromHex(statusColor);
@@ -887,84 +890,77 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
         for (var i = 0; i < _rows.Length; i++)
         {
             var row = _rows[i];
-            var present = i < state.Projectors.Count;
-            var info = present ? state.Projectors[i] : null;
+
+            if (i >= state.Projectors.Count)
+            {
+                row.Root.Visible = false;
+                continue;
+            }
+
+            row.Root.Visible = true;
+            var info = state.Projectors[i];
 
             if (info is { Enabled: true, HasCartridge: true } &&
                 info.Integrity > 0.05f && info.CartridgeResource > 0f)
                 activeProjectors++;
 
-            var healthColor = QualityColor(info?.Integrity ?? 0f, 0.6f, 0.25f);
-            var coolantRatio = info == null || info.HeatLoad <= 0.01f
+            var healthColor = QualityColor(info.Integrity, 0.6f, 0.25f);
+            var coolantRatio = info.HeatLoad <= 0.01f
                 ? 1f
                 : Math.Clamp(info.CoolantCapacity / info.HeatLoad, 0f, 1f);
             var cartridgeRatio = info is { HasCartridge: true, CartridgeMaxResource: > 0f }
                 ? Math.Clamp(info.CartridgeResource / info.CartridgeMaxResource, 0f, 1f)
                 : 0f;
             row.Bar.MaxValue = 100f;
-            row.Bar.Value = (info?.Integrity ?? 0f) * 100f;
+            row.Bar.Value = info.Integrity * 100f;
             row.Bar.FillColor = healthColor;
 
             row.Index.Text = $"{i + 1}";
-            row.Health.Text = info == null ? "—" : $"{info.Integrity * 100f:0}%";
-            row.Health.FontColorOverride = info == null ? MutedColor : healthColor;
-            row.Cartridge.Text = info == null
-                ? "—"
-                : info.HasCartridge
-                    ? $"{info.CartridgeName} {cartridgeRatio * 100f:0}%"
-                    : "нет патрона";
-            row.Cartridge.FontColorOverride = info == null
-                ? MutedColor
-                : info.HasCartridge
-                    ? TextColor
-                    : Color.FromHex(BadHex);
+            row.Health.Text = $"{info.Integrity * 100f:0}%";
+            row.Health.FontColorOverride = healthColor;
+            row.Cartridge.Text = !info.HasCartridge
+                ? Loc.GetString("reactor-cartridge-empty")
+                : $"{info.CartridgeName} {cartridgeRatio * 100f:0}%";
+            row.Cartridge.FontColorOverride = info.HasCartridge
+                ? TextColor
+                : Color.FromHex(BadHex);
 
             row.CoolantBar.MaxValue = 100f;
-            row.CoolantBar.Value = info == null ? 0f : coolantRatio * 100f;
+            row.CoolantBar.Value = coolantRatio * 100f;
             row.CartridgeBar.MaxValue = 100f;
             row.CartridgeBar.Value = cartridgeRatio * 100f;
-            row.Coolant.Text = info == null ? "—" : info.CoolantName;
-            row.Coolant.FontColorOverride = info == null
-                ? MutedColor
-                : coolantRatio >= 0.999f
-                    ? BlueColor
-                    : Color.FromHex(BadHex);
+            row.Coolant.Text = info.CoolantName;
+            row.Coolant.FontColorOverride = coolantRatio >= 0.999f
+                ? BlueColor
+                : Color.FromHex(BadHex);
 
-            row.Toggle.Disabled = !manual || !present;
-            row.Slider.Disabled = !manual || !present;
-            row.Minus.Disabled = !manual || !present;
-            row.Plus.Disabled = !manual || !present;
+            row.Toggle.Disabled = !manual;
+            row.Slider.Disabled = !manual;
+            row.Minus.Disabled = !manual;
+            row.Plus.Disabled = !manual;
 
-            if (info != null)
+            row.Toggle.Pressed = info.Enabled;
+            row.Toggle.Text = info.Enabled
+                ? Loc.GetString("reactor-ui-on")
+                : Loc.GetString("reactor-ui-off");
+
+            var serverIntensity = (int) MathF.Round(info.Intensity);
+            var localHold = _intensityHoldUntil[i] > _timing.CurTime;
+
+            if (!localHold || serverIntensity == _localIntensity[i])
             {
-                row.Toggle.Pressed = info.Enabled;
-                row.Toggle.Text = info.Enabled ? "ВКЛ" : "ВЫКЛ";
-
-                var serverIntensity = (int) MathF.Round(info.Intensity);
-                var localHold = _intensityHoldUntil[i] > _timing.CurTime;
-
-                if (!localHold || serverIntensity == _localIntensity[i])
-                {
-                    _intensityHoldUntil[i] = TimeSpan.Zero;
-                    _localIntensity[i] = serverIntensity;
-                    row.Slider.SetValueWithoutEvent(serverIntensity);
-                }
-
-                var intensityValue = row.Slider.Value;
-                row.Intensity.Text = $"{intensityValue:0}";
-                row.Intensity.FontColorOverride = intensityValue > 150f
-                    ? Color.FromHex(BadHex)
-                    : intensityValue > 100f
-                        ? Color.FromHex(WarnHex)
-                        : TextColor;
+                _intensityHoldUntil[i] = TimeSpan.Zero;
+                _localIntensity[i] = serverIntensity;
+                row.Slider.SetValueWithoutEvent(serverIntensity);
             }
-            else
-            {
-                row.Toggle.Pressed = false;
-                row.Toggle.Text = "—";
-                row.Slider.SetValueWithoutEvent(0f);
-                row.Intensity.Text = "—";
-            }
+
+            var intensityValue = row.Slider.Value;
+            row.Intensity.Text = $"{intensityValue:0}";
+            row.Intensity.FontColorOverride = intensityValue > 150f
+                ? Color.FromHex(BadHex)
+                : intensityValue > 100f
+                    ? Color.FromHex(WarnHex)
+                    : TextColor;
         }
 
         for (var i = 0; i < FieldPreview.EmitterOutput.Length; i++)
@@ -975,31 +971,41 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
         }
 
         ProjectorsCountLabel.SetMarkup(state.Projectors.Count == 0
-            ? $"[color={IdleHex}]не найдены[/color]"
-            : $"активно [color={GoodHex}]{activeProjectors}[/color] из {state.Projectors.Count}");
+            ? $"[color={IdleHex}]{Loc.GetString("reactor-ui-projectors-missing")}[/color]"
+            : Loc.GetString("reactor-ui-projectors-count",
+                ("color", GoodHex),
+                ("active", activeProjectors),
+                ("total", state.Projectors.Count)));
 
         var compressionColor = state.Compression > state.CompressionThreshold ? WarnHex : AccentHex;
         CompressionBar.MaxValue = MathF.Max(1f, state.CompressionThreshold * 1.5f);
         CompressionBar.Value = state.Compression;
         CompressionBar.FillColor = Color.FromHex(compressionColor);
-        CompressionValue.SetMarkup($"плотность [color={AccentHex}]{state.Density:0}[/color]/200");
+        CompressionValue.SetMarkup(Loc.GetString("reactor-ui-density",
+            ("color", AccentHex),
+            ("density", state.Density.ToString("0"))));
 
         FieldPreview.Compression = state.Compression;
         FieldPreview.CompressionThreshold = state.CompressionThreshold;
         FieldPreview.Expansion = state.Expansion;
-        FieldPreviewLabel.SetMarkup(
-            $"сжатие [color={compressionColor}]{state.Compression:0}/{state.CompressionThreshold:0}[/color]");
-        FieldPreviewStats.SetMarkup(
-            $"стабильность [color={Quality(state.Stability, 75f, 40f)}]{state.Stability:0}[/color] · " +
-            $"сдерживание [color={Quality(state.ContainmentIntegrity, 75f, 40f)}]" +
-            $"{state.ContainmentIntegrity:0}[/color] · расширение {state.Expansion:0}/200");
+        FieldPreviewLabel.SetMarkup(Loc.GetString("reactor-ui-compression",
+            ("color", compressionColor),
+            ("compression", state.Compression.ToString("0")),
+            ("threshold", state.CompressionThreshold.ToString("0"))));
+        FieldPreviewStats.SetMarkup(Loc.GetString("reactor-ui-field-stats",
+            ("stabilityColor", Quality(state.Stability, 75f, 40f)),
+            ("stability", state.Stability.ToString("0")),
+            ("fieldColor", Quality(state.ContainmentIntegrity, 75f, 40f)),
+            ("field", state.ContainmentIntegrity.ToString("0")),
+            ("expansion", state.Expansion.ToString("0"))));
 
         ContainmentWarning.SetMarkup(BuildContainmentWarning(state));
 
-        CoolingStatusLabel.SetMarkup(
-            $"эффективность [color={Quality(state.CoolingEfficiency, 0.75f, 0.4f)}]" +
-            $"{state.CoolingEfficiency:P0}[/color] · " +
-            $"{state.HeatInput:0}/{state.CoolingCapacity:0} ед.");
+        CoolingStatusLabel.SetMarkup(Loc.GetString("reactor-ui-cooling-status",
+            ("color", Quality(state.CoolingEfficiency, 0.75f, 0.4f)),
+            ("efficiency", $"{state.CoolingEfficiency:P0}"),
+            ("heat", state.HeatInput.ToString("0")),
+            ("capacity", state.CoolingCapacity.ToString("0"))));
         CoolingBar.MaxValue = 100f;
         CoolingBar.Value = state.CoolingEfficiency * 100f;
         CoolingBar.FillColor = state.CoolingEfficiency >= 0.75f
@@ -1007,10 +1013,10 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
             : Color.FromHex(WarnHex);
 
         CoolingHint.SetMarkup(!state.Running
-            ? "Реактор остановлен. Охлаждение не требуется."
+            ? Loc.GetString("reactor-cooling-stopped")
             : state.CoolingEfficiency >= 0.75f
-                ? "Охлаждение справляется с текущей тепловой нагрузкой."
-                : $"[color={WarnHex}]Охлаждение не успевает отводить тепло. Снизьте интенсивность эмиттеров.[/color]");
+                ? Loc.GetString("reactor-cooling-nominal")
+                : $"[color={WarnHex}]{Loc.GetString("reactor-cooling-insufficient")}[/color]");
     }
 
     private void UpdateSettings(ContainmentConsoleState state, bool power)
@@ -1021,22 +1027,23 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
         PowerBar.Value = state.PowerScale * 100f;
         var powerColor = state.PowerScale > 1f ? WarnHex : AccentHex;
         PowerBar.FillColor = Color.FromHex(powerColor);
-        PowerValue.SetMarkup(
-            $"ядра [color={powerColor}]{state.PowerScale * 100f:0}%[/color] · " +
-            $"выработка {state.EnergyOutput:0} кВт");
+        PowerValue.SetMarkup(Loc.GetString("reactor-ui-power-value",
+            ("color", powerColor),
+            ("scale", (state.PowerScale * 100f).ToString("0")),
+            ("output", state.EnergyOutput.ToString("0"))));
 
         PowerHint.SetMarkup(!state.Running
-            ? "Реактор остановлен. Запустите его, чтобы подать мощность в сеть."
+            ? Loc.GetString("reactor-ui-power-stopped")
             : state.PowerScale > 1.001f
-                ? $"[color={WarnHex}]Форсирование: энергии больше, но эмиттеры греются и изнашиваются быстрее, " +
-                  $"растёт фон, падает стабильность и проседает сдерживание.[/color]"
+                ? $"[color={WarnHex}]{Loc.GetString("reactor-ui-power-overdrive")}[/color]"
                 : state.EnergyOutput >= state.EnergyLoad
-                    ? "Выработка покрывает нагрузку сети."
-                    : $"[color={WarnHex}]Выработка ниже нагрузки — сеть тянет энергию из запасов.[/color]");
+                    ? Loc.GetString("reactor-ui-power-ok")
+                    : $"[color={WarnHex}]{Loc.GetString("reactor-ui-power-short")}[/color]");
 
-        PowerLoadLabel.SetMarkup(
-            $"выработка [color={AccentHex}]{state.EnergyOutput / 1000f:0.00}[/color] MW · " +
-            $"нагрузка {state.EnergyLoad / 1000f:0.00} MW");
+        PowerLoadLabel.SetMarkup(Loc.GetString("reactor-ui-load-line",
+            ("color", AccentHex),
+            ("output", (state.EnergyOutput / 1000f).ToString("0.00")),
+            ("load", (state.EnergyLoad / 1000f).ToString("0.00"))));
 
         var loadCoverage = state.EnergyLoad <= 0.01f
             ? 100f
@@ -1051,7 +1058,9 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
             : state.Radiation > maxRadiation * 0.1f
                 ? WarnHex
                 : GoodHex;
-        RadiationValue.SetMarkup($"[color={radiationColor}]{state.Radiation:0}[/color] рад/с");
+        RadiationValue.SetMarkup(Loc.GetString("reactor-ui-radiation-line",
+            ("color", radiationColor),
+            ("radiation", state.Radiation.ToString("0"))));
         RadiationBar.MaxValue = maxRadiation;
         RadiationBar.Value = state.Radiation;
         RadiationBar.FillColor = Color.FromHex(radiationColor);
@@ -1062,27 +1071,29 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
     {
         var canStart = full && state.CorePresent && !state.Running;
         CoreToggleButton.Disabled = !canStart;
-        CoreToggleButton.Text = "▶  Запустить ядро";
+        CoreToggleButton.Text = Loc.GetString("reactor-ui-start");
         StyleButton(CoreToggleButton, canStart ? _startButton : _startButtonDisabled,
             canStart ? Color.FromHex(GoodHex) : MutedColor);
         StartHint.Text = !state.CorePresent
-            ? "Нет связи с ядром"
+            ? Loc.GetString("reactor-ui-start-none")
             : state.Running
-                ? "Ядро уже работает"
-                : "Готово к пуску";
+                ? Loc.GetString("reactor-ui-start-running")
+                : Loc.GetString("reactor-ui-start-ready");
         StartHint.Visible = true;
 
         var canScram = full && state.CorePresent && state.Running;
         var armed = canScram && _scramArmedUntil > _timing.CurTime;
         ScramButton.Disabled = !canScram;
-        ScramButton.Text = armed ? "⚠  Подтвердить сброс" : "■  Аварийный сброс";
+        ScramButton.Text = armed
+            ? Loc.GetString("reactor-ui-scram-confirm")
+            : Loc.GetString("reactor-ui-scram");
         StyleButton(ScramButton, canScram ? _scramButton : _scramButtonDisabled,
             canScram ? Color.FromHex(BadHex) : MutedColor);
         ScramHint.Text = !canScram
-            ? "Недоступно"
+            ? Loc.GetString("reactor-ui-scram-unavailable")
             : armed
-                ? "Нажмите ещё раз в течение 3 секунд"
-                : "Необратимая остановка";
+                ? Loc.GetString("reactor-ui-scram-confirm-hint")
+                : Loc.GetString("reactor-ui-scram-irreversible");
         ScramHint.Visible = true;
     }
 
@@ -1090,6 +1101,7 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
     {
         foreach (var row in _rows)
         {
+            row.Root.Visible = false;
             row.Index.Text = "—";
             row.Health.Text = "—";
             row.Cartridge.Text = "—";
@@ -1107,7 +1119,7 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
             row.Plus.Disabled = true;
         }
 
-        ProjectorsCountLabel.SetMarkup($"[color={IdleHex}]нет связи[/color]");
+        ProjectorsCountLabel.SetMarkup($"[color={IdleHex}]{Loc.GetString("reactor-ui-projectors-offline")}[/color]");
     }
 
     private void SetWarning(ContainmentConsoleState state)
@@ -1141,69 +1153,119 @@ public sealed partial class ContainmentConsoleWindow : FancyWindow
     private static (string Text, string Hex) BuildWarning(ContainmentConsoleState state)
     {
         if (!state.CorePresent)
-            return ("Нет связи с ядром. Проверьте питание терминала и расстояние до ядра.", BadHex);
+            return (Loc.GetString("reactor-warning-no-core"), BadHex);
 
         if (state.CoreState == ContainmentCoreState.Nominal)
         {
             if (state.Temperature >= 900f)
-                return ("КРИТИЧЕСКАЯ ТЕМПЕРАТУРА: оборудование разрушается. Немедленно остановите реактор.", BadHex);
+                return (Loc.GetString("reactor-warning-temperature-critical"), BadHex);
             if (state.Temperature >= 700f)
-                return ("Температура выше 700 K: эмиттеры и вспомогательные системы получают повреждения.", BadHex);
+                return (Loc.GetString("reactor-warning-temperature-damage"), BadHex);
             if (state.Temperature >= 500f)
-                return ("Температура выше 500 K: эффективность эмиттеров снижена.", WarnHex);
+                return (Loc.GetString("reactor-warning-temperature-emitters"), WarnHex);
             if (state.Temperature >= 300f)
-                return ("Температура выше 300 K: проверьте охлаждение.", WarnHex);
+                return (Loc.GetString("reactor-warning-temperature-check"), WarnHex);
         }
 
         if (state.CoreState == ContainmentCoreState.Compressing)
         {
-            return ($"Критическое сжатие. До коллапса {state.CollapseTimeRemaining:0.0} с. " +
-                    "Немедленно снизьте интенсивность эмиттеров или мощность поля.", BadHex);
+            return (Loc.GetString("reactor-warning-compression-critical",
+                ("seconds", state.CollapseTimeRemaining.ToString("0.0"))), BadHex);
         }
 
         if (state.Compression > state.CompressionThreshold)
         {
-            return ($"Сжатие выше нормы: {state.Compression:0} / {state.CompressionThreshold:0}. " +
-                    "Снизьте эмиттеры или замените Дигамму — коллапса пока нет.", WarnHex);
+            return (Loc.GetString("reactor-warning-compression-high",
+                ("compression", state.Compression.ToString("0")),
+                ("threshold", state.CompressionThreshold.ToString("0"))), WarnHex);
         }
 
         return state.CoreState switch
         {
             ContainmentCoreState.Expanding =>
-                (state.Running
-                    ? "Ядро расширяется. Проверьте патроны и поднимите стабилизацию эмиттеров."
-                    : "Ядро не остыло и продолжает расширяться. Остудите контур, иначе распад.", BadHex),
+                (Loc.GetString(state.Running ? "reactor-warning-expanding" : "reactor-warning-expanding-hot"), BadHex),
             ContainmentCoreState.ContainmentFailure =>
-                ("Сдерживание потеряно. Реактор вот-вот расплавится.", BadHex),
+                (Loc.GetString("reactor-warning-containment-lost"), BadHex),
             ContainmentCoreState.Overload =>
-                ("Выработка ниже нагрузки сети. Снизьте нагрузку или поднимите мощность ядра.", WarnHex),
+                (Loc.GetString("reactor-warning-overload"), WarnHex),
             ContainmentCoreState.Unstable =>
-                ("Стабильность ниже нормы. Проверьте патроны, включение и исправность эмиттеров.", WarnHex),
+                (Loc.GetString("reactor-warning-unstable"), WarnHex),
             ContainmentCoreState.Initialization =>
-                ("Идёт первичная стабилизация ядра.", WarnHex),
+                (Loc.GetString("reactor-warning-initialization"), WarnHex),
             ContainmentCoreState.Offline =>
-                ("Реактор остановлен.", IdleHex),
+                (Loc.GetString("reactor-warning-stopped"), IdleHex),
             ContainmentCoreState.Meltdown or ContainmentCoreState.Singularity =>
-                ("Катастрофа. Установка разрушена.", BadHex),
-            _ => ("Все системы в норме.", GoodHex),
+                (Loc.GetString("reactor-warning-destroyed"), BadHex),
+            _ => (Loc.GetString("reactor-warning-nominal"), GoodHex),
         };
     }
 
     private static string BuildContainmentWarning(ContainmentConsoleState state)
     {
         if (!state.Running)
-            return $"[color={IdleHex}]Реактор остановлен. Сдерживание не требуется.[/color]";
+            return $"[color={IdleHex}]{Loc.GetString("reactor-containment-stopped")}[/color]";
 
         if (state.CoreState == ContainmentCoreState.Compressing)
-            return $"[color={BadHex}]Критическое сжатие. Снизьте эмиттеры или замените Дигамму.[/color]";
+            return $"[color={BadHex}]{Loc.GetString("reactor-containment-critical")}[/color]";
 
         if (state.Compression > state.CompressionThreshold)
-            return $"[color={WarnHex}]Сжатие выше нормы. Снизьте эмиттеры или замените Дигамму.[/color]";
+            return $"[color={WarnHex}]{Loc.GetString("reactor-containment-high")}[/color]";
 
         if (state.ContainmentIntegrity < 75f)
-            return $"[color={WarnHex}]Сдерживание ниже нормы. Проверьте поле и охлаждение.[/color]";
+            return $"[color={WarnHex}]{Loc.GetString("reactor-containment-low")}[/color]";
 
-        return $"[color={MutedColor.ToHex()}]Сдерживание в норме.[/color]";
+        return $"[color={MutedColor.ToHex()}]{Loc.GetString("reactor-containment-nominal")}[/color]";
+    }
+
+    private void ApplyChrome()
+    {
+        Title = Loc.GetString("reactor-ui-title");
+        BrandTitle.Text = Loc.GetString("reactor-ui-brand");
+        BrandSubtitle.Text = Loc.GetString("reactor-ui-brand-sub");
+        NavDashboard.Text = Loc.GetString("reactor-ui-nav-reactor");
+        NavSystems.Text = Loc.GetString("reactor-ui-nav-systems");
+        NavSettings.Text = Loc.GetString("reactor-ui-nav-settings");
+        CircuitLabel.Text = Loc.GetString("reactor-ui-circuit");
+        StabilityCaption.Text = Loc.GetString("reactor-ui-stability");
+        StabilityHint.Text = Loc.GetString("reactor-ui-stability-hint");
+        TempCaption.Text = Loc.GetString("reactor-ui-temperature");
+        TempHint.Text = Loc.GetString("reactor-ui-temperature-hint");
+        OutputCaption.Text = Loc.GetString("reactor-ui-output");
+        OutputHint.Text = Loc.GetString("reactor-ui-output-hint");
+        ContainmentCaption.Text = Loc.GetString("reactor-ui-containment");
+        ContainmentHint.Text = Loc.GetString("reactor-ui-containment-hint");
+        CoreToggleButton.Text = Loc.GetString("reactor-ui-start");
+        ScramButton.Text = Loc.GetString("reactor-ui-scram");
+        TelemetryTabButton.Text = Loc.GetString("reactor-ui-telemetry");
+        DiagnosticsTabButton.Text = Loc.GetString("reactor-ui-diagnostics-tab");
+        Range1m.Text = Loc.GetString("reactor-ui-range-1m");
+        Range5m.Text = Loc.GetString("reactor-ui-range-5m");
+        Range15m.Text = Loc.GetString("reactor-ui-range-15m");
+        Range1h.Text = Loc.GetString("reactor-ui-range-1h");
+        LegendStability.Text = Loc.GetString("reactor-ui-legend-stability");
+        LegendTemperature.Text = Loc.GetString("reactor-ui-legend-temperature");
+        LegendOutput.Text = Loc.GetString("reactor-ui-legend-output");
+        DashboardDiagnosticsLabel.SetMarkup(Loc.GetString("reactor-ui-diagnostics"));
+        DiagnosticsHint.Text = Loc.GetString("reactor-ui-diagnostics-hint");
+        SystemsTitle.Text = Loc.GetString("reactor-ui-systems");
+        SystemsHint.Text = Loc.GetString("reactor-ui-systems-hint");
+        ProjectorsTitle.Text = Loc.GetString("reactor-ui-projectors");
+        ProjectorsHint.Text = Loc.GetString("reactor-ui-projectors-hint");
+        HeaderHealth.Text = Loc.GetString("reactor-ui-header-health");
+        HeaderCartridge.Text = Loc.GetString("reactor-ui-header-cartridge");
+        HeaderToggle.Text = Loc.GetString("reactor-ui-header-toggle");
+        HeaderIntensity.Text = Loc.GetString("reactor-ui-header-intensity");
+        FieldTitle.Text = Loc.GetString("reactor-ui-field");
+        FieldCompressionCaption.Text = Loc.GetString("reactor-ui-field-compression");
+        CoolingTitle.Text = Loc.GetString("reactor-ui-cooling");
+        SettingsTitle.Text = Loc.GetString("reactor-ui-settings");
+        SettingsHint.Text = Loc.GetString("reactor-ui-settings-hint");
+        PowerTitle.Text = Loc.GetString("reactor-ui-power");
+        PowerCaption.Text = Loc.GetString("reactor-ui-power-caption");
+        LoadTitle.Text = Loc.GetString("reactor-ui-load");
+        RadiationTitle.Text = Loc.GetString("reactor-ui-radiation");
+        StartHint.Text = Loc.GetString("reactor-ui-start-running");
+        ScramHint.Text = Loc.GetString("reactor-ui-scram-irreversible");
     }
 
     private static int CountActiveProjectors(ContainmentConsoleState state)

@@ -1,5 +1,6 @@
 using Robust.Shared.Audio;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom;
 
 namespace Content.Shared._Grosse.Containment;
 
@@ -18,7 +19,7 @@ public enum ReactorConsoleMode : byte
 /// <summary>
 /// Центральная консоль управления реактором РТМ.
 /// </summary>
-[RegisterComponent, NetworkedComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentPause]
 public sealed partial class ContainmentConsoleComponent : Component
 {
     [DataField]
@@ -85,5 +86,22 @@ public sealed partial class ContainmentConsoleComponent : Component
     [ViewVariables] public bool Aftermath;
 
     [ViewVariables] public EntityUid? Core;
-    [ViewVariables] public TimeSpan NextRefresh;
+
+    /// <summary>Следующее обновление интерфейса. На паузе сдвигается.</summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
+    public TimeSpan NextRefresh;
+
+    /// <summary>Следующая проверка сирены. На паузе сдвигается.</summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
+    public TimeSpan NextAlarmCheck;
+
+    /// <summary>
+    /// Начало подтверждения сирены. null — подтверждение не идёт.
+    /// Раньше отсчёт жил в словаре сирены, а пауза сдвигает только поля компонента.
+    /// </summary>
+    [DataField(customTypeSerializer: typeof(TimeOffsetSerializer))]
+    [AutoPausedField]
+    public TimeSpan? AlarmPendingSince;
 }

@@ -11,6 +11,7 @@ using Content.Shared.Radiation.Components;
 using Content.Shared.Radiation.Systems;
 using Content.Shared.Tools.Systems;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Server._Grosse.Containment;
@@ -26,13 +27,18 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
     [Dependency] private SharedToolSystem _tool = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedRadiationSystem _radiation = default!;
+    [Dependency] private IRobustRandom _random = default!;
+    [Dependency] private EntityQuery<DarkCoreCartridgeComponent> _cartridgeQuery = default!;
+    [Dependency] private EntityQuery<ThermalEquipmentComponent> _thermalQuery = default!;
 
     private const string WeldingQuality = "Welding";
+    private static readonly TimeSpan RelinkInterval = TimeSpan.FromSeconds(0.5f);
 
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<ContainmentStabilizerComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<ContainmentStabilizerComponent, ComponentShutdown>(OnShutdown);
         SubscribeLocalEvent<ContainmentStabilizerComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<ContainmentStabilizerComponent, InteractUsingEvent>(OnInteractUsing);
@@ -40,28 +46,39 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
         SubscribeLocalEvent<ContainmentStabilizerComponent, StabilizerRepairDoAfterEvent>(OnRepairDoAfter);
     }
 
+    private void OnMapInit(Entity<ContainmentStabilizerComponent> ent, ref MapInitEvent args)
+    {
+        ent.Comp.NextRelink = _timing.CurTime + _random.Next(RelinkInterval);
+    }
+
     public override void Update(float frameTime)
     {
         var now = _timing.CurTime;
-        var query = EntityQueryEnumerator<ContainmentStabilizerComponent>();
+        var query = EntityQueryEnumerator<ContainmentStabilizerComponent, MetaDataComponent>();
 
-        while (query.MoveNext(out var uid, out var comp))
+        while (query.MoveNext(out var uid, out var comp, out var meta))
         {
+            if (Paused(uid, meta))
+                continue;
+
             if (now < comp.NextRelink)
                 continue;
 
-            comp.NextRelink = now + TimeSpan.FromSeconds(0.5f);
+            comp.NextRelink = now + RelinkInterval;
 
-            if (comp.Core is { } currentCore && TerminatingOrDeleted(currentCore))
+            var previousCore = comp.Core;
+            if (previousCore is { } currentCore && TerminatingOrDeleted(currentCore))
                 comp.Core = null;
 
             comp.Core ??= _core.FindCore(uid, comp.LinkRange);
+            if (comp.Core != previousCore)
+                DirtyField(uid, comp, nameof(ContainmentStabilizerComponent.Core), meta);
 
             if (comp.HasCartridge && comp.Enabled && comp.CartridgeResource > 0f)
             {
                 // Интенсивность, коэффициент износа патрона и состояние корпуса.
                 var equipmentFactor = Math.Clamp(comp.Integrity, 0.05f, 1f);
-                if (TryComp<ThermalEquipmentComponent>(uid, out var thermal))
+                if (_thermalQuery.TryComp(uid, out var thermal))
                     equipmentFactor *= Math.Clamp(thermal.Efficiency, 0.05f, 1f);
 
                 // Форсаж сверх 100% вырабатывает патрон быстрее линейного: на 200%
@@ -73,8 +90,13 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
                             comp.CartridgeWearRate *
                             equipmentFactor *
                             (1f + overdrive) *
-                            0.5f;
-                comp.CartridgeResource = Math.Max(0f, comp.CartridgeResource - drain);
+                            (float)RelinkInterval.TotalSeconds;
+                var resource = Math.Max(0f, comp.CartridgeResource - drain);
+                if (resource != comp.CartridgeResource)
+                {
+                    comp.CartridgeResource = resource;
+                    DirtyField(uid, comp, nameof(ContainmentStabilizerComponent.CartridgeResource), meta);
+                }
 
                 if (comp.CartridgeResource <= 0.01f)
                 {
@@ -84,16 +106,19 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
 
                     // Отработанный патрон не удаляется: он остаётся сильно радиоактивным
                     // предметом, который нужно утилизировать или переработать. Сохраняем тип.
-                    var spent = Spawn("DarkCoreCartridgeSpent", Transform(uid).Coordinates);
-                    if (TryComp<DarkCoreCartridgeComponent>(spent, out var spentCartridge))
+                    var spent = Spawn(comp.SpentCartridge, Transform(uid).Coordinates);
+                    if (_cartridgeQuery.TryComp(spent, out var spentCartridge))
                         spentCartridge.Kind = comp.CartridgeType;
 
                     // Отработанная Дигамма опаснее обычного пустого патрона.
                     if (HasComp<RadiationSourceComponent>(spent))
                         _radiation.SetIntensity(spent, comp.CartridgeType == DarkCoreCartridgeType.Digamma ? 800f : 250f);
 
-                    _popup.PopupEntity("Патрон выработан. Эмиттер остановлен, оставлен радиоактивный патрон.", uid, PopupType.MediumCaution);
-                    Dirty(uid, comp);
+                    _popup.PopupEntity(Loc.GetString("reactor-emitter-cartridge-spent"), uid, PopupType.MediumCaution);
+                    DirtyFields(uid, comp, meta,
+                        nameof(ContainmentStabilizerComponent.CartridgeResource),
+                        nameof(ContainmentStabilizerComponent.HasCartridge),
+                        nameof(ContainmentStabilizerComponent.Enabled));
                 }
             }
 
@@ -130,27 +155,19 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
         if (comp.Core is not { } core || TerminatingOrDeleted(core))
             return;
 
-        var before = new HashSet<EntityUid>();
-        var existing = EntityQueryEnumerator<BeamComponent>();
+        var spawned = new List<EntityUid>();
+        _beam.TryCreateBeam(uid, core, comp.BeamPrototype, spawned: spawned);
 
-        while (existing.MoveNext(out var beamUid, out _))
+        foreach (var beamUid in spawned)
         {
-            before.Add(beamUid);
-        }
-
-        _beam.TryCreateBeam(uid, core, comp.BeamPrototype);
-
-        var created = EntityQueryEnumerator<BeamComponent>();
-
-        while (created.MoveNext(out var beamUid, out var beamComp))
-        {
-            if (before.Contains(beamUid))
-                continue;
-
             comp.Beams.Add(beamUid);
 
-            if (beamComp.VirtualBeamController is { } controller && !comp.BeamControllers.Contains(controller))
+            if (TryComp<BeamComponent>(beamUid, out var beamComp) &&
+                beamComp.VirtualBeamController is { } controller &&
+                !comp.BeamControllers.Contains(controller))
+            {
                 comp.BeamControllers.Add(controller);
+            }
         }
     }
 
@@ -182,30 +199,36 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
         if (args.Handled)
             return;
 
-        if (TryComp<DarkCoreCartridgeComponent>(args.Used, out var cartridge))
+        if (_cartridgeQuery.TryComp(args.Used, out var cartridge))
         {
             if (ent.Comp.HasCartridge)
             {
-                _popup.PopupEntity("В эмиттере уже установлен патрон. Сначала извлеките его.", ent.Owner, args.User);
+                _popup.PopupEntity(Loc.GetString("reactor-emitter-cartridge-present"), ent.Owner, args.User);
                 args.Handled = true;
                 return;
             }
 
             if (cartridge.Resource <= 0.01f)
             {
-                _popup.PopupEntity("Отработанный патрон не выдаёт луч. Утилизируйте его.", ent.Owner, args.User);
+                _popup.PopupEntity(Loc.GetString("reactor-emitter-cartridge-depleted"), ent.Owner, args.User);
                 args.Handled = true;
                 return;
             }
 
             // Сбрасываем устаревшие данные о луче перед запуском эмиттера с новым патроном.
             ClearBeams(ent.Comp);
-            ent.Comp.NextRelink = TimeSpan.Zero;
+            ent.Comp.NextRelink = _timing.CurTime;
             LoadCartridge(ent.Comp, cartridge);
             QueueDel(args.Used);
             args.Handled = true;
-            Dirty(ent.Owner, ent.Comp);
-            _popup.PopupEntity($"Установлен {DarkCoreCartridgeData.GetName(cartridge.Kind)}-патрон", ent.Owner, args.User);
+            DirtyFields(ent.Owner, ent.Comp, null,
+                nameof(ContainmentStabilizerComponent.HasCartridge),
+                nameof(ContainmentStabilizerComponent.Enabled),
+                nameof(ContainmentStabilizerComponent.CartridgeType),
+                nameof(ContainmentStabilizerComponent.CartridgeResource),
+                nameof(ContainmentStabilizerComponent.CartridgeMaxResource));
+            _popup.PopupEntity(Loc.GetString("reactor-emitter-cartridge-installed",
+                ("cartridge", DarkCoreCartridgeData.GetName(cartridge.Kind))), ent.Owner, args.User);
             return;
         }
 
@@ -229,7 +252,7 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
 
         var cartridge = Spawn(DarkCoreCartridgeData.GetEntityId(ent.Comp.CartridgeType), Transform(ent).Coordinates);
 
-        if (TryComp<DarkCoreCartridgeComponent>(cartridge, out var item))
+        if (_cartridgeQuery.TryComp(cartridge, out var item))
         {
             item.Kind = ent.Comp.CartridgeType;
             item.Resource = ent.Comp.CartridgeResource;
@@ -245,11 +268,15 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
         ent.Comp.HasCartridge = false;
         ent.Comp.Enabled = false;
         ent.Comp.CartridgeResource = 0f;
-        ent.Comp.NextRelink = TimeSpan.Zero;
+        ent.Comp.NextRelink = _timing.CurTime;
         ent.Comp.CartridgeMaxResource = 0f;
         args.Handled = true;
-        Dirty(ent.Owner, ent.Comp);
-        _popup.PopupEntity("Патрон извлечён, эмиттер остановлен.", ent.Owner, args.User);
+        DirtyFields(ent.Owner, ent.Comp, null,
+            nameof(ContainmentStabilizerComponent.HasCartridge),
+            nameof(ContainmentStabilizerComponent.Enabled),
+            nameof(ContainmentStabilizerComponent.CartridgeResource),
+            nameof(ContainmentStabilizerComponent.CartridgeMaxResource));
+        _popup.PopupEntity(Loc.GetString("reactor-emitter-cartridge-removed"), ent.Owner, args.User);
     }
 
     private static void LoadCartridge(ContainmentStabilizerComponent emitter, DarkCoreCartridgeComponent cartridge)
@@ -275,9 +302,10 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
         args.Handled = true;
 
         ent.Comp.Integrity = Math.Clamp(ent.Comp.Integrity + 0.25f, 0f, 1f);
-        Dirty(ent.Owner, ent.Comp);
+        DirtyField(ent.Owner, ent.Comp, nameof(ContainmentStabilizerComponent.Integrity));
 
-        _popup.PopupEntity($"Эмиттер отремонтирован: {ent.Comp.Integrity:P0} исправности", ent.Owner, args.User);
+        _popup.PopupEntity(Loc.GetString("reactor-emitter-repaired",
+            ("integrity", (int)MathF.Round(ent.Comp.Integrity * 100f))), ent.Owner, args.User);
     }
 
     private void OnExamined(Entity<ContainmentStabilizerComponent> ent, ref ExaminedEvent args)
@@ -285,27 +313,30 @@ public sealed partial class ContainmentStabilizerSystem : EntitySystem
         if (!args.IsInDetailsRange)
             return;
 
-        args.PushMarkup($"Эмиттер: интенсивность {ent.Comp.Intensity:0}%, исправность {ent.Comp.Integrity * 100f:0}%");
+        args.PushMarkup(Loc.GetString("reactor-emitter-status",
+            ("intensity", ent.Comp.Intensity.ToString("0")),
+            ("integrity", (ent.Comp.Integrity * 100f).ToString("0"))));
 
         if (!ent.Comp.HasCartridge)
         {
-            args.PushMarkup("[color=red]Патрон не установлен.[/color]");
+            args.PushMarkup(Loc.GetString("reactor-emitter-no-cartridge"));
         }
         else
         {
-            args.PushMarkup(
-                $"Патрон: [color=lightblue]{DarkCoreCartridgeData.GetName(ent.Comp.CartridgeType)}[/color], " +
-                $"ресурс {ent.Comp.CartridgeResource:0}/{ent.Comp.CartridgeMaxResource:0}");
+            args.PushMarkup(Loc.GetString("reactor-emitter-cartridge-status",
+                ("name", DarkCoreCartridgeData.GetName(ent.Comp.CartridgeType)),
+                ("resource", ent.Comp.CartridgeResource.ToString("0")),
+                ("max", ent.Comp.CartridgeMaxResource.ToString("0"))));
         }
 
         if (ent.Comp.Core is not { } core || TerminatingOrDeleted(core))
         {
-            args.PushMarkup("[color=red]Связь с ядром: нет[/color] (ядро не найдено в радиусе привязки)");
+            args.PushMarkup(Loc.GetString("reactor-emitter-no-core"));
             return;
         }
 
-        args.PushMarkup(!ent.Comp.Enabled
-            ? "[color=orange]Луч выключен[/color]"
-            : "[color=cyan]Луч активен[/color]");
+        args.PushMarkup(Loc.GetString(ent.Comp.Enabled
+            ? "reactor-emitter-beam-on"
+            : "reactor-emitter-beam-off"));
     }
 }
