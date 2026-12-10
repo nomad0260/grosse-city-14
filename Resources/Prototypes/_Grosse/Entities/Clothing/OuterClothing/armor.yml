@@ -1,8 +1,7 @@
 - type: entity
-  abstract: true
   parent: [ClothingOuterBase, AllowSuitStorageClothing]
-  id: ClothingOuterEVASuitBaseC17
-  name: base EVA Suit
+  id: ClothingOuterBaseC17
+  abstract: true
   components:
   - type: PressureProtection
     highPressureMultiplier: 0.1
@@ -21,6 +20,18 @@
     - Hardsuit
     - WhitelistChameleon
 
+- type: entity
+  parent: ClothingOuterBaseC17
+  id: ClothingOuterEVASuitBaseC17
+  abstract: true
+  components:
+  - type: ClothingRequiredSlots
+    slots: [innerclothing]
+  - type: Tag
+    tags:
+    - TranshumanGear
+    - Hardsuit
+    - WhitelistChameleon
 
 - type: entity
   parent: ClothingOuterArmorBasic
@@ -30,8 +41,9 @@
   components:
   - type: Sprite
     sprite: _Grosse/rsi/hlstaff/vests/cp.rsi
+    scale: 0.8, 0.8
   - type: Clothing
-    sprite: _Grosse/rsi/hlstaff/vests/cp.rsi
+    sprite: _Grosse/Clothing/OuterClothing/cparmor.rsi
   - type: Armor
     modifiers:
       coefficients:
@@ -47,9 +59,9 @@
   description: Military-grade suit for special overwatch units.
   components:
   - type: Sprite
-    sprite: _Grosse/rsi/hlstaff/vests/ota.rsi
+    sprite: _Grosse/Clothing/OuterClothing/ota.rsi
   - type: Clothing
-    sprite: _Grosse/rsi/hlstaff/vests/ota.rsi
+    sprite: _Grosse/Clothing/OuterClothing/ota.rsi
     stripDelay: 10
     equipDelay: 5
   - type: ExplosionResistance
@@ -120,6 +132,8 @@
       path: /Audio/_Grosse/Effects/Armor/powerarmor_on.ogg
     powerOffSound:
       path: /Audio/_Grosse/Effects/Armor/armor_gone.ogg
+  - type: ClothingRequiredSlots
+    slots: [none]
   - type: PowerCellSlot
     cellSlotId: cell_slot
   - type: ItemSlots
@@ -144,9 +158,9 @@
   description: Military-grade suit for special overwatch units.
   components:
   - type: Sprite
-    sprite: _Grosse/rsi/hlstaff/vests/shotgunner.rsi
+    sprite: _Grosse/Clothing/OuterClothing/otashotgunner.rsi
   - type: Clothing
-    sprite: _Grosse/rsi/hlstaff/vests/shotgunner.rsi
+    sprite: _Grosse/Clothing/OuterClothing/otashotgunner.rsi
 
 - type: entity
   parent: ClothingOuterArmorOTAC17
@@ -155,9 +169,9 @@
   description: Military-grade suit for special overwatch units.
   components:
   - type: Sprite
-    sprite: _Grosse/rsi/hlstaff/vests/otaking.rsi
+    sprite: _Grosse/Clothing/OuterClothing/otaking.rsi
   - type: Clothing
-    sprite: _Grosse/rsi/hlstaff/vests/otaking.rsi
+    sprite: _Grosse/Clothing/OuterClothing/otaking.rsi
   - type: Armor
     modifiers:
 #      armorLvls:
@@ -188,85 +202,20 @@
   components:
   - type: Sprite
     sprite: _Grosse/rsi/hlstaff/vests/cpsec.rsi
+    scale: 0.9, 0.9
   - type: Clothing
     sprite: _Grosse/rsi/hlstaff/vests/cpsec.rsi
 
 - type: entity
-  parent: ClothingOuterEVASuitBaseC17
-  id: ClothingOuterWorkerCMBC17
-  name: CMB worker suit
-  description: На форме присутствует маркировка «CMB Worker Group 6». На груди заметна крупная «6», а под ней написано — «Бригада».
+  parent: ClothingOuterArmorBaseCarapace
+  id: ClothingOuterArmorCPHighCommandC17
+  name: high commander armor
+  description: Coat of High Commander of Civil Protection.
   components:
   - type: Sprite
-    sprite: _Grosse/Clothing/OuterClothing/workersuit.rsi
-    layers:
-    - state: icon
-    - state: icon-unshaded
-      shader: unshaded
-    - state: icon-shaded
-      shader: shaded
-    - state: icon-shaded
-      shader: shaded
+    sprite: _Grosse/Clothing/OuterClothing/cphighcommand.rsi
   - type: Clothing
-    sprite: _Grosse/Clothing/OuterClothing/workersuit.rsi
-    stripDelay: 5
-    unequipDelay: 5
-    equipDelay: 5
-    clothingVisuals:
-      outerClothing:
-      - state: equipped-OUTERCLOTHING
-      - state: unshaded
-        shader: unshaded
-      - state: shaded
-        shader: shaded
-      - state: shaded
-        shader: shaded
-  - type: Armor
-    modifiers:
-      coefficients:
-        Blunt: 0.7
-        Slash: 0.7
-        Piercing: 0.8
-        Heat: 0.5
-        Shock: 0.5
-  - type: Storage
-    maxItemSize: Normal
-    defaultStorageOrientation: Vertical
-    grid:
-    - 0,0,5,1
-  - type: ContainerContainer
-    containers:
-      storagebase: !type:Container
-        ents: []
-  - type: UserInterface
-    interfaces:
-      enum.StorageUiKey.Key:
-        type: StorageBoundUserInterface
-  - type: ClothingSpeedModifier
-    walkModifier: 0.95
-    sprintModifier: 0.95
-
-- type: entity
-  parent: ClothingOuterWorkerCMBC17
-  id: ClothingOuterEngineerCMBC17
-  name: CMB engineer suit
-  description: На форме присутствует маркировка «CMB Engineer Group 2». На груди заметна крупная «2», а под ней написано — «Бригада».
-  components:
-  - type: Sprite
-    sprite: _Grosse/Clothing/OuterClothing/engineersuit.rsi
-  - type: Clothing
-    sprite: _Grosse/Clothing/OuterClothing/engineersuit.rsi
-
-- type: entity
-  parent: ClothingOuterWorkerCMBC17
-  id: ClothingOuterHeadCMBC17
-  name: CMB head suit
-  description: На форме присутствует маркировка «CMB Administration». На груди заметна крупная «Head».
-  components:
-  - type: Sprite
-    sprite: _Grosse/Clothing/OuterClothing/headsuit.rsi
-  - type: Clothing
-    sprite: _Grosse/Clothing/OuterClothing/headsuit.rsi
+    sprite: _Grosse/Clothing/OuterClothing/cphighcommand.rsi
 
 - type: entity
   parent: ClothingOuterArmorBasic

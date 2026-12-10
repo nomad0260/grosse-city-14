@@ -1,0 +1,46 @@
+{
+  "version": 1,
+  "license": "Grosse Private Licence",
+  "copyright": "Made for Grosse-city-14 Project by alze_1",
+  "size": {
+    "x": 32,
+    "y": 64
+  },
+    "states": [
+        {
+            "name": "full"
+        },
+        {
+            "name": "redkirpich0",
+            "directions": 4
+        },
+        {
+            "name": "redkirpich1",
+            "directions": 4
+        },
+        {
+            "name": "redkirpich2",
+            "directions": 4
+        },
+        {
+            "name": "redkirpich3",
+            "directions": 4
+        },
+        {
+            "name": "redkirpich4",
+            "directions": 4
+        },
+        {
+            "name": "redkirpich5",
+            "directions": 4
+        },
+        {
+            "name": "redkirpich6",
+            "directions": 4
+        },
+        {
+            "name": "redkirpich7",
+            "directions": 4
+        }
+    ]
+}

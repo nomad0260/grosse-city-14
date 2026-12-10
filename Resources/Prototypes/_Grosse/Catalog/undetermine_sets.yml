@@ -1,0 +1,141 @@
+#region Саботерские сеты
+- type: thiefBackpackSet
+  id: RebelTechSet
+  name: Набор техника
+  description: Набор техника сопротивления, не обладает достаточной огневой мощью, но является незаменимым членом команды диверсантов, оснащен устройством взлома шифровок Альянса.
+  sprite:
+    sprite: Objects/Devices/communication.rsi
+    state: old-radio
+  content:
+    - MagazinePistolC17
+    - MagazinePistolC17
+    - MagazinePistolC17
+    - MagazinePistolSubMachineGun
+    - MagazinePistolSubMachineGun
+    - MedkitC17
+    - MedkitC17
+    - HealthvialC17
+    - HealthvialC17
+    - MultitoolResistancecC17
+    - WeaponPistolC17
+    - C4
+    - C4
+    - C4
+    - C4
+    - WeaponSubMachineGunC17
+    - ClothingOuterArmorCPC17
+
+- type: thiefBackpackSet
+  id: RebelAssaulterSet
+  name: Набор штурмовика
+  description: Набор штурмовика сопротивления, в отличии от остальных бойцов сопротивления, обладает базовыми знаниями CQC.
+  sprite:
+    sprite: _Grosse/rsi/Objects/Weapons/Guns/gunsx64/akms/big.rsi
+    state: icon
+  content:
+    - MagazinePistolC17
+    - MagazinePistolC17
+    - MagazinePistolC17
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - HealthvialC17
+    - HealthvialC17
+    - MedkitCombatFilled
+    - MedkitCombatFilled
+    - BookOfBaseCQC
+    - CombineGrenadeC17
+    - CombineGrenadeC17
+    - CombineGrenadeC17
+    - WeaponPistolC17
+    - WeaponAKMSRifleResistance
+    - ClothingOuterArmor6B13
+    - ClothingHeadHelmet6B7
+
+- type: thiefBackpackSet
+  id: RebelSupperterSet
+  name: Набор бойца поддержки
+  description: Набор бойца поддержки сопротивления, огромная огневая поддержка.
+  sprite:
+    sprite: _Grosse/rsi/Objects/Weapons/Guns/gunsx64/akms/big.rsi
+    state: icon
+  content:
+    - MagazineLightMachineGun762x39
+    - MagazineLightMachineGun762x39
+    - MagazineLightMachineGun762x39
+    - MagazineLightMachineGun762x39
+    - MagazineBoxMagnum
+    - MedkitC17
+    - MedkitC17
+    - MedkitC17
+    - MedkitC17
+    - MedkitC17
+    - MedkitC17
+    - MedkitCombatFilled
+    - MedkitCombatFilled
+    - WeaponRevolverInspector
+    - WeaponLightMachineGunRPD
+    - ClothingOuterArmorResistenceC17
+    - ClothingHeadjuggernautHelmetArmored
+
+#region смугглер сеты
+- type: thiefBackpackSet
+  id: SmugglerGunsmithSet
+  name: Набор оружейника
+  description: Набор подпольного "оружейника", делать оружие из хлама то еще дельце, но, вы уверены что данная авантюра не выйдет боком. Главное найти укромное местечко.
+  sprite:
+    sprite: _Grosse/Objects/Devices/workbench.rsi
+    state: icon
+  content:
+    - WeaponRevolverSelfmadeFilled
+    - AmmoBoxPistol
+    - SheetSteel
+    - SheetPlastic
+    - MaterialWoodPlank
+    - ClothingBackpackCampC17
+
+- type: thiefBackpackSet
+  id: SmugglerBotanicSet
+  name: Набор агронома
+  description: Набор подпольного "агронома", для любителей цветочков и выращивания агро-культур.
+  sprite:
+    sprite: _Grosse/Objects/Misc/meshok_pochv.rsi
+    state: meshokpochv3
+  content:
+    - HydroponicsToolMiniHoe
+    - HydroponicsToolClippers
+    - HydroponicsToolSpade
+    - HydroponicsToolHatchet
+    - ClothingBeltPlant
+    - AloeSeeds
+    - AppleSeeds
+    - TobaccoSeeds
+    - OrangeSeeds
+    - PotatoSeeds
+    - CannabisSeeds
+    - CabbageSeeds
+    - MeshokPochvC17
+    - MeshokPochvC17
+    - Bucket
+    - ClothingOuterApronBotanist
+    - ClothingHandsGlovesLeather
+    - ClothingBackpackCampC17
+
+- type: thiefBackpackSet
+  id: SmugglerSetC17
+  name: Набор контрабандиста
+  description: Набор "контрабандиста", ваша специальность это проносить всякую нелегальщину в места куда это протощить невозможно, а так же у вас есть все необходимое снаряжение для передвижение по пустошам.
+  sprite:
+    sprite: _Grosse/Objects/Weapons/Melee/product6x4.rsi
+    state: icon
+  content:
+    - StorageImplanterC17
+    - ClothingBackpackArmyC17
+    - ClothingBeltMilitaryWebbingC17
+    - CombatKnifeSovietC17
+    - WeaponPistolTTC17
+    - MagazinePistolPMC17
+    - MagazinePistolPMC17
+    - ClothingOuterArmor6B2

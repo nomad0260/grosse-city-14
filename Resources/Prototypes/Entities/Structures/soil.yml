@@ -57,6 +57,9 @@
         solution: soil
   - type: Appearance
   - type: PlantHolderVisuals
+  - type: Construction #Grosse-edit
+    graph: SoilC17
+    node: Soil
 
 - type: entity
   parent: hydroponicsSoil

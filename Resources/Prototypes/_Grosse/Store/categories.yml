@@ -2,3 +2,41 @@
   id: RationShop
   name: ration-store-category
   priority: 0
+
+- type: storeCategory
+  id: RationVendor
+  name: ration-vendor-category
+  priority: 0
+
+- type: storeCategory
+  id: WeaponBlackMarketC17
+  name: ration-vendor-weapon-black
+  priority: 0
+
+- type: storeCategory
+  id: ClothingBlackMarketC17
+  name: ration-vendor-cloth-black
+  priority: 0
+
+- type: storeCategory
+  id: GearBlackMarketC17
+  name: ration-vendor-gear-black
+  priority: 0
+
+- type: storeCategory
+  id: AmmoBlackMarketC17
+  name: ration-vendor-ammo-black
+  priority: 0
+
+- type: storeCategory
+  id: MiscBlackMarketC17
+  name: ration-vendor-misc-black
+  priority: 0
+
+# Rebel radio
+
+- type: storeCategory
+  id: RebelBundlesC17
+  name: Наборы
+  priority: 0
+

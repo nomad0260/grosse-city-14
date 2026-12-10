@@ -152,7 +152,7 @@ public sealed partial class LoadoutSystem : EntitySystem
         if (startingGear != null && startingGear.Count > 0)
             _station.EquipStartingGear(uid, _random.Pick(startingGear), false);
 
-        if (loadoutGroups == null)
+        if (loadoutGroups == null || loadoutGroups.Count == 0)
         {
             GearEquipped(uid);
             return;

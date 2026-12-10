@@ -5,18 +5,88 @@
   description: Это место имело огонь.
   components:
   - type: Sprite
-    sprite: Structures/Decoration/fireplace.rsi
+    noRot: true
+    sprite: Structures/Decoration/bonfire.rsi
     layers:
-      - state: fireplace
-  - type: Damageable
-    damageModifierSet: Metallic
+    - state: bonfire
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.4
+        mask:
+        - Impassable
+        layer:
+        - Opaque
+        - BulletImpassable
   - type: Injurable
     damageContainer: StructuralInorganic
   - type: Destructible
     thresholds:
-      - trigger:
-          !type:DamageTrigger
-          damage: 200
-        behaviors:
-          - !type:DoActsBehavior
-            acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: WoodDestroy
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+
+- type: entity
+  parent:
+  - BaseBonfire
+  - BaseHeaterMachine
+  id: BonfireC17
+  name: костёр
+  description: Костёр сделанный из подручных материалов, довольно неплохо получился.
+  components:
+  - type: Sprite
+    sprite: Structures/Decoration/bonfire.rsi
+    drawdepth: SmallObjects
+    snapCardinals: true
+    layers:
+    - state: bonfire
+    - map: ["enum.EntityHeaterVisuals.Setting"]
+      visible: false
+  - type: ApcPowerReceiver
+    needPower: false
+  - type: EntityHeater
+    setting: Low #сделать бы чтобы это нельзя было переключать
+    settingSound:
+      path: /Audio/Weapons/click.ogg
+      params:
+        volume: -6
+  - type: ItemPlacer
+    maxEntities: 2
+    whitelist:
+      components:
+      - Temperature
+  - type: PlaceableSurface
+  - type: Fixtures
+    fixtures:
+      itemcollide:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.14,-0.05,0.15,0.25"
+        layer:
+        - HighImpassable
+        hard: false
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.14,-0.05,0.15,0.25"
+        mask:
+        - TabletopMachineMask
+        layer:
+        - TabletopMachineLayer
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.EntityHeaterVisuals.Setting:
+        enum.EntityHeaterVisuals.Setting:
+          Off: { visible: false }
+          Low: { visible: true, state: burning }
+          Medium: { visible: true, state: burning }
+          High: { visible: true, state: burning }

@@ -107,6 +107,9 @@
   id: PulseBullet
 
 - type: Tag
+  id: KalashnikovGun
+
+- type: Tag
   id: MagazinePistolPM
 
 - type: Tag
@@ -123,3 +126,57 @@
 
 - type: Tag
   id: CartridgeImpulse
+
+- type: Tag
+  id: TranshumanGear
+
+- type: Tag
+  id: ImmovableObject
+
+- type: Tag
+  id: WoodenPieceSheet
+
+- type: Tag
+  id: CrossbowBolt
+
+- type: Tag
+  id: Meshok
+
+- type: Tag
+  id: MeshokPochv
+
+- type: Tag
+  id: WorkBench
+
+- type: Tag
+  id: SelfmadeRevolverT1
+
+- type: Tag
+  id: SelfmadeShotgunT1
+
+- type: Tag
+  id: SelfmadeSMGT1
+
+- type: Tag
+  id: SelfmadeSMGT2
+
+- type: Tag
+  id: SelfmadeBoltactionRifle
+
+- type: Tag
+  id: CannabisC17
+
+- type: Tag
+  id: TobaccoC17
+
+- type: Tag
+  id: RationClientC17
+
+- type: Tag
+  id: RationVendorC17
+
+- type: Tag
+  id: RebelCellLeader
+
+- type: Tag
+  id: RebelCoupon

@@ -25,7 +25,7 @@
     - MobRandomCitizenCorpseC17
 
 - type: entity
-  name: спавнер трупа рабочего
+  name: спавнер трупа рабочего full gear
   id: MobRandomWorkerCorpseC17Spawner
   parent: SpawnerVehicleMoskvich17
   suffix: Труп города 17, Рабочий
@@ -88,3 +88,55 @@
   - type: RandomSpawner
     prototypes:
     - MobRandomCivilProtectionCorpseC17
+
+- type: entity
+  name: спавнер трупа рабочего
+  id: MobRandomWorkerNotReadyCorpseC17Spawner
+  parent: SpawnerVehicleMoskvich17
+  suffix: Труп города 17, Рабочий Не полный
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: RandomSpawner
+    prototypes:
+    - MobRandomWorkerNotReadyCorpseC17
+
+- type: entity
+  name: спавнер трупа довоенного солдата
+  id: MobRandomPrewarSoldierCorpseC17Spawner
+  parent: SpawnerVehicleMoskvich17
+  suffix: Труп города 17, Довоенный Солдат
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: RandomSpawner
+    prototypes:
+    - MobRandomPrewarSoldierCorpseC17
+
+- type: entity
+  name: спавнер трупа довоенного полицейского
+  id: MobRandomPrewarPoliceCorpseC17Spawner
+  parent: SpawnerVehicleMoskvich17
+  suffix: Труп города 17, Довоенный Полицейский
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: RandomSpawner
+    prototypes:
+    - MobRandomPrewarPoliceCorpseC17
+
+- type: entity
+  name: спавнер трупа довоенного солдата внутренних войск
+  id: MobRandomPrewarPoliceMPCorpseC17Spawner
+  parent: SpawnerVehicleMoskvich17
+  suffix: Труп города 17, Довоенный Внутренний Солдат
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: RandomSpawner
+    prototypes:
+    - MobRandomPrewarPoliceMPCorpseC17

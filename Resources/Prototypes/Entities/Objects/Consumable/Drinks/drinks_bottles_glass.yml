@@ -18,7 +18,7 @@
     - Rolling
     speedModifier: 0.75 # not as good as a rolling pin but does the job
   - type: Item
-    size: Normal
+    size: Small # Grosse-edit
   - type: Tag
     tags:
     - DrinkBottle

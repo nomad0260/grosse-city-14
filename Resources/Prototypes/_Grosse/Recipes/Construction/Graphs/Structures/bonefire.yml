@@ -1,0 +1,13 @@
+- type: constructionGraph
+  id: BonfireC17
+  start: start
+  graph:
+    - node: start
+      edges:
+        - to: bonfire
+          steps:
+            - material: WoodPlank
+              amount: 10
+              doAfter: 10
+    - node: bonfire
+      entity: BonfireC17

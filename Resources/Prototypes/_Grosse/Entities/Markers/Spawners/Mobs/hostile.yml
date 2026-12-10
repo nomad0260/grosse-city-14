@@ -70,26 +70,6 @@
     prototypes:
     - MobAntlionLarva
 
-- type: entity
-  name: спавнер зомби
-  id: SpawnerMobHeadcrabedZombie
-  parent: SpawnerVehicleMoskvich17
-  components:
-  - type: Sprite
-    layers:
-    - state: red
-    - state: human-template
-      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
-    - state: equipped-INNERCLOTHING
-      sprite: _Grosse/rsi/hlstaff/suit/citizen.rsi
-    - state: equipped-FEET
-      sprite: Clothing/Shoes/color.rsi
-    - state: zombieoverlay
-      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
-  - type: RandomSpawner
-    prototypes:
-    - MobHeadcrabedZombie
-
 #- type: entity
 #  name: спавнер спящего зомби
 #  id: SpawnerMobHeadcrabedZombieSleep

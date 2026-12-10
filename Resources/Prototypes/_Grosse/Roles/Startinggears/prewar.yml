@@ -1,0 +1,86 @@
+- type: startingGear
+  id: PrewarSoldierGear
+  equipment:
+    jumpsuit: ClothingUniformMilitaryRU
+    shoes: ClothingShoesBootsJack
+    outerClothing: ClothingOuterArmor6B13
+    head: ClothingHeadHelmet6B7
+
+- type: startingGear
+  id: PrewarSoldier2Gear
+  equipment:
+    jumpsuit: ClothingUniformMilitaryRU
+    shoes: ClothingShoesBootsJack
+    belt: ClothingBeltMilitaryWebbingC17
+    outerClothing: ClothingOuterArmor6B13
+
+- type: startingGear
+  id: PrewarSoldier3Gear
+  equipment:
+    jumpsuit: ClothingUniformMilitaryRU
+    shoes: ClothingShoesBootsJack
+    outerClothing: ClothingOuterArmor6B2
+
+- type: startingGear
+  id: PrewarSoldier4Gear
+  equipment:
+    jumpsuit: ClothingUniformMilitaryRU
+    shoes: ClothingShoesBootsJack
+
+- type: startingGear
+  id: PrewarPoliceGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitMVD
+    shoes: ClothingShoesBootsMVD
+
+- type: startingGear
+  id: PrewarPolice2Gear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitShirtMVD
+    neck: ClothingNeckTieMVD
+    shoes: ClothingShoesBootsMVD
+
+- type: startingGear
+  id: PrewarPolice3Gear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitShirtMVD
+    shoes: ClothingShoesBootsMVD
+    outerClothing: ClothingOuterArmor6B2Police
+
+- type: startingGear
+  id: PrewarPoliceMPGear
+  equipment:
+    jumpsuit: ClothingUniformPoliceMP
+    shoes: ClothingShoesBootsJack
+    outerClothing: ClothingOuterArmor6B2Police
+    head: ClothingHeadHelmetRiotRU
+
+- type: startingGear
+  id: PrewarPoliceMP2Gear
+  equipment:
+    jumpsuit: ClothingUniformPoliceMP
+    shoes: ClothingShoesBootsJack
+    outerClothing: ClothingOuterArmor6B13Police
+
+- type: startingGear
+  id: PrewarPoliceMP3Gear
+  equipment:
+    jumpsuit: ClothingUniformPoliceMP
+    shoes: ClothingShoesBootsJack
+    outerClothing: ClothingOuterArmor6B2Police
+
+- type: startingGear
+  id: PrewarPoliceMP4Gear
+  equipment:
+    jumpsuit: ClothingUniformPoliceMP
+    shoes: ClothingShoesBootsJack
+
+- type: startingGear
+  id: PrewarFirefighterGear
+  equipment:
+    shoes: ClothingShoesBootsJack
+    outerClothing: ClothingOuterSuitFireFighterC17
+    suitstorage: OxygenTank
+    head: ClothingHeadHelmetFireFighterC17
+    gloves: ClothingHandsGlovesFireFighterC17
+    mask: ClothingMaskGasFireFighterC17

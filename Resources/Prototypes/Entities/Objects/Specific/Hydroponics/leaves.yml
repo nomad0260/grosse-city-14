@@ -17,6 +17,10 @@
       reagents:
       - ReagentId: THC
         Quantity: 15
+  - type: Tag  #Grosse-edit
+    tags:
+    - Ruminant
+    - CannabisC17
 
 - type: entity
   name: dried cannabis leaves
@@ -186,6 +190,10 @@
       reagents:
       - ReagentId: Nicotine
         Quantity: 5
+  - type: Tag  #Grosse-edit
+    tags:
+    - Ruminant
+    - TobaccoC17
 
 - type: entity
   name: dried tobacco leaves

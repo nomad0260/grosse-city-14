@@ -12,3 +12,14 @@
   - AllHostile
   - Wizard
   - Xenoborg
+
+- type: npcFaction
+  id: Criminal
+  hostile:
+  - SimpleHostile
+  - Xeno
+  - Zombie
+  - Dragon
+  - AllHostile
+  - Wizard
+  - Xenoborg

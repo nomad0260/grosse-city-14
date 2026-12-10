@@ -515,7 +515,7 @@
   id: SaboteurGear
   equipment:
     jumpsuit: ClothingUniformMilitaryRU
-    shoes: ClothingShoesBootsWork
+    shoes: ClothingShoesBootsJack
     belt: ClothingBeltSalvageWebbing
     back: ClothingBackpackArmyC17
     neck: ClothingNeckRebelBand
@@ -528,7 +528,7 @@
   id: Saboteur2Gear
   equipment:
     jumpsuit: ClothingUniformMilitaryRU
-    shoes: ClothingShoesBootsWork
+    shoes: ClothingShoesBootsJack
     belt: ClothingBeltSalvageWebbing
     back: ClothingBackpackArmyC17
     neck: ClothingNeckRebelBand
@@ -536,3 +536,32 @@
     pocket2: CombatKnifeSovietC17
   inhand:
     - RadioHandheldMilitaryC17
+
+- type: startingGear
+  id: RebellionCellLeaderGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitRefugeeC17
+    shoes: ClothingShoesBootsWork
+    neck: ClothingNeckRebelBand
+    outerClothing: ClothingOuterArmor6B13
+    suitstorage: WeaponAKMSRifleResistance
+    head: ClothingHeadHelmet6B7
+    belt: ClothingBeltMilitaryWebbingC17
+    back: ClothingBackpackArmyC17
+    pocket1: Wrench
+    pocket2: CombatKnifeSovietC17
+  storage:
+    belt:
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    - MagazineRifleLight762x39
+    back:
+    - MaterialWoodPlank
+    - MaterialWoodPlank
+    - CellRebelRadio
+    - HealthvialC17
+    - HealthvialC17
+    - MedkitC17
+    - AmmoBoxRifle

@@ -1,27 +1,77 @@
-#- type: antag
-#  id: ResistanceSaboteur
-#  name: roles-antag-resistance-saboteur-name
-#  antagonist: true
-#  setPreference: true
-#  objective: roles-antag-resistance-saboteur-objective
-##  requirements:
-##  - !type:OverallPlaytimeRequirement
-##    time: 15h
-##  - !type:DepartmentTimeRequirement
-##    department: City14CivilProtection
-##    time: 5h
-#
-#- type: antagSpecifier
-#  parent: BaseNukeops
-#  id: ResistanceSaboteur
-#  prefRoles:
-#  - ResistanceSaboteur
-#  spawnerPrototype: SpawnPointSaboteur
-#  startingGear: SaboteurGear
-#  components:
-#  - type: NukeOperative
-#  - type: GrosseHeldGunBonus
-#    angleDecay: 20
-#    angleIncrease: -2
-#  mindRoles:
-#  - MindRoleSaboteur
+- type: antag
+  id: ResistanceSaboteur
+  name: roles-antag-resistance-saboteur-name
+  antagonist: true
+  setPreference: true
+  objective: roles-antag-resistance-saboteur-objective
+#  requirements:
+#  - !type:OverallPlaytimeRequirement
+#    time: 15h
+#  - !type:DepartmentTimeRequirement
+#    department: City14CivilProtection
+#    time: 5h
+
+- type: antagSpecifier
+  parent: BaseNukeops
+  id: ResistanceSaboteur
+  prefRoles:
+  - ResistanceSaboteur
+  startingGear: SaboteurGear
+  # BaseNukeops equips RoleSurvivalNukie. Saboteurs keep only SaboteurGear.
+  spawnerPrototype: SpawnPointSaboteur
+  roleLoadout: []
+  components:
+  - type: NukeOperative
+  - type: GrosseHeldGunBonus
+    angleDecay: 20
+    angleIncrease: -2
+  - type: NpcFactionMember
+    factions:
+    - Revolutionary
+  - type: RandomMetadata
+    nameSegments:
+    - NamesFirstMale
+    - NamesHumanLastMale
+    nameFormat: name-format-ert
+  mindRoles:
+  - MindRoleSaboteur
+
+- type: antag
+  id: CellLeader
+  name: roles-antag-resistance-cell-leader-name
+  antagonist: true
+  setPreference: false
+  objective: roles-antag-resistance-cell-leader-objective
+
+- type: antagSpecifier
+  parent: RestrictedAntag
+  id: CellLeader
+  pickPlayer: false
+  startingGear: RebellionCellLeaderGear
+  spawnerPrototype: SpawnPointGhostCellLeader
+  briefing:
+    text: cell-leader-role-greeting
+    color: Red
+    sound: "/Audio/Ambience/Antag/headrev_start.ogg"
+  components:
+  - type: NpcFactionMember
+    factions:
+    - Revolutionary
+  - type: GrosseHeldGunBonus
+    angleDecay: 20
+    angleIncrease: -2
+  - type: Tag
+    tags:
+    - RationClientC17
+    - RebelCellLeader
+    - CanPilot
+    - FootstepSound
+    - DoorBumpOpener
+    - AnomalyHost
+  - type: RandomMetadata
+    nameSegments:
+    - NamesFirstMale
+    - NamesHumanLastMale
+    nameFormat: name-format-ert
+  mindRoles:
+  - MindRoleResistanceRole

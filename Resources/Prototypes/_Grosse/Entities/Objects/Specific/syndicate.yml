@@ -7,3 +7,37 @@
 #    Telecrystal: 10
 #  categories:
 #  - UplinkExplosives
+
+- type: entity
+  id: StorageImplanterC17
+  name: инъектор "воровского кармана"
+  description: Шприц с жидкостью, который смягчает последствия использования естественных полостей человека для хранения в них вещей.
+  parent: BaseImplantOnlyImplanterSyndi
+  components:
+  - type: Implanter
+    implant: StorageImplantC17
+
+- type: entity
+  parent: BaseSubdermalImplant
+  id: StorageImplantC17
+  name: воровской карман
+  description: Небольшой карман в который помещается внутри вашего тела, довольно удобная штука.
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageImplant
+    - type: SubdermalImplant
+      implantAction: ActionOpenStorageImplant
+      whitelist:
+        components:
+        - Hands # no use giving a mouse a storage implant, but a monkey is another story...
+    - type: Storage
+      grid:
+      - 0,0,1,2
+    - type: ContainerContainer
+      containers:
+        storagebase: !type:Container
+          ents: [ ]
+    - type: UserInterface
+      interfaces:
+        enum.StorageUiKey.Key:
+          type: StorageBoundUserInterface

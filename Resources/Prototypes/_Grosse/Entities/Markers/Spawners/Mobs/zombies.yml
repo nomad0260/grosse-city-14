@@ -1,0 +1,99 @@
+- type: entity
+  name: спавнер зомби
+  id: SpawnerMobHeadcrabedZombie
+  parent: SpawnerVehicleMoskvich17
+  components:
+  - type: Sprite
+    layers:
+    - state: red
+    - state: human-template
+      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
+    - state: equipped-INNERCLOTHING
+      sprite: _Grosse/rsi/hlstaff/suit/citizen.rsi
+    - state: equipped-FEET
+      sprite: Clothing/Shoes/color.rsi
+    - state: zombieoverlay
+      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedZombie
+
+- type: entity
+  name: спавнер зомби рабочего
+  id: SpawnerMobHeadcrabedZombieWorker
+  parent: SpawnerMobHeadcrabedZombie
+  suffix: зомби рабочий
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedWorkerZombie
+
+- type: entity
+  name: спавнер зомби рабочего полный
+  id: SpawnerMobHeadcrabedZombieWorkerFull
+  parent: SpawnerMobHeadcrabedZombie
+  suffix: зомби рабочий полный
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedWorkerFullZombie
+
+- type: entity
+  name: спавнер зомби повстанца легкого
+  id: SpawnerMobHeadcrabedZombieRefugee
+  parent: SpawnerMobHeadcrabedZombie
+  suffix: зомби, Повстанец, Легко вооруженый
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedRefugeeZombie
+
+- type: entity
+  name: спавнер зомби повстанца
+  id: SpawnerMobHeadcrabedZombieRebel
+  parent: SpawnerMobHeadcrabedZombie
+  suffix: зомби, Повстанец
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedRebelZombie
+
+- type: entity
+  name: спавнер зомби довоенного солдата
+  id: SpawnerMobHeadcrabedZombiePrewarSoldier
+  parent: SpawnerMobHeadcrabedZombie
+  suffix: зомби, Довоенный Солдат
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedPrewarSoldierZombie
+
+- type: entity
+  name: спавнер зомби довоенного полицейского
+  id: SpawnerMobHeadcrabedZombiePrewarPolice
+  parent: SpawnerMobHeadcrabedZombie
+  suffix: зомби, Довоенный Полицейский
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedPrewarPoliceZombie
+
+- type: entity
+  name: спавнер зомби довоенного внутренного солдата
+  id: SpawnerMobHeadcrabedZombiePrewarPoliceMP
+  parent: SpawnerMobHeadcrabedZombie
+  suffix: зомби, Довоенный Внутренний Солдат
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedPrewarPoliceMPZombie
+
+- type: entity
+  name: спавнер зомби довоенного пожарного
+  id: SpawnerMobHeadcrabedZombiePrewarFireFighter
+  parent: SpawnerMobHeadcrabedZombie
+  suffix: зомби, Довоенный Пожарный
+  components:
+  - type: RandomSpawner
+    prototypes:
+    - MobHeadcrabedPrewarFireFighterZombie

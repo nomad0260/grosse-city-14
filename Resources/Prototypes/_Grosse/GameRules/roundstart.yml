@@ -1,51 +1,77 @@
-#- type: entity
-#  parent: [ BaseNukeopsRule, BaseRoundstartAntagRule ]
-#  id: ResistanceSaboteur
-#  components:
-#  - type: GameRule
-#    minPlayers: 20
-#  - type: AntagSelection
-#    antags:
-#    - !type:FixedAntagCount
-#      proto: ResistanceSaboteur
-#      count: 3
-#  - type: DynamicRuleCost
-#    cost: 200
+- type: entity
+  parent: BaseRoundstartAntagRule
+  id: ResistanceSaboteur
+  components:
+  - type: GameRule
+    minPlayers: 10
+    cancelPresetOnTooFewPlayers: false
+  - type: AntagSelection
+    agentName: roles-antag-resistance-saboteur-name
+    antags:
+    - !type:FixedAntagCount
+      proto: ResistanceSaboteur
+      count: 3
+  - type: AntagLoadProfileRule
+    speciesOverride: Human
+  - type: AntagSpawnOnPrototype
+    prototype: SaboteurAntagMarker
+    stationOnly: false
 
-#- type: entity
-#  parent: [ BaseTraitorRule, BaseRoundstartAntagRule ]
-#  id: ResistanceAgent
-#  components:
-#  - type: GameRule
-#    minPlayers: 5
-#    delay:
-#      min: 240
-#      max: 420
-#  - type: AntagSelection
-#    lateJoinAdditional: true
-#    antags:
-#    - !type:LinearAntagCount
-#      proto: ResistanceAgent
-#      range:
-#        min: 1
-#        max: 8
+- type: entity
+  parent: [ BaseTraitorRule, BaseRoundstartAntagRule ]
+  id: ResistanceAgent
+  components:
+  - type: GameRule
+    minPlayers: 5
+    delay:
+      min: 240
+      max: 420
+  - type: AntagSelection
+    agentName: roles-antag-resistance-agent-name
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: ResistanceAgent
+      range:
+        min: 1
+        max: 8
 
-#- type: entity
-#  parent: BaseGameRule
-#  id: Smuggler
-#  components:
-#  - type: AntagSelection
-#    agentName: roles-antag-smuggler-name
-#    selectionTime: PrePlayerSpawn
-#    lateJoinAdditional: true
-#    antags:
-#    - !type:LinearAntagCount
-#      proto: Smuggler
-#      playerRatio: 20
-#      range:
-#        min: 1
-#        max: 6
-#  - type: DynamicRuleCost
-#    cost: 75
-#  - type: GameRule
-#    cancelPresetOnTooFewPlayers: false
+- type: entity
+  parent: BaseGameRule
+  id: Smuggler
+  components:
+  - type: AntagSelection
+    agentName: roles-antag-smuggler-name
+    selectionTime: PrePlayerSpawn
+    lateJoinAdditional: true
+    antags:
+    - !type:LinearAntagCount
+      proto: Smuggler
+      playerRatio: 20
+      range:
+        min: 1
+        max: 6
+  - type: DynamicRuleCost
+    cost: 75
+  - type: GameRule
+    cancelPresetOnTooFewPlayers: false
+
+- type: entity
+  parent: BaseAntagGhostRoleRule
+  id: CellLeaderSpawn
+  components:
+  - type: AntagSelection
+    agentName: roles-antag-resistance-cell-leader-name
+    antags:
+    - !type:LinearAntagCount
+      proto: CellLeader
+      range:
+        min: 2
+        max: 3
+  - type: AntagLoadProfileRule
+    speciesOverride: Human
+  - type: AntagSpawnOnPrototype
+    prototype: RebelCellLeaderAntagMarker
+    stationOnly: false
+  - type: DynamicRuleCost
+    cost: 75

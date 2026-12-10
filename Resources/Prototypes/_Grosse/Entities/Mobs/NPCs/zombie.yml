@@ -1,7 +1,15 @@
 - type: entity
+  id: MobBaseNpcSalvage
+  parent: MobBaseNpc
+  abstract: true
+  components:
+  - type: Physics
+    bodyType: KinematicController
+
+- type: entity
   id: MobBaseHeadcrabedZombie
   parent: MobBaseNpcDungeon
-  categories: [ HideSpawnMenu ]
+  abstract: true
   suffix: suppa Zombie
   components:
   - type: EmoteOnDamage
@@ -24,6 +32,19 @@
   - type: HTN
     rootTask:
       task: SimpleHostileCompound
+    blackboard:
+      VisionRadius: !type:Single
+        40
+      AggroVisionRadius: !type:Single
+        40
+      NavClimb: !type:Bool
+        true
+      NavInteract: !type:Bool
+        true
+      NavPry: !type:Bool
+        true
+      NavSmash: !type:Bool
+        true
   - type: Prying
     pryPowered: !type:Bool
         true
@@ -46,7 +67,7 @@
   - type: MobThresholds
     thresholds:
       0: Alive
-      100: Dead
+      125: Dead
   - type: NpcFactionMember
     factions:
       - Zombie
@@ -64,6 +85,75 @@
     damageCap: 0
   - type: ReplacementAccent
     accent: zombie
+  - type: Inventory
+    templateId: zombieC17
+  - type: Sprite
+    layers:
+    - state: human-template
+      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
+    # Torso
+    - map: [ "enum.HumanoidVisualLayers.Chest" ]
+
+    # Head
+    - map: [ "enum.HumanoidVisualLayers.Head" ]
+    - map: [ "enum.HumanoidVisualLayers.Snout" ]
+    - map: [ "enum.HumanoidVisualLayers.Eyes" ]
+
+    # Limbs
+    - map: [ "enum.HumanoidVisualLayers.RArm" ]
+    - map: [ "enum.HumanoidVisualLayers.LArm" ]
+    - map: [ "enum.HumanoidVisualLayers.RLeg" ]
+    - map: [ "enum.HumanoidVisualLayers.LLeg" ]
+
+    # Underwear & clothing
+    - map: [ "enum.HumanoidVisualLayers.UndergarmentBottom" ]
+    - map: [ "enum.HumanoidVisualLayers.UndergarmentTop" ]
+    - map: ["jumpsuit"]
+
+    # Extremities
+    - map: ["enum.HumanoidVisualLayers.LFoot"]
+    - map: ["enum.HumanoidVisualLayers.RFoot"]
+    - map: ["enum.HumanoidVisualLayers.LHand"]
+    - map: ["enum.HumanoidVisualLayers.RHand"]
+
+    # Stuff that goes over the body but below equipment
+    - map: ["enum.HumanoidVisualLayers.Overlay"]
+
+    # More equipment
+    - map: [ "gloves" ]
+    - map: [ "shoes" ]
+    - map: [ "ears" ]
+    - map: [ "eyes" ]
+    - map: [ "id" ]
+    - map: [ "outerClothing" ]
+    - map: [ "belt" ]
+    - map: [ "back" ]
+    - map: [ "neck" ]
+    - map: [ "suitstorage" ]
+
+    # Stuff that goes in front of equipment
+    - map: [ "enum.HumanoidVisualLayers.SnoutCover" ]
+    - map: [ "enum.HumanoidVisualLayers.FacialHair" ]
+    - map: [ "enum.HumanoidVisualLayers.Hair" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadSide" ]
+    - map: [ "enum.HumanoidVisualLayers.HeadTop" ]
+    - map: [ "enum.HumanoidVisualLayers.Tail" ]
+    - map: [ "enum.HumanoidVisualLayers.TailOverlay" ]
+
+    # Stuff that goes in front of stuff that goes in front of equipment
+    - map: [ "mask" ]
+    - map: [ "head" ]
+    - map: [ "pocket1" ]
+    - map: [ "pocket2" ]
+
+    # Extra stuff
+    - map: ["enum.HumanoidVisualLayers.Handcuffs"]
+      color: "#ffffff"
+      sprite: Objects/Misc/handcuffs.rsi
+      state: body-overlay-2
+      visible: false
+    - state: zombieoverlay
+      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
 
 #- type: entity
 #  id: HeadcrabedZombieSleep
@@ -121,23 +211,145 @@
   name: зомбированный
   id: MobHeadcrabedZombie
   parent: MobBaseHeadcrabedZombie
-  suffix: suppa Zombie
+  suffix: зомби
+  components:
+  - type: Loadout
+    prototypes:
+    - CitizenGear
+    - CitizenGear2
+    - CitizenGear3
+    - CitizenGear4
+    - CitizenGear5
+    - CitizenGear7
+    - CitizenGear8
+
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedWorkerZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби рабочий
+  components:
+  - type: Loadout
+    prototypes:
+    - CMBWorkerNotReadyGear
+    - CWUEngineer
+    - CMBWorkerMinerGear
+
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedWorkerFullZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби рабочий полный
   components:
   - type: MobThresholds
     thresholds:
       0: Alive
-      125: Dead
-  - type: Sprite
-    drawdepth: Mobs
-    layers:
-    - state: human-template
-      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
-    - state: equipped-INNERCLOTHING
-      sprite: _Grosse/rsi/hlstaff/suit/citizen.rsi
-    - state: soles-equipped-FEET
-      sprite: Clothing/Shoes/color.rsi
-    - state: zombieoverlay
-      sprite: _Grosse/rsi/hlstaff/mobs/zombie.rsi
+      200: Dead
+  - type: Loadout
+    prototypes:
+    - CMBWorkerGear
+
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedRefugeeZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби, Повстанец, Легко вооруженый
+  components:
+  - type: Loadout
+    prototypes:
+      - RefugeeHeavyGear
+      - RefugeeHeavyGear2
+      - RefugeeHeavyGear3
+      - RefugeeHeavyGear4
+      - RefugeeHeavyGear5
+      - RefugeeHeavyGear6
+      - RefugeeHeavyGear7
+      - RefugeeHeavyGear8
+      - RefugeeGear
+      - RefugeeGear2
+      - RefugeeGear3
+      - RefugeeGear4
+      - RefugeeGear5
+      - RefugeeGear6
+      - RefugeeGear7
+      - RefugeeGear8
+
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedRebelZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби, Повстанец
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: Loadout
+    prototypes:
+      - RebelGear
+      - RebelGear2
+      - RebelGear3
+      - RebelGearShotgun
+
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedPrewarSoldierZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби, Довоенный Солдат
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: Loadout
+    prototypes:
+      - PrewarSoldierGear
+      - PrewarSoldier2Gear
+      - PrewarSoldier3Gear
+      - PrewarSoldier4Gear
+
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedPrewarPoliceZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби, Довоенный Полицейский
+  components:
+  - type: Loadout
+    prototypes:
+      - PrewarPoliceGear
+      - PrewarPolice2Gear
+      - PrewarPolice3Gear
+
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedPrewarPoliceMPZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби, Довоенный Внутренний Солдат
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: Loadout
+    prototypes:
+      - PrewarPoliceMPGear
+      - PrewarPoliceMP2Gear
+      - PrewarPoliceMP3Gear
+      - PrewarPoliceMP4Gear
+
+- type: entity
+  name: зомбированный
+  id: MobHeadcrabedPrewarFireFighterZombie
+  parent: MobBaseHeadcrabedZombie
+  suffix: зомби, Довоенный Пожарный
+  components:
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Dead
+  - type: Loadout
+    prototypes:
+      - PrewarFirefighterGear
 
 #- type: entity
 #  id: MobHeadcrabedZombieSleep
@@ -145,11 +357,3 @@
 #  - HeadcrabedZombieSleep
 #  - MobHeadcrabedZombie
 #  suffix: suppa Zombie Sleep
-
-- type: entity
-  id: MobBaseNpcSalvage
-  parent: MobBaseNpc
-  abstract: true
-  components:
-  - type: Physics
-    bodyType: KinematicController

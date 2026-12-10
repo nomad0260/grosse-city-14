@@ -3,6 +3,7 @@ using Content.Server.Actions;
 using Content.Server.Administration.Logs;
 using Content.Server.Stack;
 using Content.Server.Store.Components;
+using Content.Shared._Grosse.Store; // Grosse-edit
 using Content.Shared.Actions;
 using Content.Shared.Database;
 using Content.Shared.FixedPoint;
@@ -28,6 +29,7 @@ public sealed partial class StoreSystem
     [Dependency] private SharedHandsSystem _hands = default!;
     [Dependency] private StackSystem _stack = default!;
     [Dependency] private IPrototypeManager _proto = default!;
+    [Dependency] private SharedStorePayFromHandsSystem _payFromHands = default!; // Grosse-edit
 
     private void InitializeUi()
     {
@@ -100,27 +102,38 @@ public sealed partial class StoreSystem
                 return;
         }
 
-        //check that we have enough money
         var cost = listing.Cost;
-        foreach (var (currency, amount) in cost)
+        // Grosse-edit-start: spend currency the buyer is holding and leave the store balance alone.
+        var payFromHands = HasComp<StorePayFromHandsComponent>(uid);
+        if (payFromHands)
         {
-            if (!component.Balance.TryGetValue(currency, out var balance) || balance < amount)
-            {
+            if (!_payFromHands.TryConsume(buyer, component, cost))
                 return;
+        }
+        else
+        // Grosse-edit-end
+        {
+            foreach (var (currency, amount) in cost)
+            {
+                if (!component.Balance.TryGetValue(currency, out var balance) || balance < amount)
+                    return;
             }
         }
 
         if (!IsOnStartingMap(uid, component))
             DisableRefund(uid, component);
 
-        //subtract the cash
-        foreach (var (currency, amount) in cost)
+        // Grosse-edit: hands payment already took the cost, so the store balance stays empty.
+        if (!payFromHands)
         {
-            component.Balance[currency] -= amount;
+            foreach (var (currency, amount) in cost)
+            {
+                component.Balance[currency] -= amount;
 
-            component.BalanceSpent.TryAdd(currency, FixedPoint2.Zero);
+                component.BalanceSpent.TryAdd(currency, FixedPoint2.Zero);
 
-            component.BalanceSpent[currency] += amount;
+                component.BalanceSpent[currency] += amount;
+            }
         }
 
         //apply components

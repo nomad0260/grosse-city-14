@@ -1,0 +1,51 @@
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobUndergroundC17
+  name: спавнер подпольного диллера черного рынка
+  suffix: underground C17
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: ConditionalSpawner
+    prototypes:
+    - MobUndergroundDealerC17
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobUndergroundGuardC17
+  name: спавнер охраны черного рынка
+  suffix: underground C17
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: ConditionalSpawner
+    prototypes:
+    - MobUndergroundGuardC17
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobUndergroundShooterC17
+  name: спавнер стрелка черного рынка
+  suffix: underground C17
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: ConditionalSpawner
+    prototypes:
+    - MobUndergroundShooterC17
+
+- type: entity
+  parent: MarkerBase
+  id: SpawnMobUndergroundHeavyShooterC17
+  name: спавнер стрелка тяжелого черного рынка
+  suffix: underground C17
+  components:
+  - type: Sprite
+    layers:
+    - state: green
+  - type: ConditionalSpawner
+    prototypes:
+    - MobUndergroundHeavyShooterC17

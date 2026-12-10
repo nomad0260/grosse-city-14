@@ -1,0 +1,175 @@
+- type: entity
+  id: MeshokPMAmmoC17
+  suffix: Патроны ПМ
+  parent: MeshokC17
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageFill
+      contents:
+        - id: MagazinePistolPMC17
+          amount: 4
+
+- type: entity
+  id: MeshokCMBPistolAmmoC17
+  suffix: Патроны Пистолета
+  parent: MeshokC17
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageFill
+      contents:
+        - id: MagazinePistolC17
+          amount: 2
+
+- type: entity
+  id: MeshokSMGAmmoC17
+  suffix: Патроны ПП
+  parent: MeshokC17
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageFill
+      contents:
+        - id: MagazinePistolSubMachineGun
+          amount: 2
+
+- type: entity
+  id: MeshokMagnumAmmoC17
+  suffix: Патроны Магнум
+  parent: MeshokC17
+  categories: [ HideSpawnMenu ]
+  components:
+    - type: StorageFill
+      contents:
+        - id: SpeedLoaderMagnum
+          amount: 2
+
+- type: entity
+  id: BoxWoodenVodkaFillC17
+  name: ящик водки
+  suffix: Водка
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: DrinkVodkaBottleFull
+          amount: 10
+        - id: DrinkShotGlass
+          amount: 4
+
+- type: entity
+  id: BoxWoodenHydroponicFillC17
+  name: ящик агронома
+  suffix: Гидропоника
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: HydroponicsToolHatchet
+        - id: HydroponicsToolSpade
+        - id: HydroponicsToolClippers
+        - id: HydroponicsToolMiniHoe
+        - id: ClothingHandsGlovesLeather
+        - id: Bucket
+
+- type: entity
+  id: BoxWoodenFarmerFillC17
+  name: ящик фермера
+  suffix: Ферма
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: AloeSeeds
+          amount: 2
+        - id: AppleSeeds
+          amount: 2
+        - id: OrangeSeeds
+          amount: 2
+        - id: TobaccoSeeds
+          amount: 2
+        - id: CannabisSeeds
+          amount: 2
+        - id: PotatoSeeds
+          amount: 2
+        - id: CabbageSeeds
+          amount: 2
+
+- type: entity
+  id: BoxWoodenWeaponsFillC17
+  suffix: Вооружение
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: WeaponSubMachineGunC17
+          amount: 2
+        - id: WeaponPistolC17
+          amount: 2
+
+- type: entity
+  id: BoxWoodenAmmoFillC17
+  suffix: Боеприпасы
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: MagazinePistolC17
+          amount: 2
+        - id: MagazinePistolSubMachineGun
+          amount: 2
+        - id: AmmoBoxPistol
+          amount: 4
+
+- type: entity
+  id: BoxWoodenMaterialBundleFillC17
+  suffix: Материалы
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: MaterialWoodPlank
+          amount: 3
+        - id: SheetSteel
+          amount: 2
+        - id: SheetPlastic10
+
+- type: entity
+  id: BoxWoodenMREBundleFillC17
+  suffix: Припасы
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: BoxMRE
+          amount: 6
+
+- type: entity
+  id: BoxWoodenHealthBundleFillC17
+  suffix: Медикоменты
+  parent: BoxWoodenC17
+  components:
+    - type: StorageFill
+      contents:
+        - id: HealthvialC17
+          amount: 6
+        - id: MedkitC17
+          amount: 3
+        - id: Gauze
+          amount: 4
+        - id: Brutepack
+          amount: 4
+        - id: MedicatedSuture
+          amount: 2
+
+- type: entity
+  id: BoxWoodenheavyWeaponBundleFillC17
+  suffix: Тяжелое вооружение
+  parent: BoxWoodenC17
+  components:
+    - type: Storage
+      maxItemSize: Huge
+    - type: StorageFill
+      contents:
+        - id: WeaponLightMachineGunRPD
+        - id: MagazineLightMachineGun762x39
+        - id: WeaponRifleSVD
+        - id: MagazineSVD

@@ -3,5 +3,5 @@ ent-MobBarnacle = барнакл
     .suffix = Зен
 ent-MobBarnacleDead = мертвый барнакл
     .desc = Какой ужас.
-ent-BaseBarnacledHumanoid = { ent-MobHuman }
-    .desc = { ent-MobHuman.desc }
+ent-MobBarnacleBones = кости
+    .desc = Всё, что осталось.

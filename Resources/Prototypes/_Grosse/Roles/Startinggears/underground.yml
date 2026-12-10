@@ -1,0 +1,46 @@
+- type: startingGear
+  id: UndergroundDealerGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitCitizenC17
+    shoes: ClothingShoesColorBlack
+    id: UnionIDCardCivil
+    outerClothing: ClothingOuterCoatDetectiveDark
+    back: ClothingBackpackSatchelLeatherC17
+    head: ClothingHeadHatOutlawHat
+  storage:
+    back:
+    - WeaponRevolverColtPython
+    - FoodC17ChikenPastaPacketCMB
+    - CouponC1710
+    - CouponC1710
+    - CombineGrenadeC17
+
+- type: startingGear
+  id: UndergroundGuardGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitCitizenC17
+    shoes: ClothingShoesColorBlack
+    outerClothing: ClothingOuterCoatGentle
+    head: ClothingHeadHatBowlerHat
+  inhand:
+    - BaseBallBat
+
+- type: startingGear
+  id: UndergroundGuardRangedGear
+  equipment:
+    jumpsuit: ClothingUniformPoliceMP
+    shoes: ClothingShoesColorBlack
+    outerClothing: ClothingOuterArmorCPC17
+    head: ClothingHeadHelmetRiotRU
+  inhand:
+    - WeaponPistolC17NPC
+
+- type: startingGear
+  id: UndergroundGuardRangedHeavyGear
+  equipment:
+    jumpsuit: ClothingUniformJumpsuitOperative
+    shoes: ClothingShoesColorBlack
+    outerClothing: ClothingOuterArmor6B13
+    head: ClothingHeadHelmet6B7
+  inhand:
+    - WeaponAKMSRifleNPC

@@ -1,0 +1,106 @@
+- type: entity
+  parent: ClothingOuterBaseC17
+  id: ClothingOuterWorkerCMBC17
+  name: CMB worker suit
+  description: На форме присутствует маркировка «CMB Worker Group 6». На груди заметна крупная «6», а под ней написано — «Бригада».
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/OuterClothing/workersuit.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: _Grosse/Clothing/OuterClothing/workersuit.rsi
+    stripDelay: 5
+    unequipDelay: 5
+    equipDelay: 5
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: unshaded
+        shader: unshaded
+  - type: ClothingRequiredSlots
+    slots:
+    - innerclothing
+  - type: Armor
+    modifiers:
+      coefficients:
+        Blunt: 0.7
+        Slash: 0.7
+        Piercing: 0.8
+        Heat: 0.5
+        Shock: 0.5
+  - type: Storage
+    maxItemSize: Normal
+    defaultStorageOrientation: Vertical
+    grid:
+    - 0,0,5,1
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
+  - type: ClothingSpeedModifier
+    walkModifier: 0.95
+    sprintModifier: 0.95
+
+- type: entity
+  parent: ClothingOuterWorkerCMBC17
+  id: ClothingOuterEngineerCMBC17
+  name: CMB engineer suit
+  description: На форме присутствует маркировка «CMB Engineer Group 2». На груди заметна крупная «2», а под ней написано — «Бригада».
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/OuterClothing/engineersuit.rsi
+  - type: Clothing
+    sprite: _Grosse/Clothing/OuterClothing/engineersuit.rsi
+  - type: Insulated
+
+- type: entity
+  parent: ClothingOuterWorkerCMBC17
+  id: ClothingOuterHeadCMBC17
+  name: CMB head suit
+  description: На форме присутствует маркировка «CMB Administration». На груди заметна крупная «Head».
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/OuterClothing/headsuit.rsi
+  - type: Clothing
+    sprite: _Grosse/Clothing/OuterClothing/headsuit.rsi
+  - type: Insulated
+
+- type: entity
+  parent: ClothingOuterSuitFire
+  id: ClothingOuterSuitFireFighterC17
+  name: костюм пожарника
+  description: Костюм что позволяет находиться некоторое время в экстремальных температурных условиях.
+  components:
+  - type: Sprite
+    sprite: _Grosse/Clothing/OuterClothing/firefighter.rsi
+    layers:
+    - state: icon
+    - state: icon-unshaded
+      shader: unshaded
+  - type: Clothing
+    sprite: _Grosse/Clothing/OuterClothing/firefighter.rsi
+    equipDelay: 5
+    unequipDelay: 5
+    clothingVisuals:
+      outerClothing:
+      - state: equipped-OUTERCLOTHING
+      - state: unshaded
+        shader: unshaded
+  - type: FireProtection
+    reduction: 0.3
+  - type: Armor
+    modifiers:
+      coefficients:
+        Slash: 0.7
+        Heat: 0.6
+        Cold: 0.6
+  - type: ClothingSpeedModifier
+    walkModifier: 0.8
+    sprintModifier: 0.8
