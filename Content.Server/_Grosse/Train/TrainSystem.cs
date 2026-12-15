@@ -1,14 +1,17 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
 using Content.Server._Grosse.ZLevels.Core;
+using Content.Shared._Grosse.ZLevels.Core.Components;
 using Content.Server.DeviceLinking.Systems;
 using Content.Shared.Body;
 using Content.Shared.DeviceLinking.Events;
 using Content.Shared.Gibbing;
 using Content.Shared.Physics;
 using Content.Shared.Shuttles.Components;
+using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Physics;
+using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
 
@@ -24,9 +27,21 @@ public sealed partial class TrainSystem : EntitySystem
     [Dependency] private GibbingSystem _gibbing = default!;
     [Dependency] private GrosseZLevelsSystem _zLevels = default!;
     [Dependency] private DeviceLinkSystem _links = default!;
+    [Dependency] private SharedJointSystem _joints = default!;
     [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
+    [Dependency] private EntityQuery<TrainCarComponent> _carQuery = default!;
+    [Dependency] private EntityQuery<TrainRailComponent> _railQuery = default!;
+    [Dependency] private EntityQuery<TrainStopComponent> _stopQuery = default!;
+    [Dependency] private EntityQuery<TrainSpawnerComponent> _spawnerQuery = default!;
+    [Dependency] private EntityQuery<TrainRailSignalComponent> _signalQuery = default!;
+    [Dependency] private EntityQuery<TrainRailZLinkComponent> _zLinkQuery = default!;
+    [Dependency] private EntityQuery<TransformComponent> _xformQuery = default!;
+    [Dependency] private EntityQuery<MapGridComponent> _gridQuery = default!;
+    [Dependency] private EntityQuery<MapComponent> _mapQuery = default!;
+    [Dependency] private EntityQuery<JointComponent> _jointQuery = default!;
+    [Dependency] private EntityQuery<GrosseZMapComponent> _zMapQuery = default!;
     [Dependency] private EntityQuery<BodyComponent> _bodyQuery = default!;
     [Dependency] private EntityQuery<FixturesComponent> _fixturesQuery = default!;
     [Dependency] private EntityQuery<FTLSmashImmuneComponent> _immuneQuery = default!;
@@ -35,6 +50,11 @@ public sealed partial class TrainSystem : EntitySystem
     private readonly HashSet<EntityUid> _smashImmune = new();
 
     private const float ArriveDistance = 0.05f;
+
+    /// <summary>
+    /// Cars on the same rail and heading, no farther apart than this, are joined when they appear.
+    /// </summary>
+    private const float CoupleRange = 5f;
 
     private enum RailChoice : byte
     {
@@ -46,6 +66,7 @@ public sealed partial class TrainSystem : EntitySystem
     public override void Initialize()
     {
         base.Initialize();
+        SubscribeLocalEvent<TrainCarComponent, ComponentShutdown>(OnCarShutdown);
         SubscribeLocalEvent<TrainSpawnerComponent, ComponentInit>(OnSpawnerInit);
         SubscribeLocalEvent<TrainSpawnerComponent, MapInitEvent>(OnSpawnerMapInit);
         SubscribeLocalEvent<TrainSpawnerComponent, SignalReceivedEvent>(OnSpawnerSignal);
@@ -131,22 +152,24 @@ public sealed partial class TrainSystem : EntitySystem
 
     public override void Update(float frameTime)
     {
-        var spawners = EntityQueryEnumerator<TrainSpawnerComponent>();
-        while (spawners.MoveNext(out var uid, out var comp))
+        foreach (var ent in EntityQueryEnumerator<TrainSpawnerComponent>())
         {
-            UpdateSpawner((uid, comp));
+            UpdateSpawner(ent);
         }
 
-        var cars = EntityQueryEnumerator<TrainCarComponent>();
-        while (cars.MoveNext(out var uid, out var comp))
+        foreach (var ent in EntityQueryEnumerator<TrainCarComponent>())
         {
-            UpdateCar(uid, comp, frameTime);
+            UpdateCar(ent, frameTime);
         }
 
-        var stops = EntityQueryEnumerator<TrainStopComponent, TransformComponent>();
-        while (stops.MoveNext(out var uid, out var stop, out var xform))
+        foreach (var ent in EntityQueryEnumerator<TrainStopComponent, TransformComponent>())
         {
-            UpdateStop(uid, stop, xform);
+            UpdateStop(ent);
+        }
+
+        foreach (var ent in EntityQueryEnumerator<TrainCrossingComponent, TransformComponent>())
+        {
+            UpdateCrossing(ent);
         }
     }
 
@@ -184,52 +207,70 @@ public sealed partial class TrainSystem : EntitySystem
         car.NextTile = null;
         car.PreviousTile = null;
         car.SuppressZLinkTile = null;
-        Face(uid, car);
+        Face((uid, car));
+        RecordTrail(uid, car);
+        TryCouple(uid, car);
     }
 
-    private void UpdateCar(EntityUid uid, TrainCarComponent car, float frameTime)
+    private void OnCarShutdown(Entity<TrainCarComponent> ent, ref ComponentShutdown args)
     {
-        if (Deleted(uid))
+        Uncouple(ent, ent.Comp);
+    }
+
+    private void UpdateCar(Entity<TrainCarComponent> ent, float frameTime)
+    {
+        var (uid, car) = ent;
+        if (TerminatingOrDeleted(ent))
             return;
 
-        Smash(uid);
+        Smash(ent);
 
-        if (Deleted(uid))
+        // QueueDel does not remove the entity until the end of the tick.
+        if (TerminatingOrDeleted(ent))
             return;
 
-        if (!TryGrid(Transform(uid), out var gridUid, out var grid))
+        if (!TryGrid(ent, out var grid))
         {
-            QueueDel(uid);
+            QueueDel(ent);
             return;
         }
 
-        var here = _map.WorldToTile(gridUid, grid, _transform.GetWorldPosition(uid));
+        var here = _map.WorldToTile(grid.Owner, grid.Comp, _transform.GetWorldPosition(ent));
         if (car.SuppressZLinkTile is { } suppressed && suppressed != here)
             car.SuppressZLinkTile = null;
 
         if (car.SuppressStopTile is { } releasedStop && releasedStop != here)
             car.SuppressStopTile = null;
 
+        RecordTrail(uid, car);
+
         if (car.HeldStop is { } held)
         {
-            if (!Exists(held))
+            if (TerminatingOrDeleted(held))
                 car.HeldStop = null;
             else
                 return;
         }
 
-        if (car.Spawner is { } spawner && TryComp<TrainSpawnerComponent>(spawner, out var spawn) && !spawn.Enabled)
+        if (car.Spawner is { } spawner && _spawnerQuery.TryComp(spawner, out var spawn) && !spawn.Enabled)
             return;
+
+        TryCouple(uid, car);
+        if (car.Ahead != null)
+        {
+            Follow(uid, car, frameTime);
+            return;
+        }
 
         if (car.NextTile is not { } next)
         {
-            if (TryPickNext(uid, car, gridUid, grid, here) == RailChoice.End)
-                QueueDel(uid);
+            if (TryPickNext(ent, grid, here) == RailChoice.End)
+                QueueDel(ent);
 
             return;
         }
 
-        var target = _map.GridTileToWorld(gridUid, grid, next).Position;
+        var target = _map.GridTileToWorld(grid.Owner, grid.Comp, next).Position;
         var pos = _transform.GetWorldPosition(uid);
         var delta = target - pos;
         var distance = delta.Length();
@@ -237,71 +278,69 @@ public sealed partial class TrainSystem : EntitySystem
 
         if (distance > step && distance > ArriveDistance)
         {
-            Face(uid, car);
-            _transform.SetWorldPosition(uid, pos + delta / distance * step);
+            Face(ent);
+            _transform.SetWorldPosition(ent, pos + delta / distance * step);
             return;
         }
 
         _transform.SetWorldPosition(uid, target);
         // The tile we were standing on may already have floored to the destination, so derive it from the heading.
-        Arrive(uid, car, gridUid, grid, next);
+        Arrive(ent, grid, next);
     }
 
     private void Arrive(
-        EntityUid uid,
-        TrainCarComponent car,
-        EntityUid gridUid,
-        MapGridComponent grid,
+        Entity<TrainCarComponent> ent,
+        Entity<MapGridComponent> grid,
         Vector2i arrivedTile)
     {
+        var (uid, car) = ent;
         car.PreviousTile = arrivedTile - car.Direction.ToIntVec();
         car.NextTile = null;
 
-        if (TryGetRail(gridUid, grid, arrivedTile, out var rail) &&
-            TryComp<TrainRailZLinkComponent>(rail, out var link) &&
+        if (TryGetRail(grid, arrivedTile, out var rail) &&
+            _zLinkQuery.TryComp(rail, out var link) &&
             car.SuppressZLinkTile != arrivedTile &&
             _zLevels.TryMove(uid, link.Offset))
         {
-            Face(uid, car);
+            Face(ent);
 
-            if (!TryGrid(Transform(uid), out var movedGrid, out var movedGridComp))
+            if (!TryGrid(uid, out var movedGrid))
             {
-                QueueDel(uid);
+                QueueDel(ent);
                 return;
             }
 
-            gridUid = movedGrid;
-            grid = movedGridComp;
-            arrivedTile = _map.WorldToTile(gridUid, grid, _transform.GetWorldPosition(uid));
+            grid = movedGrid;
+            arrivedTile = _map.WorldToTile(grid.Owner, grid.Comp, _transform.GetWorldPosition(ent));
             car.SuppressZLinkTile = arrivedTile;
         }
 
-        if (Deleted(uid))
+        if (TerminatingOrDeleted(ent))
             return;
 
-        if (TryGetRail(gridUid, grid, arrivedTile, out var arrivedRail) &&
-            TryComp<TrainStopComponent>(arrivedRail, out var stop) &&
+        if (TryGetRail(grid, arrivedTile, out var arrivedRail) &&
+            _stopQuery.TryComp(arrivedRail, out var stop) &&
             !stop.Departing &&
             car.SuppressStopTile != arrivedTile)
         {
-            HoldAtStop(car, arrivedRail, stop);
+            HoldAtStop(ent, (arrivedRail, stop));
             return;
         }
 
-        if (TryPickNext(uid, car, gridUid, grid, arrivedTile) == RailChoice.End)
-            QueueDel(uid);
+        if (TryPickNext(ent, grid, arrivedTile) == RailChoice.End)
+            QueueDel(ent);
     }
 
-    private void HoldAtStop(TrainCarComponent car, EntityUid stopUid, TrainStopComponent stop)
+    private void HoldAtStop(Entity<TrainCarComponent> car, Entity<TrainStopComponent> stop)
     {
-        car.HeldStop = stopUid;
-        car.NextTile = null;
+        car.Comp.HeldStop = stop;
+        car.Comp.NextTile = null;
 
-        if (stop.Announced)
+        if (stop.Comp.Announced)
             return;
 
-        stop.Announced = true;
-        _links.InvokePort(stopUid, "On");
+        stop.Comp.Announced = true;
+        _links.InvokePort(stop, "On");
     }
 
     private void ReleaseStop(Entity<TrainStopComponent> stop)
@@ -310,42 +349,40 @@ public sealed partial class TrainSystem : EntitySystem
         stop.Comp.Departing = true;
         _links.InvokePort(stop, "Off");
 
-        var cars = EntityQueryEnumerator<TrainCarComponent, TransformComponent>();
-        while (cars.MoveNext(out var uid, out var car, out var xform))
+        foreach (var car in EntityQueryEnumerator<TrainCarComponent>())
         {
-            if (car.HeldStop != stop.Owner)
+            if (car.Comp.HeldStop != stop.Owner)
                 continue;
 
-            car.HeldStop = null;
-            car.NextTile = null;
+            car.Comp.HeldStop = null;
+            car.Comp.NextTile = null;
 
-            if (TryGrid(xform, out var gridUid, out var grid))
-                car.SuppressStopTile = _map.WorldToTile(gridUid, grid, _transform.GetWorldPosition(uid));
+            if (TryGrid(car, out var grid))
+                car.Comp.SuppressStopTile = _map.WorldToTile(grid.Owner, grid.Comp, _transform.GetWorldPosition(car));
         }
     }
 
-    private void UpdateStop(EntityUid uid, TrainStopComponent stop, TransformComponent xform)
+    private void UpdateStop(Entity<TrainStopComponent, TransformComponent> ent)
     {
-        if (!stop.Departing)
+        if (!ent.Comp1.Departing)
             return;
 
-        if (!TryGrid(xform, out var gridUid, out var grid))
+        if (!TryGrid(ent.Comp2, out var grid))
             return;
 
-        var tile = _map.WorldToTile(gridUid, grid, _transform.GetWorldPosition(uid));
-        if (!AnyCarOn(gridUid, tile))
-            stop.Departing = false;
+        var tile = _map.WorldToTile(grid.Owner, grid.Comp, _transform.GetWorldPosition(ent.Owner));
+        if (!AnyCarOn(grid.Owner, tile))
+            ent.Comp1.Departing = false;
     }
 
     private bool AnyCarOn(EntityUid gridUid, Vector2i tile)
     {
-        var cars = EntityQueryEnumerator<TrainCarComponent, TransformComponent>();
-        while (cars.MoveNext(out var uid, out _, out var xform))
+        foreach (var car in EntityQueryEnumerator<TrainCarComponent>())
         {
-            if (!TryGrid(xform, out var carGrid, out var grid) || carGrid != gridUid)
+            if (!TryGrid(car, out var carGrid) || carGrid.Owner != gridUid)
                 continue;
 
-            if (_map.WorldToTile(carGrid, grid, _transform.GetWorldPosition(uid)) == tile)
+            if (_map.WorldToTile(carGrid.Owner, carGrid.Comp, _transform.GetWorldPosition(car)) == tile)
                 return true;
         }
 
@@ -356,24 +393,20 @@ public sealed partial class TrainSystem : EntitySystem
     /// Picks the next rail in the current direction. A single sideways continuation turns the car.
     /// An impassable tile ahead, or no continuation, ends the path. A closed signal waits.
     /// </summary>
-    private RailChoice TryPickNext(
-        EntityUid uid,
-        TrainCarComponent car,
-        EntityUid gridUid,
-        MapGridComponent grid,
-        Vector2i here)
+    private RailChoice TryPickNext(Entity<TrainCarComponent> ent, Entity<MapGridComponent> grid, Vector2i here)
     {
+        var car = ent.Comp;
         var ahead = here + car.Direction.ToIntVec();
-        if (HasRail(gridUid, grid, ahead))
+        if (HasRail(grid, ahead))
         {
-            if (IsTileImpassable(gridUid, grid, ahead))
+            if (IsTileImpassable(grid, ahead))
                 return RailChoice.End;
 
-            if (IsSignalBlocked(gridUid, grid, ahead))
+            if (IsSignalBlocked(grid, ahead))
                 return RailChoice.Wait;
 
             car.NextTile = ahead;
-            Face(uid, car);
+            Face(ent);
             return RailChoice.Move;
         }
 
@@ -387,10 +420,10 @@ public sealed partial class TrainSystem : EntitySystem
         foreach (var dir in new[] { clockwise, counter })
         {
             var tile = here + dir.ToIntVec();
-            if (car.PreviousTile == tile || !HasRail(gridUid, grid, tile) || IsTileImpassable(gridUid, grid, tile))
+            if (car.PreviousTile == tile || !HasRail(grid, tile) || IsTileImpassable(grid, tile))
                 continue;
 
-            if (IsSignalBlocked(gridUid, grid, tile))
+            if (IsSignalBlocked(grid, tile))
             {
                 blockedSide = true;
                 continue;
@@ -406,54 +439,62 @@ public sealed partial class TrainSystem : EntitySystem
 
         car.Direction = sideDir;
         car.NextTile = next;
-        Face(uid, car);
+        Face(ent);
         return RailChoice.Move;
     }
 
-    private bool IsSignalBlocked(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    private bool IsSignalBlocked(Entity<MapGridComponent> grid, Vector2i tile)
     {
-        return TryGetRail(gridUid, grid, tile, out var rail) &&
-               TryComp<TrainRailSignalComponent>(rail, out var signal) &&
+        return TryGetRail(grid, tile, out var rail) &&
+               _signalQuery.TryComp(rail, out var signal) &&
                signal.Blocked;
     }
 
-    private void Face(EntityUid uid, TrainCarComponent car)
+    private void Face(Entity<TrainCarComponent> ent)
     {
-        _transform.SetWorldRotation(uid, car.Direction.ToAngle() + car.RotationOffset);
+        _transform.SetWorldRotation(ent, ent.Comp.Direction.ToAngle() + ent.Comp.RotationOffset);
     }
 
-    private bool TryGrid(
-        TransformComponent xform,
-        out EntityUid gridUid,
-        [NotNullWhen(true)] out MapGridComponent? grid)
+    private bool TryGrid(EntityUid uid, out Entity<MapGridComponent> grid)
     {
-        if (xform.GridUid is { } gid && TryComp(gid, out grid))
+        if (!_xformQuery.TryComp(uid, out var xform))
         {
-            gridUid = gid;
+            grid = default;
+            return false;
+        }
+
+        return TryGrid(xform, out grid);
+    }
+
+    private bool TryGrid(TransformComponent xform, out Entity<MapGridComponent> grid)
+    {
+        if (xform.GridUid is { } gid && _gridQuery.TryComp(gid, out var onGrid))
+        {
+            grid = (gid, onGrid);
             return true;
         }
 
-        if (TryComp(xform.ParentUid, out grid))
+        if (_gridQuery.TryComp(xform.ParentUid, out onGrid))
         {
-            gridUid = xform.ParentUid;
+            grid = (xform.ParentUid, onGrid);
             return true;
         }
 
-        gridUid = EntityUid.Invalid;
+        grid = default;
         return false;
     }
 
-    private bool HasRail(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    private bool HasRail(Entity<MapGridComponent> grid, Vector2i tile)
     {
-        return TryGetRail(gridUid, grid, tile, out _);
+        return TryGetRail(grid, tile, out _);
     }
 
-    private bool TryGetRail(EntityUid gridUid, MapGridComponent grid, Vector2i tile, out EntityUid rail)
+    private bool TryGetRail(Entity<MapGridComponent> grid, Vector2i tile, out EntityUid rail)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {
-            if (uid is not { } entity || !HasComp<TrainRailComponent>(entity))
+            if (uid is not { } entity || !_railQuery.HasComp(entity))
                 continue;
 
             rail = entity;
@@ -468,15 +509,15 @@ public sealed partial class TrainSystem : EntitySystem
     /// A rail on an empty floor tile is still a waypoint. Only an anchored impassable fixture,
     /// such as a wall, blocks the tile. The train itself and the rails do not.
     /// </summary>
-    private bool IsTileImpassable(EntityUid gridUid, MapGridComponent grid, Vector2i tile)
+    private bool IsTileImpassable(Entity<MapGridComponent> grid, Vector2i tile)
     {
-        var anchored = _map.GetAnchoredEntitiesEnumerator(gridUid, grid, tile);
+        var anchored = _map.GetAnchoredEntitiesEnumerator(grid.Owner, grid.Comp, tile);
         while (anchored.MoveNext(out var uid))
         {
             if (uid is not { } entity)
                 continue;
 
-            if (HasComp<TrainRailComponent>(entity) || HasComp<TrainCarComponent>(entity))
+            if (_railQuery.HasComp(entity) || _carQuery.HasComp(entity))
                 continue;
 
             if (IsImpassable(entity))
@@ -488,7 +529,7 @@ public sealed partial class TrainSystem : EntitySystem
 
     private bool IsImpassable(EntityUid uid)
     {
-        if (!_fixturesQuery.TryGetComponent(uid, out var fixtures))
+        if (!_fixturesQuery.TryComp(uid, out var fixtures))
             return false;
 
         foreach (var fixture in fixtures.Fixtures.Values)
@@ -504,21 +545,22 @@ public sealed partial class TrainSystem : EntitySystem
     /// Same split as shuttle FTL smash: immune entities are ignored, bodies are gibbed,
     /// and everything else under the car is deleted. Rails, other cars and walls are kept.
     /// </summary>
-    private void Smash(EntityUid uid)
+    private void Smash(Entity<TrainCarComponent> ent)
     {
-        if (!_fixturesQuery.TryGetComponent(uid, out var fixtures))
+        if (!_fixturesQuery.TryComp(ent, out var fixtures))
             return;
 
-        var xform = Transform(uid);
+        if (!_xformQuery.TryComp(ent, out var xform))
+            return;
         if (xform.MapUid == null)
             return;
 
-        var (pos, rot) = _transform.GetWorldPositionRotation(uid);
+        var (pos, rot) = _transform.GetWorldPositionRotation(ent);
         var physicsTransform = new Robust.Shared.Physics.Transform(pos, rot);
 
         _smashHits.Clear();
         _smashImmune.Clear();
-        _smashImmune.Add(uid);
+        _smashImmune.Add(ent);
 
         foreach (var fixture in fixtures.Fixtures.Values)
         {
@@ -528,19 +570,19 @@ public sealed partial class TrainSystem : EntitySystem
 
         foreach (var hit in _smashHits)
         {
-            if (_smashImmune.Contains(hit) || Deleted(hit))
+            if (_smashImmune.Contains(hit) || TerminatingOrDeleted(hit))
                 continue;
 
-            if (_immuneQuery.HasComponent(hit) ||
-                HasComp<TrainCarComponent>(hit) ||
-                HasComp<TrainRailComponent>(hit) ||
-                HasComp<TrainSpawnerComponent>(hit) ||
-                HasComp<MapComponent>(hit) ||
-                HasComp<MapGridComponent>(hit) ||
+            if (_immuneQuery.HasComp(hit) ||
+                _carQuery.HasComp(hit) ||
+                _railQuery.HasComp(hit) ||
+                _spawnerQuery.HasComp(hit) ||
+                _mapQuery.HasComp(hit) ||
+                _gridQuery.HasComp(hit) ||
                 IsImpassable(hit))
                 continue;
 
-            if (_bodyQuery.HasComponent(hit))
+            if (_bodyQuery.HasComp(hit))
             {
                 _smashImmune.UnionWith(_gibbing.Gib(hit));
                 continue;
@@ -548,5 +590,271 @@ public sealed partial class TrainSystem : EntitySystem
 
             QueueDel(hit);
         }
+    }
+
+    private void UpdateCrossing(Entity<TrainCrossingComponent, TransformComponent> ent)
+    {
+        if (!TryGrid(ent.Comp2, out var grid))
+            return;
+
+        var tile = _map.WorldToTile(grid.Owner, grid.Comp, _transform.GetWorldPosition(ent.Owner));
+        var near = AnyCarNear(grid, tile, ent.Comp1.Approach);
+        if (near == ent.Comp1.Announced)
+            return;
+
+        ent.Comp1.Announced = near;
+        _links.InvokePort(ent, near ? "On" : "Off");
+    }
+
+    private bool AnyCarNear(Entity<MapGridComponent> grid, Vector2i tile, int approach)
+    {
+        foreach (var car in EntityQueryEnumerator<TrainCarComponent, TransformComponent>())
+        {
+            if (!TryGrid(car.Comp2, out var carGrid) || carGrid.Owner != grid.Owner)
+                continue;
+
+            var carTile = _map.WorldToTile(carGrid.Owner, carGrid.Comp, _transform.GetWorldPosition(car.Owner));
+            var distance = Math.Max(Math.Abs(carTile.X - tile.X), Math.Abs(carTile.Y - tile.Y));
+            if (distance <= approach)
+                return true;
+        }
+
+        return false;
+    }
+
+    private void RecordTrail(EntityUid uid, TrainCarComponent car)
+    {
+        var coords = _transform.GetMapCoordinates(uid);
+        if (car.Trail.Count > 0)
+        {
+            var last = car.Trail[^1];
+            if (last.MapId == coords.MapId && (last.Position - coords.Position).LengthSquared() < 0.02f)
+                return;
+        }
+
+        car.Trail.Add(coords);
+
+        var length = 0f;
+        for (var i = car.Trail.Count - 1; i > 0; i--)
+        {
+            var a = car.Trail[i];
+            var b = car.Trail[i - 1];
+            if (a.MapId == b.MapId)
+                length += (a.Position - b.Position).Length();
+
+            if (length <= 8f)
+                continue;
+
+            car.Trail.RemoveRange(0, i);
+            break;
+        }
+    }
+
+    private void TryCouple(EntityUid uid, TrainCarComponent car)
+    {
+        if (car.Ahead != null && car.Behind != null)
+            return;
+
+        var xform = Transform(uid);
+        var pos = _transform.GetWorldPosition(uid);
+        var forward = car.Direction.ToVec();
+        EntityUid? bestAhead = null;
+        EntityUid? bestBehind = null;
+        var bestAheadDist = CoupleRange;
+        var bestBehindDist = CoupleRange;
+
+        var cars = EntityQueryEnumerator<TrainCarComponent, TransformComponent>();
+        while (cars.MoveNext(out var other, out var otherCar, out var otherXform))
+        {
+            if (other == uid || otherXform.MapID != xform.MapID || otherCar.Direction != car.Direction)
+                continue;
+
+            var delta = _transform.GetWorldPosition(other) - pos;
+            var along = Vector2.Dot(delta, forward);
+            var side = MathF.Abs(delta.X * forward.Y - delta.Y * forward.X);
+            var dist = MathF.Abs(along);
+            if (side > 0.8f || dist < 0.5f || dist > CoupleRange)
+                continue;
+
+            if (along > 0f && car.Ahead == null && otherCar.Behind == null && dist < bestAheadDist && !WouldCycle(other, uid))
+            {
+                bestAheadDist = dist;
+                bestAhead = other;
+            }
+            else if (along < 0f && car.Behind == null && otherCar.Ahead == null && dist < bestBehindDist && !WouldCycle(uid, other))
+            {
+                bestBehindDist = dist;
+                bestBehind = other;
+            }
+        }
+
+        if (bestAhead is { } ahead && TryComp<TrainCarComponent>(ahead, out var front))
+            Link(ahead, front, uid, car, bestAheadDist);
+
+        if (bestBehind is { } behind && TryComp<TrainCarComponent>(behind, out var back) && car.Behind == null && back.Ahead == null)
+            Link(uid, car, behind, back, bestBehindDist);
+    }
+
+    private bool WouldCycle(EntityUid ahead, EntityUid behind)
+    {
+        var cursor = ahead;
+        for (var guard = 0; guard < 16; guard++)
+        {
+            if (!TryComp<TrainCarComponent>(cursor, out var car) || car.Ahead is not { } next)
+                return false;
+
+            if (next == behind)
+                return true;
+
+            cursor = next;
+        }
+
+        return true;
+    }
+
+    private void Link(EntityUid ahead, TrainCarComponent front, EntityUid behind, TrainCarComponent back, float gap)
+    {
+        front.Behind = behind;
+        back.Ahead = ahead;
+        back.Gap = gap;
+        back.CoupleJoint = $"train-{GetNetEntity(ahead)}-{GetNetEntity(behind)}";
+        EnsureCoupleJoint(ahead, behind, back);
+    }
+
+    private void Follow(EntityUid uid, TrainCarComponent car, float frameTime)
+    {
+        if (car.Ahead is not { } ahead || TerminatingOrDeleted(ahead) || !_carQuery.TryComp(ahead, out var lead))
+        {
+            ClearAhead(uid, car);
+            return;
+        }
+
+        if (!TryTargetBehind(ahead, lead, car.Gap, out var dest))
+            return;
+
+        var xform = Transform(uid);
+        car.Direction = lead.Direction;
+        Face((uid, car));
+
+        if (xform.MapID != dest.MapId)
+        {
+            var pos = _transform.GetWorldPosition(uid);
+            if ((pos - dest.Position).Length() > 0.35f)
+            {
+                Step(uid, pos, dest.Position, car.Speed, frameTime);
+                return;
+            }
+
+            if (TryChangeMap(uid, car, xform.MapID, dest.MapId))
+                EnsureCoupleJoint(ahead, uid, car);
+
+            return;
+        }
+
+        EnsureCoupleJoint(ahead, uid, car);
+        Step(uid, _transform.GetWorldPosition(uid), dest.Position, car.Speed, frameTime);
+    }
+
+    private bool TryTargetBehind(EntityUid leadUid, TrainCarComponent lead, float gap, out MapCoordinates dest)
+    {
+        var prev = _transform.GetMapCoordinates(leadUid);
+        var remaining = gap;
+        for (var i = lead.Trail.Count - 1; i >= 0; i--)
+        {
+            var point = lead.Trail[i];
+            if (point.MapId != prev.MapId)
+            {
+                prev = point;
+                continue;
+            }
+
+            var segment = prev.Position - point.Position;
+            var length = segment.Length();
+            if (length >= remaining && length > 0.001f)
+            {
+                dest = new MapCoordinates(prev.Position - segment * (remaining / length), prev.MapId);
+                return true;
+            }
+
+            remaining -= length;
+            prev = point;
+        }
+
+        dest = default;
+        return false;
+    }
+
+    private void Step(EntityUid uid, Vector2 pos, Vector2 target, float speed, float frameTime)
+    {
+        var delta = target - pos;
+        var distance = delta.Length();
+        if (distance < 0.02f)
+            return;
+
+        var step = Math.Max(speed, 0f) * frameTime;
+        _transform.SetWorldPosition(uid, distance <= step ? target : pos + delta / distance * step);
+    }
+
+    private bool TryChangeMap(EntityUid uid, TrainCarComponent car, MapId from, MapId to)
+    {
+        if (!_map.TryGetMap(from, out var fromMap) || !_map.TryGetMap(to, out var toMap))
+            return false;
+
+        if (!TryComp<GrosseZMapComponent>(fromMap, out var fromLevel) || !TryComp<GrosseZMapComponent>(toMap, out var toLevel))
+            return false;
+
+        if (car.CoupleJoint != null)
+            RemoveCoupleJoint(uid);
+
+        return _zLevels.TryMove(uid, toLevel.Depth - fromLevel.Depth);
+    }
+
+    private void EnsureCoupleJoint(EntityUid ahead, EntityUid behind, TrainCarComponent back)
+    {
+        if (back.CoupleJoint == null)
+            return;
+
+        if (Transform(ahead).MapID != Transform(behind).MapID)
+        {
+            RemoveCoupleJoint(behind);
+            return;
+        }
+
+        if (TryComp<JointComponent>(behind, out var joints) && joints.GetJoints.ContainsKey(back.CoupleJoint))
+            return;
+
+        var joint = _joints.CreateDistanceJoint(ahead, behind, id: back.CoupleJoint);
+        joint.CollideConnected = false;
+    }
+
+    private void RemoveCoupleJoint(EntityUid behind)
+    {
+        if (!TryComp<TrainCarComponent>(behind, out var car) || car.CoupleJoint == null)
+            return;
+
+        _joints.RemoveJoint(behind, car.CoupleJoint);
+    }
+
+    private void ClearAhead(EntityUid uid, TrainCarComponent car)
+    {
+        if (car.Ahead is { } ahead && TryComp<TrainCarComponent>(ahead, out var front) && front.Behind == uid)
+            front.Behind = null;
+
+        RemoveCoupleJoint(uid);
+        car.Ahead = null;
+        car.CoupleJoint = null;
+    }
+
+    private void Uncouple(EntityUid uid, TrainCarComponent car)
+    {
+        ClearAhead(uid, car);
+
+        if (car.Behind is not { } behind || !TryComp<TrainCarComponent>(behind, out var back) || back.Ahead != uid)
+            return;
+
+        RemoveCoupleJoint(behind);
+        back.Ahead = null;
+        back.CoupleJoint = null;
+        car.Behind = null;
     }
 }

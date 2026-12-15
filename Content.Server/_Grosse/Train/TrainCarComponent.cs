@@ -1,4 +1,5 @@
 using System.Numerics;
+using Robust.Shared.Map;
 
 namespace Content.Server._Grosse.Train;
 
@@ -19,10 +20,11 @@ public sealed partial class TrainCarComponent : Component
 
     /// <summary>
     /// Added to <see cref="Direction"/> when facing the sprite.
-    /// World rotation 0 is South, matching the vehicle sprites.
+    /// The train sheet stores side views in the south/north frames and the front and rear in east/west,
+    /// one turn off from the engine order. World rotation 0 is South.
     /// </summary>
     [DataField]
-    public Angle RotationOffset = Angle.Zero;
+    public Angle RotationOffset = Angle.FromDegrees(90);
 
     /// <summary>
     /// Tile the car is currently moving toward. Null until the next waypoint is chosen.
@@ -54,4 +56,29 @@ public sealed partial class TrainCarComponent : Component
     /// Stop tile this car was released from. Ignored until the car leaves it.
     /// </summary>
     public Vector2i? SuppressStopTile;
+
+    /// <summary>
+    /// Car further along <see cref="Direction"/>. Null on the locomotive that picks the path.
+    /// </summary>
+    public EntityUid? Ahead;
+
+    /// <summary>
+    /// Car coupled behind this one. It follows instead of driving onto the same tile.
+    /// </summary>
+    public EntityUid? Behind;
+
+    /// <summary>
+    /// Distance to <see cref="Ahead"/> kept after the cars are joined.
+    /// </summary>
+    public float Gap;
+
+    /// <summary>
+    /// Id of the distance joint tying this car to <see cref="Ahead"/>.
+    /// </summary>
+    public string? CoupleJoint;
+
+    /// <summary>
+    /// Recent positions, newest last. The car behind follows a point <see cref="Gap"/> back along this path.
+    /// </summary>
+    public List<MapCoordinates> Trail = new();
 }

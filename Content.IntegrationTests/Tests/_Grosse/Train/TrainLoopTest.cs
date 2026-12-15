@@ -5,8 +5,11 @@ using Content.IntegrationTests.Fixtures;
 using Content.Server._Grosse.Train;
 using Content.Server._Grosse.ZLevels.Core;
 using Content.Server.DeviceLinking.Systems;
+using Content.Server.Power.Components;
 using Content.Shared._Grosse.ZLevels.Core.Components;
 using Content.Shared.DeviceLinking.Events;
+using Content.Shared.Light;
+using Content.Shared.Light.EntitySystems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
@@ -262,6 +265,88 @@ public sealed class TrainLoopTest : GameTest
     }
 
     [Test]
+    public async Task CrossingLampLightsAsTheTrainApproaches()
+    {
+        var server = Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var links = server.System<DeviceLinkSystem>();
+        var lights = server.System<SharedPoweredLightSystem>();
+        var appearance = server.System<SharedAppearanceSystem>();
+
+        EntityUid map = default;
+        MapGridComponent grid = null!;
+        EntityUid crossing = default;
+        EntityUid lamp = default;
+        EntityUid car = default;
+        var crossingTile = new Vector2i(6, 0);
+
+        await server.WaitAssertion(() =>
+        {
+            map = mapSys.CreateMap(out _);
+            grid = entMan.EnsureComponent<MapGridComponent>(map);
+            for (var x = 0; x <= 10; x++)
+            {
+                var tile = new Vector2i(x, 0);
+                mapSys.SetTile(map, grid, tile, new Tile(1));
+                if (tile != crossingTile)
+                    SpawnRail(entMan, mapSys, map, grid, tile, RailId);
+            }
+
+            mapSys.SetTile(map, grid, new Vector2i(6, 2), new Tile(1));
+            crossing = entMan.SpawnEntity("TrainCrossingC17", mapSys.GridTileToLocal(map, grid, crossingTile));
+            lamp = entMan.SpawnEntity("Poweredlight", mapSys.GridTileToLocal(map, grid, new Vector2i(6, 2)));
+            entMan.GetComponent<ApcPowerReceiverComponent>(lamp).NeedsPower = false;
+            lights.SetState(lamp, false);
+            links.SaveLinks(null, crossing, lamp, [("On", "On"), ("Off", "Off")]);
+            car = SpawnLocomotive(entMan, mapSys, xformSys, map, grid, Vector2i.Zero, Direction.East);
+        });
+
+        await RunTicksSync(3);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(LampIsOn(appearance, lamp), Is.False);
+            var xform = entMan.GetComponent<TransformComponent>(car);
+            var tile = mapSys.WorldToTile(map, grid, xformSys.GetWorldPosition(xform));
+            Assert.That(Math.Abs(tile.X - crossingTile.X), Is.GreaterThan(4));
+        });
+
+        var lit = false;
+        for (var i = 0; i < 40; i++)
+        {
+            await RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                if (LampIsOn(appearance, lamp))
+                    lit = true;
+            });
+
+            if (lit)
+                break;
+        }
+
+        Assert.That(lit, Is.True, "Лампа переправы не зажглась, когда поезд приблизился.");
+
+        var passed = false;
+        for (var i = 0; i < 80; i++)
+        {
+            await RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                if (entMan.Deleted(car) && !LampIsOn(appearance, lamp))
+                    passed = true;
+            });
+
+            if (passed)
+                break;
+        }
+
+        Assert.That(passed, Is.True, "Лампа не погасла после того, как поезд проехал переправу.");
+    }
+
+    [Test]
     public async Task TrainStopSignalsRailsAndButtonRunsSpawner()
     {
         var server = Server;
@@ -454,6 +539,12 @@ public sealed class TrainLoopTest : GameTest
         train.Speed = TestSpeed;
         xformSys.SetWorldRotation(car, direction.ToAngle());
         return car;
+    }
+
+    private static bool LampIsOn(SharedAppearanceSystem appearance, EntityUid lamp)
+    {
+        return appearance.TryGetData(lamp, PoweredLightVisuals.BulbState, out object? state)
+               && state is PoweredLightState.On;
     }
 
     private static int CarsOnMap(IEntityManager entMan, EntityUid map)

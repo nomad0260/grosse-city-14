@@ -121,6 +121,25 @@
     - Off
 
 - type: entity
+  id: TrainCrossingC17
+  parent: TrainRailMetalC17
+  name: переправа
+  description: За несколько клеток до поезда включает порт «Вкл», а когда состав проехал — «Выкл». Сюда подключается лампа.
+  components:
+  - type: TrainCrossing
+    approach: 4
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+    transmitFrequencyId: BasicDevice
+  - type: WirelessNetworkConnection
+    range: 200
+  - type: DeviceLinkSource
+    ports:
+    - On
+    - Off
+
+- type: entity
   id: TrainRailZDownC17
   parent: TrainRailMetalC17
   name: рельсы в метро
