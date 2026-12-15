@@ -81,4 +81,15 @@ public sealed partial class TrainCarComponent : Component
     /// Recent positions, newest last. The car behind follows a point <see cref="Gap"/> back along this path.
     /// </summary>
     public List<MapCoordinates> Trail = new();
+
+    /// <summary>
+    /// Z-level crossings this car has taken. The car behind walks to <see cref="TrainPortal.Position"/>
+    /// on <see cref="TrainPortal.From"/> and only then changes map. The joint is not kept across that gap.
+    /// </summary>
+    public List<TrainPortal> Portals = new();
 }
+
+/// <summary>
+/// A map change the locomotive already made. Coupled cars cross at the same spot, with the same offset.
+/// </summary>
+public readonly record struct TrainPortal(MapId From, MapId To, Vector2 Position, int Offset);

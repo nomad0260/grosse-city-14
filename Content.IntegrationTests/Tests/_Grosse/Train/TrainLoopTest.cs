@@ -14,6 +14,7 @@ using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
+using Robust.Shared.Physics;
 
 namespace Content.IntegrationTests.Tests._Grosse.Train;
 
@@ -261,6 +262,190 @@ public sealed class TrainLoopTest : GameTest
                 Assert.That(tileRef.Tile.IsEmpty, Is.True);
                 Assert.That(seenMetro, Does.Contain(hole));
             }
+        });
+    }
+
+    [Test]
+    public async Task ConsistCrossesDownAndUpWithoutACrossMapJoint()
+    {
+        var server = Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var zLevels = server.System<GrosseZLevelsSystem>();
+
+        EntityUid surface = default;
+        EntityUid metro = default;
+        MapGridComponent surfaceGrid = null!;
+        MapGridComponent metroGrid = null!;
+        EntityUid tail = default;
+        EntityUid middle = default;
+        EntityUid lead = default;
+
+        await server.WaitAssertion(() =>
+        {
+            surface = mapSys.CreateMap(out _);
+            metro = mapSys.CreateMap(out _);
+            surfaceGrid = entMan.EnsureComponent<MapGridComponent>(surface);
+            metroGrid = entMan.EnsureComponent<MapGridComponent>(metro);
+
+            for (var y = 0; y <= 6; y++)
+            {
+                var tile = new Vector2i(0, y);
+                mapSys.SetTile(surface, surfaceGrid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, surface, surfaceGrid, tile, y == 6 ? RailDownId : RailId);
+            }
+
+            for (var y = 12; y <= 30; y++)
+            {
+                var tile = new Vector2i(0, y);
+                mapSys.SetTile(surface, surfaceGrid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, surface, surfaceGrid, tile, RailId);
+            }
+
+            for (var y = 6; y <= 12; y++)
+            {
+                var tile = new Vector2i(0, y);
+                mapSys.SetTile(metro, metroGrid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, metro, metroGrid, tile, y == 12 ? RailUpId : RailId);
+            }
+
+            Assert.That(zLevels.TryAddMapsIntoNetwork(zLevels.CreateMapNetwork(), new Dictionary<EntityUid, int>
+            {
+                [metro] = -1,
+                [surface] = 0,
+            }));
+        });
+
+        await RunTicksSync(1);
+
+        await server.WaitAssertion(() =>
+        {
+            tail = SpawnLocomotive(entMan, mapSys, xformSys, surface, surfaceGrid, new Vector2i(0, 0), Direction.North);
+            middle = SpawnLocomotive(entMan, mapSys, xformSys, surface, surfaceGrid, new Vector2i(0, 1), Direction.North);
+            lead = SpawnLocomotive(entMan, mapSys, xformSys, surface, surfaceGrid, new Vector2i(0, 2), Direction.North);
+        });
+
+        var cars = new[] { tail, middle, lead };
+        var sawMetro = new bool[3];
+        var maxY = new float[3];
+        var haveMax = new bool[3];
+        var returned = new bool[3];
+        var allBack = false;
+
+        for (var tick = 0; tick < 180 && !allBack; tick++)
+        {
+            await RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                allBack = true;
+                for (var i = 0; i < cars.Length; i++)
+                {
+                    Assert.That(entMan.Deleted(cars[i]), Is.False, "Вагон состава удалился на переходе между этажами");
+                    Assert.That(HasCrossMapJoint(entMan, cars[i]), Is.False, "Joint остался между вагонами на разных картах");
+
+                    var xform = entMan.GetComponent<TransformComponent>(cars[i]);
+                    var y = xformSys.GetWorldPosition(xform).Y;
+                    if (!haveMax[i])
+                    {
+                        maxY[i] = y;
+                        haveMax[i] = true;
+                    }
+
+                    Assert.That(y, Is.GreaterThanOrEqualTo(maxY[i] - 0.5f), "Вагон отскочил назад");
+                    if (y > maxY[i])
+                        maxY[i] = y;
+
+                    if (xform.MapUid == metro)
+                        sawMetro[i] = true;
+
+                    if (xform.MapUid == surface && y >= 12f)
+                        returned[i] = true;
+                    else
+                        allBack = false;
+                }
+            });
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(sawMetro, Is.All.True, "Не каждый вагон спустился в метро");
+            Assert.That(returned, Is.All.True, "Не каждый вагон поднялся обратно");
+            Assert.That(entMan.GetComponent<TrainCarComponent>(tail).Ahead, Is.Not.Null);
+            Assert.That(SameMapJoint(entMan, tail), Is.True, "На новом этаже вагоны не сцепились заново");
+        });
+    }
+
+    [Test]
+    public async Task ConsistIsRemovedAtTheEndOfTheRails()
+    {
+        var server = Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+
+        EntityUid map = default;
+        MapGridComponent grid = null!;
+        EntityUid tail = default;
+        EntityUid middle = default;
+        EntityUid lead = default;
+
+        await server.WaitAssertion(() =>
+        {
+            map = mapSys.CreateMap(out _);
+            grid = entMan.EnsureComponent<MapGridComponent>(map);
+            for (var y = 0; y <= 4; y++)
+            {
+                var tile = new Vector2i(0, y);
+                mapSys.SetTile(map, grid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, map, grid, tile, RailId);
+            }
+        });
+
+        await RunTicksSync(1);
+
+        await server.WaitAssertion(() =>
+        {
+            tail = SpawnLocomotive(entMan, mapSys, xformSys, map, grid, new Vector2i(0, 0), Direction.North);
+            middle = SpawnLocomotive(entMan, mapSys, xformSys, map, grid, new Vector2i(0, 1), Direction.North);
+            lead = SpawnLocomotive(entMan, mapSys, xformSys, map, grid, new Vector2i(0, 2), Direction.North);
+        });
+
+        await RunTicksSync(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.GetComponent<TrainCarComponent>(tail).Ahead, Is.EqualTo(middle));
+            Assert.That(entMan.GetComponent<TrainCarComponent>(middle).Ahead, Is.EqualTo(lead));
+        });
+
+        var cars = new[] { tail, middle, lead };
+        var startY = new[] { 0f, 1f, 2f };
+        var alive = true;
+
+        for (var tick = 0; tick < 80 && alive; tick++)
+        {
+            await RunTicksSync(1);
+            alive = false;
+            await server.WaitAssertion(() =>
+            {
+                for (var i = 0; i < cars.Length; i++)
+                {
+                    if (entMan.Deleted(cars[i]))
+                        continue;
+
+                    alive = true;
+                    var y = xformSys.GetWorldPosition(entMan.GetComponent<TransformComponent>(cars[i])).Y;
+                    Assert.That(y, Is.GreaterThanOrEqualTo(startY[i] - 0.2f), "Хвост состава поехал назад после тупика");
+                }
+            });
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entMan.Deleted(tail), Is.True, "В тупике удалилась только голова состава");
+            Assert.That(entMan.Deleted(middle), Is.True, "В тупике удалилась только голова состава");
+            Assert.That(entMan.Deleted(lead), Is.True, "В тупике удалилась только голова состава");
         });
     }
 
@@ -574,6 +759,32 @@ public sealed class TrainLoopTest : GameTest
 
         car = default;
         return false;
+    }
+
+    private static bool HasCrossMapJoint(IEntityManager entMan, EntityUid uid)
+    {
+        if (!entMan.TryGetComponent(uid, out JointComponent? joints))
+            return false;
+
+        var map = entMan.GetComponent<TransformComponent>(uid).MapID;
+        foreach (var joint in joints.GetJoints.Values)
+        {
+            var other = joint.BodyAUid == uid ? joint.BodyBUid : joint.BodyAUid;
+            if (!entMan.TryGetComponent(other, out TransformComponent? otherXform))
+                continue;
+
+            if (otherXform.MapID != map)
+                return true;
+        }
+
+        return false;
+    }
+
+    private static bool SameMapJoint(IEntityManager entMan, EntityUid uid)
+    {
+        return entMan.TryGetComponent(uid, out JointComponent? joints)
+               && joints.GetJoints.Count > 0
+               && !HasCrossMapJoint(entMan, uid);
     }
 
     private static bool HasAnchoredRail(

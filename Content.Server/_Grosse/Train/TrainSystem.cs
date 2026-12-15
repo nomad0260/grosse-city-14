@@ -231,7 +231,12 @@ public sealed partial class TrainSystem : EntitySystem
 
         if (!TryGrid(ent, out var grid))
         {
-            QueueDel(ent);
+            // A follower that lost its grid must not take the locomotive with it.
+            if (car.Ahead != null)
+                QueueDel(ent);
+            else
+                EndConsist(ent);
+
             return;
         }
 
@@ -256,6 +261,7 @@ public sealed partial class TrainSystem : EntitySystem
             return;
 
         TryCouple(uid, car);
+        PrunePortals(uid, car);
         if (car.Ahead != null)
         {
             Follow(uid, car, frameTime);
@@ -265,7 +271,7 @@ public sealed partial class TrainSystem : EntitySystem
         if (car.NextTile is not { } next)
         {
             if (TryPickNext(ent, grid, here) == RailChoice.End)
-                QueueDel(ent);
+                EndConsist(ent);
 
             return;
         }
@@ -299,20 +305,34 @@ public sealed partial class TrainSystem : EntitySystem
 
         if (TryGetRail(grid, arrivedTile, out var rail) &&
             _zLinkQuery.TryComp(rail, out var link) &&
-            car.SuppressZLinkTile != arrivedTile &&
-            _zLevels.TryMove(uid, link.Offset))
+            car.SuppressZLinkTile != arrivedTile)
         {
-            Face(ent);
+            // The distance joint cannot exist on two maps. Drop it, then cross.
+            DetachBehind(car);
+            var fromMap = _xformQuery.GetComponent(uid).MapID;
+            var portalPos = _transform.GetWorldPosition(uid);
 
-            if (!TryGrid(uid, out var movedGrid))
+            if (!_zLevels.TryMove(uid, link.Offset))
             {
-                QueueDel(ent);
-                return;
+                ReattachBehind(uid, car);
             }
+            else
+            {
+                if (_xformQuery.TryComp(uid, out var movedXform))
+                    RememberPortal(car, fromMap, movedXform.MapID, portalPos, link.Offset);
 
-            grid = movedGrid;
-            arrivedTile = _map.WorldToTile(grid.Owner, grid.Comp, _transform.GetWorldPosition(ent));
-            car.SuppressZLinkTile = arrivedTile;
+                Face(ent);
+
+                if (!TryGrid(uid, out var movedGrid))
+                {
+                    EndConsist(ent);
+                    return;
+                }
+
+                grid = movedGrid;
+                arrivedTile = _map.WorldToTile(grid.Owner, grid.Comp, _transform.GetWorldPosition(ent));
+                car.SuppressZLinkTile = arrivedTile;
+            }
         }
 
         if (TerminatingOrDeleted(ent))
@@ -328,7 +348,25 @@ public sealed partial class TrainSystem : EntitySystem
         }
 
         if (TryPickNext(ent, grid, arrivedTile) == RailChoice.End)
-            QueueDel(ent);
+            EndConsist(ent);
+    }
+
+    /// <summary>
+    /// The locomotive reached a wall or the end of the rails. Remove the coupled cars with it,
+    /// otherwise they lose the leader and drive back toward a stale waypoint.
+    /// </summary>
+    private void EndConsist(Entity<TrainCarComponent> ent)
+    {
+        var cursor = ent.Owner;
+        for (var guard = 0; guard < 16 && _carQuery.TryComp(cursor, out var car); guard++)
+        {
+            var next = car.Behind;
+            QueueDel(cursor);
+            if (next is not { } behind)
+                break;
+
+            cursor = behind;
+        }
     }
 
     private void HoldAtStop(Entity<TrainCarComponent> car, Entity<TrainStopComponent> stop)
@@ -717,6 +755,7 @@ public sealed partial class TrainSystem : EntitySystem
         front.Behind = behind;
         back.Ahead = ahead;
         back.Gap = gap;
+        back.NextTile = null;
         back.CoupleJoint = $"train-{GetNetEntity(ahead)}-{GetNetEntity(behind)}";
         EnsureCoupleJoint(ahead, behind, back);
     }
@@ -729,30 +768,30 @@ public sealed partial class TrainSystem : EntitySystem
             return;
         }
 
-        if (!TryTargetBehind(ahead, lead, car.Gap, out var dest))
-            return;
-
-        var xform = Transform(uid);
         car.Direction = lead.Direction;
         Face((uid, car));
 
-        if (xform.MapID != dest.MapId)
+        var here = _transform.GetMapCoordinates(uid);
+        if (TryPortalAhead(lead, here.MapId, out var portal, out var offset))
         {
-            var pos = _transform.GetWorldPosition(uid);
-            if ((pos - dest.Position).Length() > 0.35f)
+            // Stay on this map until the same spot the locomotive crossed, then change maps and couple again.
+            if ((here.Position - portal).Length() > 0.35f)
             {
-                Step(uid, pos, dest.Position, car.Speed, frameTime);
+                Step(uid, here.Position, portal, car.Speed, frameTime);
                 return;
             }
 
-            if (TryChangeMap(uid, car, xform.MapID, dest.MapId))
+            if (TryCross(uid, car, offset))
                 EnsureCoupleJoint(ahead, uid, car);
 
             return;
         }
 
+        if (!TryTargetBehind(ahead, lead, car.Gap, out var dest) || dest.MapId != here.MapId)
+            return;
+
         EnsureCoupleJoint(ahead, uid, car);
-        Step(uid, _transform.GetWorldPosition(uid), dest.Position, car.Speed, frameTime);
+        Step(uid, here.Position, dest.Position, car.Speed, frameTime);
     }
 
     private bool TryTargetBehind(EntityUid leadUid, TrainCarComponent lead, float gap, out MapCoordinates dest)
@@ -795,18 +834,102 @@ public sealed partial class TrainSystem : EntitySystem
         _transform.SetWorldPosition(uid, distance <= step ? target : pos + delta / distance * step);
     }
 
-    private bool TryChangeMap(EntityUid uid, TrainCarComponent car, MapId from, MapId to)
+    private bool TryPortalAhead(TrainCarComponent lead, MapId from, out Vector2 portal, out int offset)
     {
-        if (!_map.TryGetMap(from, out var fromMap) || !_map.TryGetMap(to, out var toMap))
+        var cursor = lead;
+        for (var guard = 0; guard < 16; guard++)
+        {
+            foreach (var entry in cursor.Portals)
+            {
+                if (entry.From != from)
+                    continue;
+
+                portal = entry.Position;
+                offset = entry.Offset;
+                return true;
+            }
+
+            if (cursor.Ahead is not { } next || !_carQuery.TryComp(next, out cursor))
+                break;
+        }
+
+        portal = default;
+        offset = 0;
+        return false;
+    }
+
+    private void RememberPortal(TrainCarComponent car, MapId from, MapId to, Vector2 position, int offset)
+    {
+        if (from == to)
+            return;
+
+        foreach (var portal in car.Portals)
+        {
+            if (portal.From == from && portal.To == to && (portal.Position - position).LengthSquared() < 0.25f)
+                return;
+        }
+
+        car.Portals.Add(new TrainPortal(from, to, position, offset));
+    }
+
+    private void PrunePortals(EntityUid uid, TrainCarComponent car)
+    {
+        car.Portals.RemoveAll(portal => !ConsistOnMap(uid, car, portal.From));
+    }
+
+    private bool ConsistOnMap(EntityUid uid, TrainCarComponent car, MapId map)
+    {
+        var cursor = uid;
+        var current = car;
+        for (var guard = 0; guard < 16; guard++)
+        {
+            if (_xformQuery.TryComp(cursor, out var xform) && xform.MapID == map)
+                return true;
+
+            if (current.Behind is not { } behind || !_carQuery.TryComp(behind, out current))
+                return false;
+
+            cursor = behind;
+        }
+
+        return false;
+    }
+
+    /// <summary>
+    /// Drops the joint before a map change. The link between cars stays; only the physics joint is removed.
+    /// </summary>
+    private void DetachBehind(TrainCarComponent car)
+    {
+        if (car.Behind is { } behind)
+            RemoveCoupleJoint(behind);
+    }
+
+    private void ReattachBehind(EntityUid uid, TrainCarComponent car)
+    {
+        if (car.Behind is { } behind && _carQuery.TryComp(behind, out var back))
+            EnsureCoupleJoint(uid, behind, back);
+    }
+
+    private bool TryCross(EntityUid uid, TrainCarComponent car, int offset)
+    {
+        var fromMap = _xformQuery.GetComponent(uid).MapID;
+        var portalPos = _transform.GetWorldPosition(uid);
+        RemoveCoupleJoint(uid);
+        if (!_zLevels.TryMove(uid, offset))
+        {
+            if (car.Ahead is { } ahead)
+                EnsureCoupleJoint(ahead, uid, car);
+
             return false;
+        }
 
-        if (!TryComp<GrosseZMapComponent>(fromMap, out var fromLevel) || !TryComp<GrosseZMapComponent>(toMap, out var toLevel))
-            return false;
+        if (_xformQuery.TryComp(uid, out var moved))
+            RememberPortal(car, fromMap, moved.MapID, portalPos, offset);
 
-        if (car.CoupleJoint != null)
-            RemoveCoupleJoint(uid);
+        if (TryGrid(uid, out var grid))
+            car.SuppressZLinkTile = _map.WorldToTile(grid.Owner, grid.Comp, _transform.GetWorldPosition(uid));
 
-        return _zLevels.TryMove(uid, toLevel.Depth - fromLevel.Depth);
+        return true;
     }
 
     private void EnsureCoupleJoint(EntityUid ahead, EntityUid behind, TrainCarComponent back)
@@ -837,12 +960,19 @@ public sealed partial class TrainSystem : EntitySystem
 
     private void ClearAhead(EntityUid uid, TrainCarComponent car)
     {
-        if (car.Ahead is { } ahead && TryComp<TrainCarComponent>(ahead, out var front) && front.Behind == uid)
-            front.Behind = null;
+        if (car.Ahead is { } ahead && _carQuery.TryComp(ahead, out var front))
+        {
+            if (front.Behind == uid)
+                front.Behind = null;
+
+            if (front.Portals.Count > 0)
+                car.Portals.AddRange(front.Portals);
+        }
 
         RemoveCoupleJoint(uid);
         car.Ahead = null;
         car.CoupleJoint = null;
+        car.NextTile = null;
     }
 
     private void Uncouple(EntityUid uid, TrainCarComponent car)
@@ -853,8 +983,12 @@ public sealed partial class TrainSystem : EntitySystem
             return;
 
         RemoveCoupleJoint(behind);
+        if (car.Portals.Count > 0)
+            back.Portals.AddRange(car.Portals);
+
         back.Ahead = null;
         back.CoupleJoint = null;
+        back.NextTile = null;
         car.Behind = null;
     }
 }
