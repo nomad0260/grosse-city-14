@@ -142,7 +142,7 @@
 - type: entity
   id: TrainRailZDownC17
   parent: TrainRailMetalC17
-  name: рельсы в метро
+  suffix: z-level down
   description: Уводят поезд на этаж ниже, в тех же мировых координатах.
   components:
   - type: TrainRailZLink
@@ -151,7 +151,7 @@
 - type: entity
   id: TrainRailZUpC17
   parent: TrainRailMetalC17
-  name: рельсы из метро
+  suffix: z-level up
   description: Возвращают поезд на этаж выше, в тех же мировых координатах.
   components:
   - type: TrainRailZLink
