@@ -768,36 +768,183 @@ public sealed partial class TrainSystem : EntitySystem
             return;
         }
 
-        car.Direction = lead.Direction;
-        Face((uid, car));
-
         var here = _transform.GetMapCoordinates(uid);
         if (TryPortalAhead(lead, here.MapId, out var portal, out var offset))
         {
             // Stay on this map until the same spot the locomotive crossed, then change maps and couple again.
             if ((here.Position - portal).Length() > 0.35f)
-            {
                 Step(uid, here.Position, portal, car.Speed, frameTime);
-                return;
-            }
-
-            if (TryCross(uid, car, offset))
+            else if (TryCross(uid, car, offset))
                 EnsureCoupleJoint(ahead, uid, car);
 
+            FaceAlongTrail(uid, car, ahead, lead);
             return;
         }
 
         if (!TryTargetBehind(ahead, lead, car.Gap, out var dest) || dest.MapId != here.MapId)
+        {
+            FaceAlongTrail(uid, car, ahead, lead);
             return;
+        }
 
         EnsureCoupleJoint(ahead, uid, car);
+        var step = Math.Max(car.Speed, 0f) * frameTime;
+        // A straight step to the follow point cuts the corner and turns the car early.
+        // Walk the leader's path instead, and take the heading of the segment now under the car.
+        if (TryProject(ahead, lead, here, car.Gap, out var along, out var cross, out _) &&
+            cross <= 1f &&
+            TryStepOnTrail(ahead, lead, here, car.Gap, along, step, out var move, out var direction))
+        {
+            if ((move - here.Position).LengthSquared() >= 0.0004f)
+                _transform.SetWorldPosition(uid, move);
+
+            car.Direction = direction;
+            Face((uid, car));
+            return;
+        }
+
         Step(uid, here.Position, dest.Position, car.Speed, frameTime);
+        FaceAlongTrail(uid, car, ahead, lead);
+    }
+
+    private void FaceAlongTrail(EntityUid uid, TrainCarComponent car, EntityUid leadUid, TrainCarComponent lead)
+    {
+        var here = _transform.GetMapCoordinates(uid);
+        if (TryProject(leadUid, lead, here, car.Gap, out _, out var cross, out var direction) && cross <= 1f)
+            car.Direction = direction;
+
+        Face((uid, car));
+    }
+
+    /// <summary>
+    /// Moves toward the follow point along the leader's path, not in a straight line that cuts the bend.
+    /// </summary>
+    private bool TryStepOnTrail(
+        EntityUid leadUid,
+        TrainCarComponent lead,
+        MapCoordinates here,
+        float gap,
+        float along,
+        float step,
+        out Vector2 move,
+        out Direction direction)
+    {
+        move = here.Position;
+        direction = default;
+        var newAlong = along;
+        var deltaAlong = gap - along;
+        if (MathF.Abs(deltaAlong) > 0.02f)
+            newAlong = along + MathF.CopySign(MathF.Min(MathF.Abs(deltaAlong), step), deltaAlong);
+
+        if (!TryPointAlongTrail(leadUid, lead, newAlong, out var dest, out var travel) || dest.MapId != here.MapId)
+            return false;
+
+        // Heading belongs to the rail under the car. The step ahead may already be past the bend.
+        if (TryPointAlongTrail(leadUid, lead, along, out var under, out var underTravel) && under.MapId == here.MapId)
+            travel = underTravel;
+
+        var delta = dest.Position - here.Position;
+        var distance = delta.Length();
+        move = distance <= step || distance < 0.02f ? dest.Position : here.Position + delta / distance * step;
+        direction = Cardinal(travel);
+        return true;
+    }
+
+    /// <summary>
+    /// Where this car sits on the leader's path. <paramref name="along"/> is the distance behind the leader,
+    /// measured the same way as <see cref="TryPointAlongTrail"/>.
+    /// </summary>
+    private bool TryProject(
+        EntityUid leadUid,
+        TrainCarComponent lead,
+        MapCoordinates here,
+        float gap,
+        out float along,
+        out float cross,
+        out Direction direction)
+    {
+        along = 0f;
+        cross = float.MaxValue;
+        direction = default;
+        var trail = lead.Trail;
+        if (trail.Count == 0)
+            return false;
+
+        var newer = _transform.GetMapCoordinates(leadUid);
+        var traveled = 0f;
+        var bestScore = float.MaxValue;
+        var found = false;
+        Vector2 bestTravel = default;
+
+        for (var i = trail.Count - 1; i >= 0; i--)
+        {
+            var older = trail[i];
+            if (newer.MapId != older.MapId)
+            {
+                newer = older;
+                continue;
+            }
+
+            var travel = newer.Position - older.Position;
+            var lengthSq = travel.LengthSquared();
+            if (lengthSq < 0.0001f)
+            {
+                newer = older;
+                continue;
+            }
+
+            var length = MathF.Sqrt(lengthSq);
+            if (newer.MapId == here.MapId)
+            {
+                var t = Math.Clamp(Vector2.Dot(here.Position - older.Position, travel) / lengthSq, 0f, 1f);
+                var closest = older.Position + travel * t;
+                var off = (here.Position - closest).Length();
+                var alongAt = traveled + (1f - t) * length;
+                var score = off + MathF.Abs(alongAt - gap) * 0.05f;
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    cross = off;
+                    along = alongAt;
+                    bestTravel = travel;
+                    found = true;
+                }
+            }
+
+            traveled += length;
+            newer = older;
+        }
+
+        if (!found)
+            return false;
+
+        direction = Cardinal(bestTravel);
+        return true;
+    }
+
+    private static Direction Cardinal(Vector2 delta)
+    {
+        if (MathF.Abs(delta.X) >= MathF.Abs(delta.Y))
+            return delta.X >= 0f ? Direction.East : Direction.West;
+
+        return delta.Y >= 0f ? Direction.North : Direction.South;
     }
 
     private bool TryTargetBehind(EntityUid leadUid, TrainCarComponent lead, float gap, out MapCoordinates dest)
     {
+        return TryPointAlongTrail(leadUid, lead, gap, out dest, out _);
+    }
+
+    private bool TryPointAlongTrail(
+        EntityUid leadUid,
+        TrainCarComponent lead,
+        float distance,
+        out MapCoordinates dest,
+        out Vector2 travel)
+    {
         var prev = _transform.GetMapCoordinates(leadUid);
-        var remaining = gap;
+        var remaining = distance;
+        travel = default;
         for (var i = lead.Trail.Count - 1; i >= 0; i--)
         {
             var point = lead.Trail[i];
@@ -812,6 +959,7 @@ public sealed partial class TrainSystem : EntitySystem
             if (length >= remaining && length > 0.001f)
             {
                 dest = new MapCoordinates(prev.Position - segment * (remaining / length), prev.MapId);
+                travel = segment;
                 return true;
             }
 

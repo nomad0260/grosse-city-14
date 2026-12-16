@@ -667,6 +667,100 @@ public sealed class TrainLoopTest : GameTest
         });
     }
 
+    [Test]
+    public async Task CoupledCarTurnsWhenItReachesTheBend()
+    {
+        var server = Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+
+        EntityUid map = default;
+        MapGridComponent grid = null!;
+        EntityUid tail = default;
+        EntityUid lead = default;
+        var corner = new Vector2i(8, 0);
+
+        await server.WaitAssertion(() =>
+        {
+            map = mapSys.CreateMap(out _);
+            grid = entMan.EnsureComponent<MapGridComponent>(map);
+            for (var x = 0; x <= corner.X; x++)
+            {
+                var tile = new Vector2i(x, 0);
+                mapSys.SetTile(map, grid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, map, grid, tile, RailId);
+            }
+
+            for (var y = 1; y <= 16; y++)
+            {
+                var tile = new Vector2i(corner.X, y);
+                mapSys.SetTile(map, grid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, map, grid, tile, RailId);
+            }
+
+            tail = SpawnLocomotive(entMan, mapSys, xformSys, map, grid, Vector2i.Zero, Direction.East);
+            lead = SpawnLocomotive(entMan, mapSys, xformSys, map, grid, new Vector2i(3, 0), Direction.East);
+        });
+
+        await RunTicksSync(1);
+
+        Vector2 cornerPos = default;
+        var leadTurned = false;
+
+        for (var tick = 0; tick < 90 && !leadTurned; tick++)
+        {
+            await RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(entMan.Deleted(tail), Is.False);
+                Assert.That(entMan.Deleted(lead), Is.False);
+
+                if (entMan.GetComponent<TrainCarComponent>(lead).Direction != Direction.North)
+                    return;
+
+                leadTurned = true;
+                cornerPos = mapSys.GridTileToWorld(map, grid, corner).Position;
+                var tailCar = entMan.GetComponent<TrainCarComponent>(tail);
+                var tailPos = xformSys.GetWorldPosition(tail);
+                Assert.That(tailCar.Ahead, Is.EqualTo(lead), "Хвост не сцепился и едет сам");
+                Assert.That(tailPos.X, Is.LessThan(cornerPos.X - 0.5f),
+                    $"Хвост уже на повороте: {tailPos}, угол {cornerPos}");
+                Assert.That(tailCar.Direction, Is.EqualTo(Direction.East),
+                    "Хвост повернул вместе с головой, не доехав до угла");
+            });
+        }
+
+        Assert.That(leadTurned, Is.True, "Голова не повернула на углу");
+
+        var tailTurned = false;
+        for (var tick = 0; tick < 120 && !tailTurned; tick++)
+        {
+            await RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                Assert.That(entMan.Deleted(tail), Is.False, "Хвост удалился на повороте");
+                var tailCar = entMan.GetComponent<TrainCarComponent>(tail);
+                var tailPos = xformSys.GetWorldPosition(tail);
+                if (tailPos.X < cornerPos.X - 0.45f)
+                {
+                    Assert.That(tailCar.Direction, Is.EqualTo(Direction.East),
+                        $"Хвост повернул в {tailPos}, угол {cornerPos}");
+                    return;
+                }
+
+                if (tailPos.Y <= cornerPos.Y + 0.35f)
+                    return;
+
+                tailTurned = true;
+                Assert.That(tailCar.Direction, Is.EqualTo(Direction.North),
+                    "Хвост доехал до угла и не повернул");
+            });
+        }
+
+        Assert.That(tailTurned, Is.True, "Хвост не доехал до угла");
+    }
+
     private async Task<List<(EntityUid Map, Vector2i Tile)>> Drive(EntityUid car, int ticks)
     {
         var server = Server;
