@@ -261,7 +261,7 @@ public sealed partial class TrainSystem : EntitySystem
             return;
 
         TryCouple(uid, car);
-        PrunePortals(uid, car);
+        PrunePortals(car);
         if (car.Ahead != null)
         {
             Follow(uid, car, frameTime);
@@ -769,13 +769,17 @@ public sealed partial class TrainSystem : EntitySystem
         }
 
         var here = _transform.GetMapCoordinates(uid);
-        if (TryPortalAhead(lead, here.MapId, out var portal, out var offset))
+        if (TryPortalAhead(car, here.Position, lead, here.MapId, out var portal, out var offset))
         {
             // Stay on this map until the same spot the locomotive crossed, then change maps and couple again.
             if ((here.Position - portal).Length() > 0.35f)
                 Step(uid, here.Position, portal, car.Speed, frameTime);
-            else if (TryCross(uid, car, offset))
-                EnsureCoupleJoint(ahead, uid, car);
+            else
+            {
+                _transform.SetWorldPosition(uid, portal);
+                if (TryCross(uid, car, offset))
+                    EnsureCoupleJoint(ahead, uid, car);
+            }
 
             FaceAlongTrail(uid, car, ahead, lead);
             return;
@@ -791,6 +795,7 @@ public sealed partial class TrainSystem : EntitySystem
         var step = Math.Max(car.Speed, 0f) * frameTime;
         // A straight step to the follow point cuts the corner and turns the car early.
         // Walk the leader's path instead, and take the heading of the segment now under the car.
+        // A car that got bunched at a crossing waits; backing up to restore the gap stalls the consist.
         if (TryProject(ahead, lead, here, car.Gap, out var along, out var cross, out _) &&
             cross <= 1f &&
             TryStepOnTrail(ahead, lead, here, car.Gap, along, step, out var move, out var direction))
@@ -800,6 +805,12 @@ public sealed partial class TrainSystem : EntitySystem
 
             car.Direction = direction;
             Face((uid, car));
+            return;
+        }
+
+        if (Vector2.Dot(dest.Position - here.Position, car.Direction.ToVec()) < -0.05f)
+        {
+            FaceAlongTrail(uid, car, ahead, lead);
             return;
         }
 
@@ -832,9 +843,9 @@ public sealed partial class TrainSystem : EntitySystem
         move = here.Position;
         direction = default;
         var newAlong = along;
-        var deltaAlong = gap - along;
-        if (MathF.Abs(deltaAlong) > 0.02f)
-            newAlong = along + MathF.CopySign(MathF.Min(MathF.Abs(deltaAlong), step), deltaAlong);
+        // Only catch up. Closing a gap by reversing fights the locomotive and stops a long consist.
+        if (along > gap + 0.02f)
+            newAlong = along - MathF.Min(along - gap, step);
 
         if (!TryPointAlongTrail(leadUid, lead, newAlong, out var dest, out var travel) || dest.MapId != here.MapId)
             return false;
@@ -982,14 +993,26 @@ public sealed partial class TrainSystem : EntitySystem
         _transform.SetWorldPosition(uid, distance <= step ? target : pos + delta / distance * step);
     }
 
-    private bool TryPortalAhead(TrainCarComponent lead, MapId from, out Vector2 portal, out int offset)
+    private bool TryPortalAhead(
+        TrainCarComponent self,
+        Vector2 here,
+        TrainCarComponent lead,
+        MapId from,
+        out Vector2 portal,
+        out int offset)
     {
+        var forward = self.Direction.ToVec();
         var cursor = lead;
         for (var guard = 0; guard < 16; guard++)
         {
             foreach (var entry in cursor.Portals)
             {
                 if (entry.From != from)
+                    continue;
+
+                // This crossing is already behind the car. Walking to it would pull the consist back
+                // while a later car still needs the portal kept.
+                if (Vector2.Dot(entry.Position - here, forward) < -0.35f)
                     continue;
 
                 portal = entry.Position;
@@ -1020,24 +1043,27 @@ public sealed partial class TrainSystem : EntitySystem
         car.Portals.Add(new TrainPortal(from, to, position, offset));
     }
 
-    private void PrunePortals(EntityUid uid, TrainCarComponent car)
+    /// <summary>
+    /// The car behind copies a crossing when it takes it. Until then this car keeps the portal,
+    /// even if the tunnel is already empty: the tail of a long consist may not have entered yet.
+    /// </summary>
+    private void PrunePortals(TrainCarComponent car)
     {
-        car.Portals.RemoveAll(portal => !ConsistOnMap(uid, car, portal.From));
+        if (car.Behind is not { } behind || !_carQuery.TryComp(behind, out var back))
+            return;
+
+        car.Portals.RemoveAll(portal => HasPortal(back, portal));
     }
 
-    private bool ConsistOnMap(EntityUid uid, TrainCarComponent car, MapId map)
+    private static bool HasPortal(TrainCarComponent car, TrainPortal portal)
     {
-        var cursor = uid;
-        var current = car;
-        for (var guard = 0; guard < 16; guard++)
+        foreach (var entry in car.Portals)
         {
-            if (_xformQuery.TryComp(cursor, out var xform) && xform.MapID == map)
+            if (entry.From == portal.From &&
+                entry.To == portal.To &&
+                entry.Offset == portal.Offset &&
+                (entry.Position - portal.Position).LengthSquared() < 0.25f)
                 return true;
-
-            if (current.Behind is not { } behind || !_carQuery.TryComp(behind, out current))
-                return false;
-
-            cursor = behind;
         }
 
         return false;
@@ -1096,6 +1122,10 @@ public sealed partial class TrainSystem : EntitySystem
 
         var joint = _joints.CreateDistanceJoint(ahead, behind, id: back.CoupleJoint);
         joint.CollideConnected = false;
+        // Slack rope. A fixed length, or a rope pulled taut at exactly the couple gap, locks the
+        // locomotive: followers only catch up once they fall behind, and the joint cancels that step.
+        joint.MaxLength = Math.Max(joint.Length, Math.Max(back.Gap, 0.5f) + 2f);
+        joint.MinLength = 0.05f;
     }
 
     private void RemoveCoupleJoint(EntityUid behind)

@@ -377,6 +377,172 @@ public sealed class TrainLoopTest : GameTest
     }
 
     [Test]
+    public async Task LongConsistCrossesDownAndUpWithoutACrossMapJoint()
+    {
+        const int carCount = 6;
+        const int downY = 8;
+        const int upY = 11;
+        const int endY = 36;
+
+        var server = Server;
+        var entMan = server.EntMan;
+        var mapSys = server.System<SharedMapSystem>();
+        var xformSys = server.System<SharedTransformSystem>();
+        var zLevels = server.System<GrosseZLevelsSystem>();
+
+        EntityUid surface = default;
+        EntityUid metro = default;
+        MapGridComponent surfaceGrid = null!;
+        MapGridComponent metroGrid = null!;
+        var cars = new EntityUid[carCount];
+        var downWorld = 0f;
+        var upWorld = 0f;
+
+        await server.WaitAssertion(() =>
+        {
+            surface = mapSys.CreateMap(out _);
+            metro = mapSys.CreateMap(out _);
+            surfaceGrid = entMan.EnsureComponent<MapGridComponent>(surface);
+            metroGrid = entMan.EnsureComponent<MapGridComponent>(metro);
+
+            for (var y = 0; y <= downY; y++)
+            {
+                var tile = new Vector2i(0, y);
+                mapSys.SetTile(surface, surfaceGrid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, surface, surfaceGrid, tile, y == downY ? RailDownId : RailId);
+            }
+
+            for (var y = upY; y <= endY; y++)
+            {
+                var tile = new Vector2i(0, y);
+                mapSys.SetTile(surface, surfaceGrid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, surface, surfaceGrid, tile, RailId);
+            }
+
+            for (var y = downY; y <= upY; y++)
+            {
+                var tile = new Vector2i(0, y);
+                mapSys.SetTile(metro, metroGrid, tile, new Tile(1));
+                SpawnRail(entMan, mapSys, metro, metroGrid, tile, y == upY ? RailUpId : RailId);
+            }
+
+            Assert.That(zLevels.TryAddMapsIntoNetwork(zLevels.CreateMapNetwork(), new Dictionary<EntityUid, int>
+            {
+                [metro] = -1,
+                [surface] = 0,
+            }));
+
+            downWorld = mapSys.GridTileToWorld(surface, surfaceGrid, new Vector2i(0, downY)).Position.Y;
+            upWorld = mapSys.GridTileToWorld(surface, surfaceGrid, new Vector2i(0, upY)).Position.Y;
+
+            for (var i = 0; i < carCount; i++)
+                cars[i] = SpawnLocomotive(entMan, mapSys, xformSys, surface, surfaceGrid, new Vector2i(0, i), Direction.North);
+        });
+
+        await RunTicksSync(1);
+
+        await server.WaitAssertion(() =>
+        {
+            for (var i = 0; i < carCount - 1; i++)
+            {
+                var car = entMan.GetComponent<TrainCarComponent>(cars[i]);
+                Assert.That(car.Ahead, Is.EqualTo(cars[i + 1]), $"Вагон {i} не сцепился со следующим");
+                Assert.That(entMan.GetComponent<TrainCarComponent>(cars[i + 1]).Behind, Is.EqualTo(cars[i]));
+            }
+
+            Assert.That(entMan.GetComponent<TrainCarComponent>(cars[^1]).Ahead, Is.Null);
+        });
+
+        var sawMetro = new bool[carCount];
+        var maxY = new float[carCount];
+        var haveMax = new bool[carCount];
+        var returned = new bool[carCount];
+        var straddled = false;
+        var allBack = false;
+
+        for (var tick = 0; tick < 300 && !allBack; tick++)
+        {
+            await RunTicksSync(1);
+            await server.WaitAssertion(() =>
+            {
+                allBack = true;
+                var onApproach = false;
+                var inMetro = false;
+                var onReturn = false;
+                var y = new float[carCount];
+
+                for (var i = 0; i < carCount; i++)
+                {
+                    Assert.That(entMan.Deleted(cars[i]), Is.False, "Вагон длинного состава удалился на переходе между этажами");
+                    Assert.That(HasCrossMapJoint(entMan, cars[i]), Is.False, "Joint остался между вагонами на разных картах");
+
+                    var car = entMan.GetComponent<TrainCarComponent>(cars[i]);
+                    if (i < carCount - 1)
+                    {
+                        Assert.That(car.Ahead, Is.EqualTo(cars[i + 1]), "Длинный состав перецепился на переходе");
+                        Assert.That(entMan.GetComponent<TrainCarComponent>(cars[i + 1]).Behind, Is.EqualTo(cars[i]));
+                    }
+                    else
+                    {
+                        Assert.That(car.Ahead, Is.Null);
+                    }
+
+                    var xform = entMan.GetComponent<TransformComponent>(cars[i]);
+                    y[i] = xformSys.GetWorldPosition(xform).Y;
+                    if (!haveMax[i])
+                    {
+                        maxY[i] = y[i];
+                        haveMax[i] = true;
+                    }
+
+                    Assert.That(y[i], Is.GreaterThanOrEqualTo(maxY[i] - 0.5f), "Вагон отскочил назад");
+                    if (y[i] > maxY[i])
+                        maxY[i] = y[i];
+
+                    Assert.That(car.Direction, Is.EqualTo(Direction.North), "Вагон развернулся на переходе между этажами");
+
+                    if (xform.MapUid == metro)
+                    {
+                        sawMetro[i] = true;
+                        inMetro = true;
+                    }
+                    else if (xform.MapUid == surface && y[i] < downWorld - 0.2f)
+                    {
+                        onApproach = true;
+                    }
+                    else if (xform.MapUid == surface && y[i] >= upWorld - 0.2f)
+                    {
+                        returned[i] = true;
+                        onReturn = true;
+                    }
+
+                    if (xform.MapUid != surface || y[i] < upWorld - 0.2f)
+                        allBack = false;
+                }
+
+                for (var i = 0; i < carCount - 1; i++)
+                    Assert.That(y[i], Is.LessThanOrEqualTo(y[i + 1] + 0.6f), "Хвост обогнал вагон впереди");
+
+                if (onApproach && inMetro && onReturn)
+                    straddled = true;
+            });
+        }
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(sawMetro, Is.All.True, "Не каждый вагон длинного состава спустился в метро");
+            Assert.That(returned, Is.All.True, "Не каждый вагон длинного состава поднялся обратно");
+            Assert.That(straddled, Is.True, "Состав не растянулся через оба перехода сразу");
+
+            for (var i = 0; i < carCount - 1; i++)
+            {
+                Assert.That(entMan.GetComponent<TrainCarComponent>(cars[i]).Ahead, Is.EqualTo(cars[i + 1]));
+                Assert.That(SameMapJoint(entMan, cars[i]), Is.True, "На новом этаже длинный состав не сцепился заново");
+            }
+        });
+    }
+
+    [Test]
     public async Task ConsistIsRemovedAtTheEndOfTheRails()
     {
         var server = Server;

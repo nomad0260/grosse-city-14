@@ -84,7 +84,8 @@ public sealed partial class TrainCarComponent : Component
 
     /// <summary>
     /// Z-level crossings this car has taken. The car behind walks to <see cref="TrainPortal.Position"/>
-    /// on <see cref="TrainPortal.From"/> and only then changes map. The joint is not kept across that gap.
+    /// on <see cref="TrainPortal.From"/> and only then changes map. Kept until that car records the same
+    /// crossing, so a consist longer than the tunnel can still follow it out. The joint is not kept across that gap.
     /// </summary>
     public List<TrainPortal> Portals = new();
 }
