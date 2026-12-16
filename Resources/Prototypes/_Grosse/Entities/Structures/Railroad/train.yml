@@ -1,0 +1,158 @@
+- type: entity
+  id: TrainCarLocomotiveC17
+  name: локомотив поезда бритвы
+  description: Головной вагон состава Альянса. Тех, кто остался на путях, он не объезжает.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+  - type: Physics
+    bodyType: KinematicController
+    fixedRotation: true
+  - type: Fixtures
+    fixtures:
+      fix1:
+        hard: false
+        density: 1
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-1.6,0.45,1.6"
+        mask:
+        - FullTileMask
+        layer:
+        - MobLayer
+  - type: Sprite
+    sprite: _Grosse/Structures/Railroad/trains_cmb.rsi
+    noRot: false
+    drawdepth: Mobs
+    layers:
+    - state: train
+  - type: TrainCar
+    speed: 6
+
+- type: entity
+  id: TrainCarWagonC17
+  parent: TrainCarLocomotiveC17
+  name: грузовой вагон поезда бритвы
+  description: Закрытый грузовой вагон того же состава.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: wagon
+
+- type: entity
+  id: TrainCarWagonOpenC17
+  parent: TrainCarLocomotiveC17
+  name: открытый грузовой вагон поезда бритвы
+  description: Открытый грузовой вагон того же состава.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+    - state: wagon-open
+
+- type: entity
+  id: TrainSpawnerC17
+  name: пускатель поезда
+  description: Пускает состав по рельсам. Кнопка на порт «Переключить» запускает или останавливает его. Выключатель «Вкл» пускает состав, «Выкл» останавливает.
+  placement:
+    mode: SnapgridCenter
+  components:
+  - type: Transform
+    anchored: true
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+    transmitFrequencyId: BasicDevice
+  - type: WirelessNetworkConnection
+    range: 200
+  - type: DeviceLinkSink
+    ports:
+    - Toggle
+    - On
+    - Off
+  - type: TrainSpawner
+    direction: North
+    speed: 6
+    spacing: 3.5
+    cooldown: 20
+    cars:
+    - TrainCarLocomotiveC17
+    - TrainCarWagonC17
+    - TrainCarWagonOpenC17
+
+- type: entity
+  id: TrainStopC17
+  parent: TrainRailMetalC17
+  name: остановка поезда
+  description: Поезд останавливается здесь. Пока он стоит, порт «Вкл» зажигает лампы и закрывает сигнальные рельсы. Кнопка на «Триггер» отправляет его дальше.
+  components:
+  - type: TrainStop
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+    transmitFrequencyId: BasicDevice
+  - type: WirelessNetworkConnection
+    range: 200
+  - type: DeviceLinkSource
+    ports:
+    - On
+    - Off
+  - type: DeviceLinkSink
+    ports:
+    - Trigger
+
+- type: entity
+  id: TrainRailSignalC17
+  parent: TrainRailMetalC17
+  name: сигнальные рельсы
+  description: Поезд ждёт перед ними, пока приходит «Вкл», и едет дальше по «Выкл». Связка с остановкой закрывает путь, пока состав стоит.
+  components:
+  - type: TrainRailSignal
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+    transmitFrequencyId: BasicDevice
+  - type: WirelessNetworkConnection
+    range: 200
+  - type: DeviceLinkSink
+    ports:
+    - On
+    - Off
+
+- type: entity
+  id: TrainCrossingC17
+  parent: TrainRailMetalC17
+  name: переправа
+  description: За несколько клеток до поезда включает порт «Вкл», а когда состав проехал — «Выкл». Сюда подключается лампа.
+  components:
+  - type: TrainCrossing
+    approach: 4
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+    receiveFrequencyId: BasicDevice
+    transmitFrequencyId: BasicDevice
+  - type: WirelessNetworkConnection
+    range: 200
+  - type: DeviceLinkSource
+    ports:
+    - On
+    - Off
+
+- type: entity
+  id: TrainRailZDownC17
+  parent: TrainRailMetalC17
+  suffix: z-level down
+  description: Уводят поезд на этаж ниже, в тех же мировых координатах.
+  components:
+  - type: TrainRailZLink
+    offset: -1
+
+- type: entity
+  id: TrainRailZUpC17
+  parent: TrainRailMetalC17
+  suffix: z-level up
+  description: Возвращают поезд на этаж выше, в тех же мировых координатах.
+  components:
+  - type: TrainRailZLink
+    offset: 1
