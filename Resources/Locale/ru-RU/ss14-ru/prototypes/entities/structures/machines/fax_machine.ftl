@@ -1,5 +1,5 @@
 ent-FaxMachineBase = факс дальнего действия
-    .desc = Блюспейс-технологии на службе бюрократии.
+    .desc = На службе бюрократии.
 ent-FaxMachineCentcom = факс дальнего действия Центком
     .desc = { ent-FaxMachineBase.desc }
     .suffix = Центком

@@ -102,7 +102,7 @@ barsign-prototype-description-maltroach = Сквик!
 
 ## Whiskey Echoes
 barsign-prototype-name-whiskeyechoes = Виски Эхо
-barsign-prototype-description-whiskeyechoes = Элитный бар для элитных опер... Подождите, это же станция Nanotrasen. Почему эта вывеска в базе данных?
+barsign-prototype-description-whiskeyechoes = Элитный бар для элитных опер... Подождите, это же станция Альянса. Почему эта вывеска в базе данных?
 
 ## EmpBarSign
 barsign-prototype-name-empbarsign = глючащая вывеска бара
