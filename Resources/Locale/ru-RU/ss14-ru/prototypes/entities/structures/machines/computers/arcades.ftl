@@ -5,5 +5,5 @@ ent-SpaceVillainArcade = аркада Космический злодей
 ent-SpaceVillainArcadeFilled = { ent-SpaceVillainArcade }
     .desc = { ent-SpaceVillainArcade.desc }
     .suffix = Заполненный
-ent-BlockGameArcade = аркада NT-блоки
+ent-BlockGameArcade = аркада блоки
     .desc = Игровой автомат со странно знакомой игрой.
