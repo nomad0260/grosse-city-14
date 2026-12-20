@@ -4,6 +4,7 @@ using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
 using Content.Shared._Grosse.Cars;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -16,6 +17,7 @@ using Content.Shared.Prototypes;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -357,6 +359,66 @@ public sealed class GrosseCarTest : GameTest
         {
             Assert.That(leftVirtuals, Is.EqualTo(0), "occupancy virtual items remained after the driver left");
             Assert.That(canPickup, Is.True, "driver should use hands after leaving the car");
+        });
+    }
+
+    [Test]
+    public async Task MotorbikeLeavesOneHandAndLocksFacing()
+    {
+        var pair = Pair;
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+        var entityManager = server.EntMan;
+        var cars = entityManager.System<SharedGrosseCarSystem>();
+        var hands = entityManager.System<SharedHandsSystem>();
+        var transform = entityManager.System<SharedTransformSystem>();
+        var blocker = entityManager.System<ActionBlockerSystem>();
+
+        EntityUid bike = default;
+        EntityUid driver = default;
+        var failures = new List<string>();
+
+        await server.WaitAssertion(() =>
+        {
+            bike = entityManager.SpawnEntity("VehicleMotorbike17", coords);
+            driver = entityManager.SpawnEntity(DummyId, coords);
+            transform.SetLocalRotation(driver, Angle.FromDegrees(90));
+
+            Note(failures, cars.TryEnterSlot(driver, bike, "driver", skipDelay: true), "driver did not enter the motorbike");
+            if (failures.Count > 0)
+                return;
+
+            Note(failures, CountBlockingVirtuals(entityManager, driver, bike) == 1, "motorbike should occupy one driver hand");
+            Note(failures, hands.CountFreeHands(driver) == 1, "motorbike driver should keep one free hand");
+            Note(failures, transform.GetWorldRotation(driver).EqualsApprox(transform.GetWorldRotation(bike), 0.01),
+                "motorbike rider should face the same way as the bike");
+            var attackTarget = entityManager.SpawnEntity(DummyId, coords);
+            Note(failures, blocker.CanAttack(driver, attackTarget), "motorbike driver should be able to attack from the seat");
+
+            var pistol = entityManager.SpawnEntity("Crowbar", coords);
+            Note(failures, hands.TryPickupAnyHand(driver, pistol), "motorbike driver should pick up an item with the free hand");
+
+            transform.SetLocalRotation(driver, Angle.FromDegrees(45));
+        });
+        Report(failures);
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entityManager.GetComponent<TransformComponent>(driver).LocalRotation.EqualsApprox(Angle.Zero, 0.01),
+                "motorbike rider facing should stay locked to the bike");
+            Assert.That(cars.TryEject((bike, entityManager.GetComponent<GrosseCarComponent>(bike)), driver, driver, skipDelay: true),
+                "driver was not ejected from the motorbike");
+        });
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(CountBlockingVirtuals(entityManager, driver, bike), Is.EqualTo(0),
+                "occupancy virtual items remained after the driver left the motorbike");
         });
     }
 

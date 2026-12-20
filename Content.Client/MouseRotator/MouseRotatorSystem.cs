@@ -39,6 +39,12 @@ public sealed partial class MouseRotatorSystem : SharedMouseRotatorSystem
         {
             rotatorUid = turret;
         }
+        else if (TryComp<GrosseCarRiderComponent>(player, out rider) &&
+                 TryComp<GrosseCarComponent>(rider.Car, out var rideCar) &&
+                 rideCar.Ride.LockRiderRotation)
+        {
+            return;
+        }
         else if (TryComp<VehicleOperatorComponent>(player.Value, out var op) &&
             op.Vehicle is { } vehicle &&
             HasComp<MouseRotatorComponent>(vehicle))

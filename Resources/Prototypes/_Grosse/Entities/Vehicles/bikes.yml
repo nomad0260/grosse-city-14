@@ -11,9 +11,14 @@
     - state: A1
       map: [ "enum.GrosseCarVisualLayers.Base" ]
     - state: A2
-      drawdepth: OverMobs
     noRot: false
   - type: GrosseCar
+    ride:
+      driftTracks: 1
+      coverLayer: A2
+      lockRiderRotation: true
+      occupiedHands: 1
+      allowAttack: true
     engineForce: 2500
     brakeForce: 1000
     friction: 9
