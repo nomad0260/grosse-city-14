@@ -1,263 +1,262 @@
-#- type: entity
-#  id: VehicleRUAPC
-#  parent: GrosseTank
-#  name: БМП
-#  description: Боевая Машина Пехоты, является основным транспортом мотострелковых войск для обеспечение поддержки и транспортировки бойцов к месту дислокации максимально безопасно.
-#  suffix: Vehicle C17
-#  components:
-#  - type: Fixtures
-#    fixtures:
-#      fix1:
-#        shape:
-#          !type:PhysShapeAabb
-#          bounds: "-0.7,-1.7,0.7,0.8"
-#        density: 1000
-#        restitution: 0
-#        hard: true
-#        mask:
-#        - MobMask
-#        - BulletImpassable
-#        layer:
-#        - MachineLayer
-#  - type: GrosseCar
-#    entryDelay: 1.8
-#    engineForce: 100000
-#    brakeForce: 150000
-#    friction: 1.5
-#    maxForwardSpeed: 12
-#    maxReverseSpeed: 5
-#    steerRate: 2.2
-#    minSteerSpeed: 0.6
-#    minImpactSpeed: 4
-#    ramMinSpeed: 4
-#    impactCooldown: 0.5
-#    impactRestitution: 0.3
-#    pushMultiplier: 1
-#    knockdownTime: 1.5
-#    grip: 4
-#    handbrakeGrip: 0.6
-#    handbrakeForce: 120000
-#    minDriftSpeed: 4
-#    maxDriveDamage: 1500
-#    occupantDamageMultiplier: 0.35
-#    driftSound:
-#      path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
-#      params:
-#        loop: true
-#    engineStartSound:
-#      path: /Audio/_Grosse/Vehicles/engine_start.ogg
-#    engineStopSound:
-#      path: /Audio/_Grosse/Vehicles/engine_stop.ogg
-#    engineIdleSound:
-#      path: /Audio/_Grosse/Vehicles/engine_idle.ogg
-#    engineMoveStartSound:
-#      path: /Audio/_Grosse/Vehicles/engine_move_start.ogg
-#    engineMoveStartDuration: 7.42
-#    engineDriveSound:
-#      path: /Audio/_Grosse/Vehicles/engine_drive.ogg
-#    idlePitch: 0.92
-#    revPitch: 1.22
-#    hitSound:
-#      collection: GrosseCarV8Impact
-#    wallImpactSound:
-#      collection: GrosseCarWall
-#    hitDamage:
-#      types:
-#        Blunt: 15
-#    selfDamage:
-#      types:
-#        Blunt: 5
-#    wallDamage:
-#      types:
-#        Blunt: 12
-#    ramBlacklist:
-#      tags:
-#      - Wall
-#      - ImmovableObject
-#    slots:
-#    - id: driver
-#      name: grosse-car-slot-driver
-#      containerId: car-driver
-#      isDriver: true
-#      visuals: Driver
-#    - id: passenger
-#      name: grosse-car-slot-passenger
-#      containerId: car-passenger
-#      visuals: Passenger1
-#    - id: passenger2
-#      name: grosse-car-slot-passenger2
-#      containerId: car-passenger2
-#      visuals: Passenger2
-#    - id: passenger3
-#      name: grosse-car-slot-passenger3
-#      containerId: car-passenger3
-#      visuals: Passenger3
-#    - id: passenger4
-#      name: grosse-car-slot-passenger4
-#      containerId: car-passenger4
-#      visuals: Passenger4
-#    - id: passenger5
-#      name: grosse-car-slot-passenger5
-#      containerId: car-passenger5
-#      visuals: Passenger5
-#  - type: GrosseCarJoint
-#    turretPrototype: TurretAPCRU
-#    turretActions:
-#    - ActionGrosseTankReload
-#    seats:
-#    - id: gunner
-#      container: turret-gunner
-#      onTurret: true
-#      priority: 0
-#      reloadDelay: 1.5
-#    - id: driver
-#      priority: 1
-#      reloadDelay: 2.5
-#  - type: Tag
-#    tags:
-#    - DoorBumpOpener
-#    - ImmovableObject
-#  - type: PointLight
-#    enabled: false
-#    mask: /Textures/Effects/LightMasks/cone.png
-#    autoRot: true
-#    radius: 16
-#    energy: 4
-#    netsync: true
-#  - type: Repairable
-#    fuelCost: 25
-#    doAfterDelay: 4
-#    allowSelfRepair: false
-#  - type: Sprite
-#    sprite: _Grosse/Vehicles/apc.rsi
-#    noRot: false
-#    drawdepth: OverMobs
-#    layers:
-#    - state: apc-base
-#      map: [ "enum.GrosseCarVisualLayers.Base" ]
-#    - state: apc-base
-#      map: [ "enum.GrosseCarVisualLayers.Idle" ]
-#      visible: false
-#    - state: apc-base
-#      map: [ "enum.GrosseCarVisualLayers.Run" ]
-#      visible: false
-#    - state: apc-base
-#      map: [ "enum.GrosseCarVisualLayers.Lights" ]
-#      visible: false
-#    - state: apc-base
-#      map: [ "enum.GrosseCarVisualLayers.Handbrake" ]
-#      visible: false
-#    - state: apc-base
-#      map: [ "enum.GrosseCarVisualLayers.Driver" ]
-#      visible: false
-#    - state: apc-base
-#      map: [ "enum.GrosseTankVisualLayers.Wrecked" ]
-#      visible: false
-#  - type: ContainerContainer
-#    containers:
-#      car-driver: !type:ContainerSlot
-#        showEnts: False
-#        occludes: True
-#        ent: null
-#      car-passenger: !type:ContainerSlot
-#        showEnts: False
-#        occludes: True
-#        ent: null
-#      car-passenger2: !type:ContainerSlot
-#        showEnts: False
-#        occludes: True
-#        ent: null
-#      car-passenger3: !type:ContainerSlot
-#        showEnts: False
-#        occludes: True
-#        ent: null
-#      car-passenger4: !type:ContainerSlot
-#        showEnts: False
-#        occludes: True
-#        ent: null
-#      car-passenger5: !type:ContainerSlot
-#        showEnts: False
-#        occludes: True
-#        ent: null
-#      actions: !type:Container
-#        showEnts: False
-#        occludes: True
-#        ents: []
-#  - type: Destructible
-#    thresholds:
-#    - trigger:
-#        !type:DamageTrigger
-#        damage: 14000
-#      behaviors:
-#      - !type:PlaySoundBehavior
-#        sound:
-#          collection: MetalBreak
-#      - !type:EmptyContainersBehaviour
-#        containers:
-#        - car-driver
-#        - car-passenger
-#        - car-passenger2
-#        - car-passenger3
-#        - car-passenger4
-#        - car-passenger5
-#      - !type:DoActsBehavior
-#        acts: ["Destruction"]
-#
-#- type: entity
-#  id: TurretAPCRU
-#  parent: GrosseTankTurret
-#  name: башня БМП
-#  description: Ствол на корпусе. Кликать её нельзя.
-#  suffix: Vehicle
-#  components:
-#  - type: GrosseCarTurret
-#  - type: Sprite
-#    sprite: _Grosse/Vehicles/apc.rsi
-#    noRot: false
-#    drawdepth: OverMobs
-#    layers:
-#    - state: apc-turret
-#      map: [ "enum.GrosseTankVisualLayers.Base" ]
-#  - type: GenericVisualizer
-#    visuals:
-#      enum.GrosseTankVisuals.Ammo:
-#        enum.GrosseTankVisualLayers.Ammo:
-#          Empty: { state: apc-turret, visible: true }
-#          Partial: { state: apc-turret, visible: true }
-#          Full: { state: apc-turret, visible: true }
-#  - type: MouseRotator
-#    simple4DirMode: false
-#    rotationSpeed: 90
-#    angleTolerance: 2
-#  - type: NoRotateOnInteract
-#  - type: NoRotateOnMove
-#  - type: Gun
-#    fireRate: 1.5
-#    selectedMode: FullAuto
-#    availableModes:
-#    - FullAuto
-#    soundGunshot:
-#      path: /Audio/Weapons/Guns/Gunshots/gun_sentry.ogg
-#  - type: BallisticAmmoProvider
-#    proto: CartridgeGrosseTank
-#    capacity: 50
-#    cycleable: false
-#    whitelist:
-#      tags:
-#      - CartridgeGrosseTank
-#  - type: ContainerContainer
-#    containers:
-#      ballistic-ammo: !type:Container
-#        showEnts: False
-#        occludes: True
-#        ents: []
-#      turret-gunner: !type:ContainerSlot
-#        showEnts: False
-#        occludes: True
-#        ent: null
-#      turret-ammo: !type:Container
-#        showEnts: False
-#        occludes: True
-#        ents: []
-#  - type: DoAfter
-#
+- type: entity
+  id: VehicleRUAPC
+  parent: GrosseTank
+  name: БМП
+  description: Боевая Машина Пехоты, является основным транспортом мотострелковых войск для обеспечение поддержки и транспортировки бойцов к месту дислокации максимально безопасно.
+  suffix: Vehicle C17
+  components:
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.7,-1.7,0.7,0.8"
+        density: 1000
+        restitution: 0
+        hard: true
+        mask:
+        - MobMask
+        - BulletImpassable
+        layer:
+        - MachineLayer
+  - type: GrosseCar
+    entryDelay: 1.8
+    engineForce: 100000
+    brakeForce: 150000
+    friction: 1.5
+    maxForwardSpeed: 12
+    maxReverseSpeed: 5
+    steerRate: 2.2
+    minSteerSpeed: 0.6
+    minImpactSpeed: 4
+    ramMinSpeed: 4
+    impactCooldown: 0.5
+    impactRestitution: 0.3
+    pushMultiplier: 1
+    knockdownTime: 1.5
+    grip: 4
+    handbrakeGrip: 0.6
+    handbrakeForce: 120000
+    minDriftSpeed: 4
+    maxDriveDamage: 1500
+    occupantDamageMultiplier: 0.35
+    driftSound:
+      path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
+      params:
+        loop: true
+    engineStartSound:
+      path: /Audio/_Grosse/Vehicles/engine_start.ogg
+    engineStopSound:
+      path: /Audio/_Grosse/Vehicles/engine_stop.ogg
+    engineIdleSound:
+      path: /Audio/_Grosse/Vehicles/engine_idle.ogg
+    engineMoveStartSound:
+      path: /Audio/_Grosse/Vehicles/engine_move_start.ogg
+    engineMoveStartDuration: 7.42
+    engineDriveSound:
+      path: /Audio/_Grosse/Vehicles/engine_drive.ogg
+    idlePitch: 0.92
+    revPitch: 1.22
+    hitSound:
+      collection: GrosseCarV8Impact
+    wallImpactSound:
+      collection: GrosseCarWall
+    hitDamage:
+      types:
+        Blunt: 15
+    selfDamage:
+      types:
+        Blunt: 5
+    wallDamage:
+      types:
+        Blunt: 12
+    ramBlacklist:
+      tags:
+      - Wall
+      - ImmovableObject
+    slots:
+    - id: driver
+      name: grosse-car-slot-driver
+      containerId: car-driver
+      isDriver: true
+      visuals: Driver
+    - id: passenger
+      name: grosse-car-slot-passenger
+      containerId: car-passenger
+      visuals: Passenger1
+    - id: passenger2
+      name: grosse-car-slot-passenger2
+      containerId: car-passenger2
+      visuals: Passenger2
+    - id: passenger3
+      name: grosse-car-slot-passenger3
+      containerId: car-passenger3
+      visuals: Passenger3
+    - id: passenger4
+      name: grosse-car-slot-passenger4
+      containerId: car-passenger4
+      visuals: Passenger4
+    - id: passenger5
+      name: grosse-car-slot-passenger5
+      containerId: car-passenger5
+      visuals: Passenger5
+  - type: GrosseCarJoint
+    turretPrototype: TurretAPCRU
+    turretActions:
+    - ActionGrosseTankReload
+    seats:
+    - id: gunner
+      container: turret-gunner
+      onTurret: true
+      priority: 0
+      reloadDelay: 1.5
+    - id: driver
+      priority: 1
+      reloadDelay: 2.5
+  - type: Tag
+    tags:
+    - DoorBumpOpener
+    - ImmovableObject
+  - type: PointLight
+    enabled: false
+    mask: /Textures/Effects/LightMasks/cone.png
+    autoRot: true
+    radius: 16
+    energy: 4
+    netsync: true
+  - type: Repairable
+    fuelCost: 25
+    doAfterDelay: 4
+    allowSelfRepair: false
+  - type: Sprite
+    sprite: _Grosse/Vehicles/apc.rsi
+    noRot: false
+    drawdepth: OverMobs
+    layers:
+    - state: apc-base
+      map: [ "enum.GrosseCarVisualLayers.Base" ]
+    - state: apc-base
+      map: [ "enum.GrosseCarVisualLayers.Idle" ]
+      visible: false
+    - state: apc-base
+      map: [ "enum.GrosseCarVisualLayers.Run" ]
+      visible: false
+    - state: apc-base
+      map: [ "enum.GrosseCarVisualLayers.Lights" ]
+      visible: false
+    - state: apc-base
+      map: [ "enum.GrosseCarVisualLayers.Handbrake" ]
+      visible: false
+    - state: apc-base
+      map: [ "enum.GrosseCarVisualLayers.Driver" ]
+      visible: false
+    - state: apc-base
+      map: [ "enum.GrosseTankVisualLayers.Wrecked" ]
+      visible: false
+  - type: ContainerContainer
+    containers:
+      car-driver: !type:ContainerSlot
+        showEnts: False
+        occludes: True
+        ent: null
+      car-passenger: !type:ContainerSlot
+        showEnts: False
+        occludes: True
+        ent: null
+      car-passenger2: !type:ContainerSlot
+        showEnts: False
+        occludes: True
+        ent: null
+      car-passenger3: !type:ContainerSlot
+        showEnts: False
+        occludes: True
+        ent: null
+      car-passenger4: !type:ContainerSlot
+        showEnts: False
+        occludes: True
+        ent: null
+      car-passenger5: !type:ContainerSlot
+        showEnts: False
+        occludes: True
+        ent: null
+      actions: !type:Container
+        showEnts: False
+        occludes: True
+        ents: []
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 14000
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:EmptyContainersBehaviour
+        containers:
+        - car-driver
+        - car-passenger
+        - car-passenger2
+        - car-passenger3
+        - car-passenger4
+        - car-passenger5
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+
+- type: entity
+  id: TurretAPCRU
+  parent: GrosseTankTurret
+  name: башня БМП
+  description: Ствол на корпусе. Кликать её нельзя.
+  suffix: Vehicle
+  components:
+  - type: GrosseCarTurret
+  - type: Sprite
+    sprite: _Grosse/Vehicles/apc.rsi
+    noRot: false
+    drawdepth: OverMobs
+    layers:
+    - state: apc-turret
+      map: [ "enum.GrosseTankVisualLayers.Base" ]
+  - type: GenericVisualizer
+    visuals:
+      enum.GrosseTankVisuals.Ammo:
+        enum.GrosseTankVisualLayers.Ammo:
+          Empty: { state: apc-turret, visible: true }
+          Partial: { state: apc-turret, visible: true }
+          Full: { state: apc-turret, visible: true }
+  - type: MouseRotator
+    simple4DirMode: false
+    rotationSpeed: 90
+    angleTolerance: 2
+  - type: NoRotateOnInteract
+  - type: NoRotateOnMove
+  - type: Gun
+    fireRate: 1.5
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot:
+      path: /Audio/Weapons/Guns/Gunshots/gun_sentry.ogg
+  - type: BallisticAmmoProvider
+    proto: CartridgeGrosseTank
+    capacity: 50
+    cycleable: false
+    whitelist:
+      tags:
+      - CartridgeGrosseTank
+  - type: ContainerContainer
+    containers:
+      ballistic-ammo: !type:Container
+        showEnts: False
+        occludes: True
+        ents: []
+      turret-gunner: !type:ContainerSlot
+        showEnts: False
+        occludes: True
+        ent: null
+      turret-ammo: !type:Container
+        showEnts: False
+        occludes: True
+        ents: []
+  - type: DoAfter

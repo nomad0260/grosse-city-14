@@ -263,9 +263,6 @@
     - state: tower-gunner
       map: [ "enum.GrosseTankVisualLayers.Gunner" ]
       visible: false
-    - state: tower-gunner
-      map: [ "enum.GrosseTankVisualLayers.Gunner" ]
-      visible: false
     - state: tower-wrecked
       map: [ "enum.GrosseTankVisualLayers.Wrecked" ]
       visible: false
