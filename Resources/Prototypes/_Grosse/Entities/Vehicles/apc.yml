@@ -213,18 +213,6 @@
     layers:
     - state: apc-turret
       map: [ "enum.GrosseTankVisualLayers.Base" ]
-    - state: apc-turret
-      map: [ "enum.GrosseTankVisualLayers.Chambered" ]
-      visible: false
-    - state: apc-turret
-      map: [ "enum.GrosseTankVisualLayers.Ammo" ]
-      visible: false
-    - state: apc-turret
-      map: [ "enum.GrosseTankVisualLayers.Gunner" ]
-      visible: false
-    - state: apc-turret
-      map: [ "enum.GrosseTankVisualLayers.Wrecked" ]
-      visible: false
   - type: GenericVisualizer
     visuals:
       enum.GrosseTankVisuals.Ammo:
