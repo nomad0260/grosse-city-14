@@ -61,9 +61,9 @@
         density: 100
         hard: true
         layer:
-        - MachineLayer
+        - LowImpassable
         mask:
-        - MachineMask
+        - LowImpassable
 
 - type: entity
   id: WoodenCrateC17
@@ -104,15 +104,3 @@
   - type: Sprite
     sprite: _Grosse/Structures/Decoration/box.rsi
     state: box
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.3,-0.45,0.3,0.45"
-        density: 100
-        hard: true
-        layer:
-        - MachineLayer
-        mask:
-        - MachineMask

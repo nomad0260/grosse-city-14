@@ -263,6 +263,9 @@
     - state: tower-gunner
       map: [ "enum.GrosseTankVisualLayers.Gunner" ]
       visible: false
+    - state: tower-gunner
+      map: [ "enum.GrosseTankVisualLayers.Gunner" ]
+      visible: false
     - state: tower-wrecked
       map: [ "enum.GrosseTankVisualLayers.Wrecked" ]
       visible: false
@@ -343,6 +346,7 @@
     - CartridgeGrosseTank
   - type: CartridgeAmmo
     proto: BulletGrosseTank
+    deleteOnSpawn: true
   - type: Sprite
     sprite: Objects/Weapons/Guns/Ammunition/Casings/large_casing.rsi
     layers:

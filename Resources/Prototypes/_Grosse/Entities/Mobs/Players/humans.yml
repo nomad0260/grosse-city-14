@@ -313,9 +313,12 @@
   components:
   - type: GhostRoleMobSpawner
     prototype: MobHumanCitizenRefugeeCivilianC17
+    availableTakeovers: 5
   - type: GhostRole
     name: Беженец
     description: Беженец что пытается выжить в мире где все представляет угрозу.
+    raffle:
+      settings: short
 
 - type: entity
   name: Беженец

@@ -21,6 +21,7 @@
     steerRate: 3
     minSteerSpeed: 1
     handbrakeForce: 80000
+    maxDriveDamage: 250
     driftSound:
       path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
       params:
@@ -81,11 +82,13 @@
     fuelCost: 25
     doAfterDelay: 4
     allowSelfRepair: false
+  - type: Cover
+    shootThroughRadius: 2
   - type: Destructible
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 200
+        damage: 2000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -102,7 +105,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.7,-1.4,0.7,1.2"
+          bounds: "-0.5,-1.0,0.5,1.0"
         density: 200
         restitution: 0
         hard: true

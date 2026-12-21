@@ -9,9 +9,11 @@
     stateBaseClosed: secure
     stateDoorOpen: secure_open
     stateDoorClosed: secure_door
+  - type: AntiRottingContainer
   - type: Sprite
     noRot: true
     sprite: _Grosse/Structures/Storage/fridge.rsi
+    offset: 0,0.25
     layers:
     - state: secure
       map: ["enum.StorageVisualLayers.Base"]
@@ -21,16 +23,10 @@
 - type: entity
   id: RefrigeratorRustyC17
   name: rusty refrigerator
-  parent: ClosetSteelBase
+  parent: RefrigeratorC17
   description: Giant industrial refrigerator for big kitchens. It's rusted.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Sprite
-    noRot: true
     sprite: _Grosse/Structures/Storage/rusty_fridge.rsi
     layers:
     - state: secure
@@ -53,7 +49,7 @@
     noRot: true
     sprite: _Grosse/Structures/Storage/high.rsi
     offset: 0,0.25
-    color: "#804804"
+  #  color: "#804804"
     layers:
     - state: secure
       map: ["enum.StorageVisualLayers.Base"]
@@ -63,16 +59,10 @@
 - type: entity
   id: HighClosetRustyC17
   name: rusty high closet
-  parent: ClosetSteelBase
+  parent: HighClosetC17
   description: Big steel closet for some big stuff. It's very rusty.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Sprite
-    noRot: true
     sprite: _Grosse/Structures/Storage/rusty_high.rsi
     layers:
     - state: secure
@@ -115,16 +105,10 @@
 - type: entity
   id: LongClosetRustyC17
   name: rusty long closet
-  parent: ClosetSteelBase
+  parent: LongClosetC17
   description: Long closet for big teams. It's rusty.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Sprite
-    noRot: true
     sprite: _Grosse/Structures/Storage/rusty_long.rsi
     layers:
     - state: secure

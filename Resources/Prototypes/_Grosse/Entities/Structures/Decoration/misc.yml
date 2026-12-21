@@ -5,9 +5,10 @@
   description: Платформа, на которую уложена керамическая плитка для удобства транспортировки.
   components:
   - type: Sprite
-    sprite: _Grosse/Structures/Decoration/pallet.rsi
+    sprite: _Grosse/Structures/Decoration/palette.rsi
+    noRot: true
     layers:
-    - state: pallet
+    - state: p2
       map: [ "enum.DamageStateVisualLayers.Base" ]
   - type: InteractionOutline
   - type: Physics
@@ -22,8 +23,45 @@
         - MachineMask
         layer:
         - WallLayer
-  - type: RequireProjectileTarget
-    active: true
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 4
+            max: 8
+  - type: Cover
+    shootThroughRadius: 3
+
+- type: entity
+  id: PalleteC17
+  parent: BaseStructure
+  name: поддон
+  description: Деревянная платформа для удобной транспортировки чего-нибудь.
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Decoration/pallet.rsi
+    layers:
+    - state: pallet
+      map: [ "enum.DamageStateVisualLayers.Base" ]
+  - type: InteractionOutline
+  - type: Physics
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.3,-0.4,0.3,0.4"
+        density: 155
+        hard: false
+        mask:
+        - ItemMask
 
 - type: entity
   id: RadiatorC17
@@ -108,7 +146,7 @@
   - type: Sprite
     sprite: _Grosse/Structures/carpet_of_carpets.rsi
     state: carpet
-    drawdepth: -1
+    drawdepth: FloorTiles
     offset: 0, -0.5
   - type: Clickable
   - type: InteractionOutline

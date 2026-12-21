@@ -28,8 +28,6 @@
     minSteerSpeed: 1
     handbrakeForce: 8000
     engineMoveStartDuration: 1
-    rpmFallRate: 0.2
-    rpmRiseRate: 4
     driftSound:
       path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
       params:
@@ -54,6 +52,10 @@
         showEnts: True
         occludes: True
         ent: null
+      actions: !type:Container
+        showEnts: False
+        occludes: True
+        ents: []
   - type: UnpoweredFlashlight
     toggleAction: ActionGrosseCarToggleLight
   - type: PointLight
@@ -63,6 +65,8 @@
     fuelCost: 25
     doAfterDelay: 4
     allowSelfRepair: false
+  - type: Cover
+    shootThroughRadius: 1
   - type: Destructible
     thresholds:
     - trigger:

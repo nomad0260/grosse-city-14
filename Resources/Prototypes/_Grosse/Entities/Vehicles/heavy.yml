@@ -37,6 +37,7 @@
     steerRate: 2.2
     minSteerSpeed: 0.6
     handbrakeForce: 120000
+    maxDriveDamage: 500
     driftSound:
       path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
       params:
@@ -97,7 +98,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 400
+        damage: 4000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -157,6 +158,7 @@
     minSteerSpeed: 0.4
     handbrakeForce: 100000
     engineMoveStartDuration: 4
+    maxDriveDamage: 400
     slots:
     - id: driver
       name: grosse-car-slot-driver
@@ -194,7 +196,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 400
+        damage: 4000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -226,7 +228,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.8,-1.5,0.8,1.5"
+          bounds: "-0.8,-1.0,0.8,1.5"
         density: 800
         restitution: 0
         hard: true
@@ -238,7 +240,7 @@
       fix2:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.8,-2,0.8,2"
+          bounds: "-1.5,-2,1.5,2"
         hard: false
         mask:
         - MidImpassable
@@ -345,7 +347,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 1500
+        damage: 15000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
