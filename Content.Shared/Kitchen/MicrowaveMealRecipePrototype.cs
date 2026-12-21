@@ -1,8 +1,7 @@
-﻿using Content.Shared.Chemistry.Reagent;
+﻿using System.Linq;
+using Content.Shared.Chemistry.Reagent;
 using Content.Shared.FixedPoint;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Dictionary;
 
 namespace Content.Shared.Kitchen
 {
@@ -22,14 +21,14 @@ namespace Content.Shared.Kitchen
         [DataField]
         public string Group = "Other";
 
-        [DataField("reagents", customTypeSerializer:typeof(PrototypeIdDictionarySerializer<FixedPoint2, ReagentPrototype>))]
-        private Dictionary<string, FixedPoint2> _ingsReagents = new();
+        [DataField("reagents")]
+        private Dictionary<ProtoId<ReagentPrototype>, FixedPoint2> _ingsReagents = new();
 
-        [DataField("solids", customTypeSerializer: typeof(PrototypeIdDictionarySerializer<FixedPoint2, EntityPrototype>))]
-        private Dictionary<string, FixedPoint2> _ingsSolids = new ();
+        [DataField("solids")]
+        private Dictionary<EntProtoId, FixedPoint2> _ingsSolids = new ();
 
-        [DataField("result", customTypeSerializer: typeof(PrototypeIdSerializer<EntityPrototype>))]
-        public string Result { get; private set; } = string.Empty;
+        [DataField("result")]
+        public EntProtoId Result { get; private set; } = string.Empty;
 
         [DataField("time")]
         public uint CookTime { get; private set; } = 5;
@@ -37,8 +36,10 @@ namespace Content.Shared.Kitchen
         public string Name => Loc.GetString(_name);
 
         // TODO Turn this into a ReagentQuantity[]
-        public IReadOnlyDictionary<string, FixedPoint2> IngredientsReagents => _ingsReagents;
-        public IReadOnlyDictionary<string, FixedPoint2> IngredientsSolids => _ingsSolids;
+        public IReadOnlyDictionary<string, FixedPoint2> IngredientsReagents =>
+            _ingsReagents.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
+        public IReadOnlyDictionary<string, FixedPoint2> IngredientsSolids =>
+            _ingsSolids.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
 
         /// <summary>
         /// Is this recipe unavailable in normal circumstances?

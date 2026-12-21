@@ -378,7 +378,7 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
         return GetAllInventory(uid, component).Where(_ => _.Amount > 0).ToList();
     }
 
-    private void AddInventoryFromPrototype(EntityUid uid, Dictionary<string, uint>? entries,
+    private void AddInventoryFromPrototype(EntityUid uid, Dictionary<EntProtoId, uint>? entries,
         InventoryType type,
         VendingMachineComponent? component = null, float restockQuality = 1.0f)
     {
@@ -405,7 +405,7 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
 
         foreach (var (id, amount) in entries)
         {
-            if (PrototypeManager.HasIndex<EntityPrototype>(id))
+            if (PrototypeManager.HasIndex<EntityPrototype>(id.Id))
             {
                 var restock = amount;
                 var chanceOfMissingStock = 1 - restockQuality;
@@ -416,7 +416,7 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
                     restock = (uint) Math.Floor(amount * result / chanceOfMissingStock);
                 }
 
-                if (inventory.TryGetValue(id, out var entry))
+                if (inventory.TryGetValue(id.Id, out var entry))
                     // Prevent a machine's stock from going over three times
                     // the prototype's normal amount. This is an arbitrary
                     // number and meant to be a convenience for someone
@@ -425,7 +425,7 @@ public abstract partial class SharedVendingMachineSystem : EntitySystem
                     // losing the rest of the restock.
                     entry.Amount = Math.Min(entry.Amount + amount, 3 * restock);
                 else
-                    inventory.Add(id, new VendingMachineInventoryEntry(type, id, restock));
+                    inventory.Add(id.Id, new VendingMachineInventoryEntry(type, id.Id, restock));
             }
         }
     }
