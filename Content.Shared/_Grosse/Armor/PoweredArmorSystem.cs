@@ -265,7 +265,7 @@ public sealed partial class PoweredArmorSystem : EntitySystem
         {
             message.PushNewline();
             message.AddMarkupOrThrow(Loc.GetString("armor-coefficient-value",
-                ("type", Loc.GetString("armor-damage-type-" + type.ToLower())),
+                ("type", Loc.GetString("armor-damage-type-" + type.Id.ToLower())),
                 ("value", MathF.Round((1f - coefficient) * 100f, 1))));
         }
 
@@ -273,7 +273,7 @@ public sealed partial class PoweredArmorSystem : EntitySystem
         {
             message.PushNewline();
             message.AddMarkupOrThrow(Loc.GetString("armor-reduction-value",
-                ("type", Loc.GetString("armor-damage-type-" + type.ToLower())),
+                ("type", Loc.GetString("armor-damage-type-" + type.Id.ToLower())),
                 ("value", flat)));
         }
     }

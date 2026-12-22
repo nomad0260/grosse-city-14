@@ -37,13 +37,28 @@
     <File Path="Directory.Packages.props" />
     <File Path="README.md" />
   </Folder>
-  <Folder Name="/RobustToolbox/.github/" />
+  <Project Path="Content.Benchmarks/Content.Benchmarks.csproj" />
+  <Project Path="Content.Client/Content.Client.csproj" />
+  <Project Path="Content.IntegrationTests/Content.IntegrationTests.csproj" />
+  <Project Path="Content.MapRenderer/Content.MapRenderer.csproj" />
+  <Project Path="Content.Packaging/Content.Packaging.csproj" />
+  <Project Path="Content.PatreonParser/Content.PatreonParser.csproj">
+    <BuildType Solution="DebugOpt|*" Project="Debug" />
+    <BuildType Solution="Tools|*" Project="Debug" />
+  </Project>
+  <Project Path="Content.Replay/Content.Replay.csproj" />
+  <Project Path="Content.Server.Database/Content.Server.Database.csproj" />
+  <Project Path="Content.Server/Content.Server.csproj" />
+  <Project Path="Content.Shared.Database/Content.Shared.Database.csproj" />
+  <Project Path="Content.Shared/Content.Shared.csproj" />
+  <Project Path="Content.Tests/Content.Tests.csproj" />
+  <Project Path="Content.Tools/Content.Tools.csproj" />
+  <Project Path="Content.YAMLLinter/Content.YAMLLinter.csproj" />
+  <Project Path="Pow3r/Pow3r.csproj" />
   <Folder Name="/RobustToolbox/.github/workflows/">
-    <File Path="RobustToolbox/.github/workflows/benchmarks.yml" />
     <File Path="RobustToolbox/.github/workflows/build-all-configurations.yml" />
-    <File Path="RobustToolbox/.github/workflows/build-docfx.yml" />
     <File Path="RobustToolbox/.github/workflows/build-test.yml" />
-    <File Path="RobustToolbox/.github/workflows/codeql-analysis.yml" />
+    <File Path="RobustToolbox/.github/workflows/codeql.yml" />
     <File Path="RobustToolbox/.github/workflows/publish-client.yml" />
     <File Path="RobustToolbox/.github/workflows/test-content.yml" />
   </Folder>
@@ -58,8 +73,10 @@
     <File Path="RobustToolbox/Imports/WebView.props" />
   </Folder>
   <Folder Name="/RobustToolbox/MSBuild/">
+    <File Path="RobustToolbox/MSBuild/MacOSAppBundle.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.Analyzers.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.CompNetworkGenerator.targets" />
+    <File Path="RobustToolbox/MSBuild/Robust.EntitySystemSubscriptionsGenerator.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.Configurations.props" />
     <File Path="RobustToolbox/MSBuild/Robust.DefineConstants.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.Engine.props" />
@@ -70,12 +87,7 @@
     <File Path="RobustToolbox/MSBuild/Robust.Properties.targets" />
     <File Path="RobustToolbox/MSBuild/Robust.Trimming.targets" />
     <File Path="RobustToolbox/MSBuild/XamlIL.targets" />
-  </Folder>
-  <Folder Name="/RobustToolbox/NetSerializer/">
-    <Project Path="RobustToolbox/NetSerializer/NetSerializer/NetSerializer.csproj">
-      <BuildType Solution="DebugOpt|*" Project="Debug" />
-      <BuildType Solution="Tools|*" Project="Release" />
-    </Project>
+    <File Path="RobustToolbox/MSBuild/WebView.targets" />
   </Folder>
   <Folder Name="/RobustToolbox/Project Files/">
     <File Path="RobustToolbox/Directory.Build.props" />
@@ -107,6 +119,10 @@
       <BuildType Solution="DebugOpt|*" Project="Debug" />
       <BuildType Solution="Tools|*" Project="Release" />
     </Project>
+    <Project Path="RobustToolbox/Robust.Shared.EntitySystemSubscriptionsGenerator/Robust.Shared.EntitySystemSubscriptionsGenerator.csproj">
+      <BuildType Solution="DebugOpt|*" Project="Debug" />
+      <BuildType Solution="Tools|*" Project="Release" />
+    </Project>
   </Folder>
   <Folder Name="/RobustToolbox/Tools/">
     <Project Path="RobustToolbox/Tools/Robust.SolutionGen/Robust.SolutionGen.csproj">
@@ -129,7 +145,6 @@
     </Project>
   </Folder>
   <Folder Name="/RobustToolbox/">
-    <File Path="RobustToolbox/RobustToolbox.slnx" />
     <Project Path="RobustToolbox/Avalonia.Base/Avalonia.Base.csproj">
       <BuildType Solution="DebugOpt|*" Project="Debug" />
       <BuildType Solution="Tools|*" Project="Release" />
@@ -161,23 +176,6 @@
       <BuildType Solution="DebugOpt|*" Project="Debug" />
       <BuildType Solution="Tools|*" Project="Release" />
     </Project>
+    <File Path="RobustToolbox/RobustToolbox.slnx" />
   </Folder>
-  <Project Path="Content.Benchmarks/Content.Benchmarks.csproj" />
-  <Project Path="Content.Client/Content.Client.csproj" />
-  <Project Path="Content.IntegrationTests/Content.IntegrationTests.csproj" />
-  <Project Path="Content.MapRenderer/Content.MapRenderer.csproj" />
-  <Project Path="Content.Packaging/Content.Packaging.csproj" />
-  <Project Path="Content.PatreonParser/Content.PatreonParser.csproj">
-    <BuildType Solution="DebugOpt|*" Project="Debug" />
-    <BuildType Solution="Tools|*" Project="Debug" />
-  </Project>
-  <Project Path="Content.Replay/Content.Replay.csproj" />
-  <Project Path="Content.Server.Database/Content.Server.Database.csproj" />
-  <Project Path="Content.Server/Content.Server.csproj" />
-  <Project Path="Content.Shared.Database/Content.Shared.Database.csproj" />
-  <Project Path="Content.Shared/Content.Shared.csproj" />
-  <Project Path="Content.Tests/Content.Tests.csproj" />
-  <Project Path="Content.Tools/Content.Tools.csproj" />
-  <Project Path="Content.YAMLLinter/Content.YAMLLinter.csproj" />
-  <Project Path="Pow3r/Pow3r.csproj" />
 </Solution>

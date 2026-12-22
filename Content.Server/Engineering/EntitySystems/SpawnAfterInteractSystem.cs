@@ -8,6 +8,7 @@ using Content.Shared.Physics;
 using Content.Shared.Stacks;
 using JetBrains.Annotations;
 using Robust.Shared.Map.Components;
+using Robust.Shared.GameObjects;
 
 namespace Content.Server.Engineering.EntitySystems
 {

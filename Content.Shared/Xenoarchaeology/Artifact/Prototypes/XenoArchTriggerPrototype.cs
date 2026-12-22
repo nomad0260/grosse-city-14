@@ -1,7 +1,7 @@
+using System.Linq;
 using Content.Shared.Random;
 using Content.Shared.Whitelist;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Dictionary;
 
 namespace Content.Shared.Xenoarchaeology.Artifact.Prototypes;
 
@@ -41,6 +41,9 @@ public sealed partial class WeightedRandomXenoArchTriggerPrototype : IWeightedRa
     [IdDataField]
     public string ID { get; private set; } = default!;
 
-    [DataField(customTypeSerializer: typeof(PrototypeIdDictionarySerializer<float, XenoArchTriggerPrototype>))]
-    public Dictionary<string, float> Weights { get; private set; } = new();
+    [DataField]
+    public Dictionary<ProtoId<XenoArchTriggerPrototype>, float> Weights { get; private set; } = new();
+
+    Dictionary<string, float> IWeightedRandomPrototype.Weights =>
+        Weights.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
 }

@@ -42,16 +42,19 @@ public sealed class FillLevelSpriteTest : GameTest
                 foreach (var proto in protos)
                 {
                     Assert.That(proto.TryGetComponent<SolutionContainerVisualsComponent>(out var visuals, componentFactory));
-                    Assert.That(proto.TryGetComponent<SpriteComponent>(out var sprite, componentFactory));
+                    Assert.That(proto.TryGetComponent<SpriteComponent>(out _, componentFactory));
                     if (!proto.HasComponent<AppearanceComponent>(componentFactory))
                     {
                         Assert.Fail(@$"{proto.ID} has SolutionContainerVisualsComponent but no AppearanceComponent.");
                     }
 
+                    // Prototype sprite components are not initialized, so BaseRSI is only valid on a spawned entity.
+                    var entity = entMan.Spawn(proto.ID);
+                    var sprite = entMan.GetComponent<SpriteComponent>(entity);
+
                     // Test base sprite fills
                     if (!string.IsNullOrEmpty(visuals.FillBaseName) && visuals.MaxFillLevels > 0)
                     {
-                        var entity = entMan.Spawn(proto.ID);
                         if (!spriteSystem.LayerMapTryGet(entity, SolutionContainerLayers.Fill, out var fillLayerId, false))
                         {
                             Assert.Fail(@$"{proto.ID} has SolutionContainerVisualsComponent but no fill layer map.");
@@ -74,12 +77,13 @@ public sealed class FillLevelSpriteTest : GameTest
                     if (!string.IsNullOrEmpty(visuals.InHandsFillBaseName) && visuals.InHandsMaxFillLevels > 0)
                     {
                         var rsi = sprite.BaseRSI;
+                        Assert.That(rsi, Is.Not.Null, $"{proto.ID} Sprite.BaseRSI is null");
                         for (var i = 1; i <= visuals.InHandsMaxFillLevels; i++)
                         {
                             foreach (var handname in HandStateNames)
                             {
                                 var state = $"inhand-{handname}{visuals.InHandsFillBaseName}{i}";
-                                Assert.That(rsi.TryGetState(state, out _), @$"{proto.ID} has SolutionContainerVisualsComponent with
+                                Assert.That(rsi!.TryGetState(state, out _), @$"{proto.ID} has SolutionContainerVisualsComponent with
                                     InHandsMaxFillLevels = {visuals.InHandsMaxFillLevels}, but {rsi.Path} doesn't have state {state}!");
                             }
                         }
@@ -89,16 +93,19 @@ public sealed class FillLevelSpriteTest : GameTest
                     if (!string.IsNullOrEmpty(visuals.EquippedFillBaseName) && visuals.EquippedMaxFillLevels > 0)
                     {
                         var rsi = sprite.BaseRSI;
+                        Assert.That(rsi, Is.Not.Null, $"{proto.ID} Sprite.BaseRSI is null");
                         for (var i = 1; i <= visuals.EquippedMaxFillLevels; i++)
                         {
                             foreach (var equipName in EquipStateNames)
                             {
                                 var state = $"equipped-{equipName}{visuals.EquippedFillBaseName}{i}";
-                                Assert.That(rsi.TryGetState(state, out _), @$"{proto.ID} has SolutionContainerVisualsComponent with
+                                Assert.That(rsi!.TryGetState(state, out _), @$"{proto.ID} has SolutionContainerVisualsComponent with
                                     EquippedMaxFillLevels = {visuals.EquippedMaxFillLevels}, but {rsi.Path} doesn't have state {state}!");
                             }
                         }
                     }
+
+                    entMan.DeleteEntity(entity);
                 }
             });
         });

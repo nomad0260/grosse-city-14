@@ -128,7 +128,8 @@
     attributes:
       gender: male
   - type: Tool
-    qualities: Slicing
+    qualities:
+    - Slicing
   - type: TTS # Corvax-TTS
     voice: Rat
 

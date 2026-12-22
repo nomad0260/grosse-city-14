@@ -1,5 +1,5 @@
+using System.Linq;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Dictionary;
 
 namespace Content.Shared.Random;
 
@@ -12,6 +12,9 @@ public sealed partial class WeightedRandomEntityPrototype : IWeightedRandomProto
     [IdDataField]
     public string ID { get; private set; } = default!;
 
-    [DataField("weights", customTypeSerializer: typeof(PrototypeIdDictionarySerializer<float, EntityPrototype>))]
-    public Dictionary<string, float> Weights { get; private set; } = new();
+    [DataField("weights")]
+    public Dictionary<EntProtoId, float> Weights { get; private set; } = new();
+
+    Dictionary<string, float> IWeightedRandomPrototype.Weights =>
+        Weights.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
 }

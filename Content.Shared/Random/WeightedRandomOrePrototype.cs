@@ -1,6 +1,6 @@
+using System.Linq;
 using Content.Shared.Mining;
 using Robust.Shared.Prototypes;
-using Robust.Shared.Serialization.TypeSerializers.Implementations.Custom.Prototype.Dictionary;
 
 namespace Content.Shared.Random;
 
@@ -13,6 +13,9 @@ public sealed partial class WeightedRandomOrePrototype : IWeightedRandomPrototyp
     [IdDataField]
     public string ID { get; private set; } = default!;
 
-    [DataField("weights", customTypeSerializer: typeof(PrototypeIdDictionarySerializer<float, OrePrototype>))]
-    public Dictionary<string, float> Weights { get; private set; } = new();
+    [DataField("weights")]
+    public Dictionary<ProtoId<OrePrototype>, float> Weights { get; private set; } = new();
+
+    Dictionary<string, float> IWeightedRandomPrototype.Weights =>
+        Weights.ToDictionary(pair => pair.Key.Id, pair => pair.Value);
 }
