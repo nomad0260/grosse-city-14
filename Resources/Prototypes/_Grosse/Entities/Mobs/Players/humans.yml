@@ -221,15 +221,6 @@
   id: MobHumanAdministrationReferentC17
   suffix: Citizen
   components:
-  - type: TriggerOnSpawn
-    keyOut: GotRemoved
-  - type: RemoveComponentsOnTrigger
-    targetUser: false
-    keysIn:
-    - GotRemoved
-    components:
-    - type: Crawler
-  #  - type: SleepOnSSD
   - type: RandomMetadata
   - type: RandomHumanoidAppearance
   - type: Loadout
@@ -326,15 +317,6 @@
   id: MobHumanCitizenRefugeeCivilianC17
   suffix: Citizen
   components:
-  - type: TriggerOnSpawn
-    keyOut: GotRemoved
-  - type: RemoveComponentsOnTrigger
-    targetUser: false
-    keysIn:
-    - GotRemoved
-    components:
-    - type: Crawler
-  #  - type: SleepOnSSD
   - type: RandomMetadata
   - type: RandomHumanoidAppearance
   - type: Loadout

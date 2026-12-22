@@ -1664,7 +1664,7 @@
       methods: [ Touch ]
       effects:
       - !type:WashCreamPie
-  - type: Crawler
+  #- type: Crawler # Grosse-change
   - type: StatusIcon
     bounds: -0.5,-0.5,0.5,0.5
   - type: JobStatus # marks them as crew

@@ -1,8 +1,8 @@
 - type: entity
-  id: TrainCarLocomotiveC17
+  id: TrainCarBaseC17
   name: локомотив поезда бритвы
   description: Головной вагон состава Альянса. Тех, кто остался на путях, он не объезжает.
-  categories: [ HideSpawnMenu ]
+  abstract: true
   components:
   - type: Transform
   - type: InteractionOutline
@@ -33,18 +33,39 @@
     range: 20
     sound:
       collection: TrainRazor
-  - type: EmitSoundOnSpawn
-    sound:
-      path: /Audio/_Grosse/Vehicles/razortrain_horn1.ogg
-      params:
-        volume: 5
   - type: TrainCar
     speed: 12
     direction: East
 
 - type: entity
+  id: TrainCarLocomotiveC17
+  name: локомотив поезда бритвы
+  description: Головной вагон состава Альянса. Тех, кто остался на путях, он не объезжает.
+  parent: TrainCarBaseC17
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    layers:
+      - state: train
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_Grosse/Vehicles/razortrain_horn1.ogg
+      params:
+        volume: 20
+  #- type: PointLight
+  #  mask: /Textures/Effects/LightMasks/cone.png
+  #  offset: -2,0.0
+  #  color: "#00FFFF"
+  #  enabled: true
+  #  energy: 2
+  #  rotation: 90 #повороты не работают, ебал я их рот
+  #  radius: 15
+  #  netsync: false
+  #  autoRot: true
+
+- type: entity
   id: TrainCarWagonC17
-  parent: TrainCarLocomotiveC17
+  parent: TrainCarBaseC17
   name: грузовой вагон поезда бритвы
   description: Закрытый грузовой вагон того же состава.
   categories: [ HideSpawnMenu ]
@@ -55,7 +76,7 @@
 
 - type: entity
   id: TrainCarWagonOpenC17
-  parent: TrainCarLocomotiveC17
+  parent: TrainCarBaseC17
   name: открытый грузовой вагон поезда бритвы
   description: Открытый грузовой вагон того же состава.
   categories: [ HideSpawnMenu ]

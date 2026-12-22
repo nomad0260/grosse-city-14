@@ -287,6 +287,8 @@
   - type: Sprite
     sprite: _Grosse/Structures/pushcart01a.rsi
     state: pushcart01a
+    drawdepth: Mobs
+    scale: 0.8,0.8
     noRot: false
   - type: Destructible
     thresholds:
@@ -301,7 +303,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.75,-0.65,0.75,0.25"
+          bounds: "-0.2,-0.5,0.2,0.5"
         density: 250
         hard: true
         layer:
@@ -447,6 +449,8 @@
     noRot: true
     sprite: _Grosse/Structures/Furniture/server.rsi
     state: serveh
+    offset: 0,0.25
+    drawdepth: Mobs
   - type: InteractionOutline
   - type: Physics
   - type: Fixtures

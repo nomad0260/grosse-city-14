@@ -104,7 +104,7 @@
   - type: SleepEmitSound
   # - type: SSDIndicator # Grosse-change
   - type: StandingState
-  - type: Crawler
+  #- type: Crawler # Grosse-change
   - type: Dna
   - type: MindContainer
   - type: MindExaminable
