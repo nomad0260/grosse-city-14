@@ -21,7 +21,7 @@
     steerRate: 3
     minSteerSpeed: 1
     handbrakeForce: 80000
-    maxDriveDamage: 250
+    maxDriveDamage: 500
     driftSound:
       path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
       params:
