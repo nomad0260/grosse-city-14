@@ -37,11 +37,17 @@ public sealed partial class FrictionContactsSystem : EntitySystem
 
         foreach (var ent in _toUpdate)
         {
+            if (TerminatingOrDeleted(ent))
+                continue;
+
             _speedModifierSystem.RefreshFrictionModifiers(ent);
         }
 
         foreach (var ent in _toRemove)
         {
+            if (TerminatingOrDeleted(ent))
+                continue;
+
             RemComp<FrictionModifiedByContactComponent>(ent);
         }
 
@@ -138,7 +144,8 @@ public sealed partial class FrictionContactsSystem : EntitySystem
 
     public void AddModifiedEntity(EntityUid uid)
     {
-        if (!HasComp<MovementSpeedModifierComponent>(uid))
+        // EndCollide can fire while the other entity is already terminating.
+        if (TerminatingOrDeleted(uid) || !HasComp<MovementSpeedModifierComponent>(uid))
             return;
 
         EnsureComp<FrictionModifiedByContactComponent>(uid);

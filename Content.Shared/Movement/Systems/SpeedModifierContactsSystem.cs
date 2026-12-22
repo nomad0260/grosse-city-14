@@ -40,11 +40,17 @@ public sealed partial class SpeedModifierContactsSystem : EntitySystem
 
         foreach (var ent in _toUpdate)
         {
+            if (TerminatingOrDeleted(ent))
+                continue;
+
             _speedModifierSystem.RefreshMovementSpeedModifiers(ent);
         }
 
         foreach (var ent in _toRemove)
         {
+            if (TerminatingOrDeleted(ent))
+                continue;
+
             RemComp<SpeedModifiedByContactComponent>(ent);
         }
 
@@ -164,7 +170,8 @@ public sealed partial class SpeedModifierContactsSystem : EntitySystem
     /// <param name="uid">The entity to be added.</param>
     public void AddModifiedEntity(EntityUid uid)
     {
-        if (!HasComp<MovementSpeedModifierComponent>(uid))
+        // EndCollide can fire while the other entity is already terminating, e.g. immovable rods deleting contacts.
+        if (TerminatingOrDeleted(uid) || !HasComp<MovementSpeedModifierComponent>(uid))
             return;
 
         EnsureComp<SpeedModifiedByContactComponent>(uid);
