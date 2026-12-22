@@ -2,6 +2,9 @@ using Content.Shared.Destructible;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Audio;
 using Robust.Shared.Network;
+// Grosse-edit-start
+using Robust.Shared.Physics.Components;
+// Grosse-edit-end
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Random;
 
@@ -63,6 +66,11 @@ public sealed partial class GibbingSystem : EntitySystem
 
     private void FlingDroppedEntity(EntityUid target)
     {
+        // Grosse-edit-start: virtual items listed as giblets have no physics body.
+        if (!HasComp<PhysicsComponent>(target))
+            return;
+        // Grosse-edit-end
+
         var impulse = GibletLaunchImpulse + _random.NextFloat(GibletLaunchImpulseVariance);
         var scatterVec = _random.NextAngle().ToVec() * impulse;
         _physics.ApplyLinearImpulse(target, scatterVec);
