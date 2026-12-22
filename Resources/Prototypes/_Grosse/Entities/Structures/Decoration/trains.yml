@@ -258,6 +258,7 @@
       collection: FootstepCatwalk
       params:
         volume: 8
+  - type: TrainRail
 
 - type: entity
   id: TrainRailMetalC17
