@@ -5,9 +5,17 @@
   categories: [ HideSpawnMenu ]
   components:
   - type: Transform
+  - type: InteractionOutline
+  - type: Clickable
   - type: Physics
     bodyType: KinematicController
     fixedRotation: true
+  - type: Sprite
+    sprite: _Grosse/Structures/Railroad/trains_cmb.rsi
+    noRot: false
+    drawdepth: Mobs
+    layers:
+      - state: train
   - type: Fixtures
     fixtures:
       fix1:
@@ -15,19 +23,24 @@
         density: 1
         shape:
           !type:PhysShapeAabb
-          bounds: "-0.45,-1.6,0.45,1.6"
+          bounds: "-1.25,-0.25,0.25,0.25"
         mask:
         - FullTileMask
         layer:
         - MobLayer
-  - type: Sprite
-    sprite: _Grosse/Structures/Railroad/trains_cmb.rsi
-    noRot: false
-    drawdepth: Mobs
-    layers:
-    - state: train
+  - type: AmbientSound
+    volume: 3
+    range: 20
+    sound:
+      collection: TrainRazor
+  - type: EmitSoundOnSpawn
+    sound:
+      path: /Audio/_Grosse/Vehicles/razortrain_horn1.ogg
+      params:
+        volume: 5
   - type: TrainCar
-    speed: 6
+    speed: 12
+    direction: East
 
 - type: entity
   id: TrainCarWagonC17
@@ -58,6 +71,15 @@
   placement:
     mode: SnapgridCenter
   components:
+  - type: Sprite
+    sprite: Markers/cross.rsi
+    layers:
+    - state: red
+      scale: 3, 3
+    - state: train
+      sprite: _Grosse/Structures/Railroad/trains_cmb.rsi
+  - type: InteractionOutline
+  - type: Clickable
   - type: Transform
     anchored: true
   - type: DeviceNetwork
@@ -72,7 +94,7 @@
     - On
     - Off
   - type: TrainSpawner
-    direction: North
+    direction: East
     speed: 6
     spacing: 3.5
     cooldown: 20
@@ -80,6 +102,8 @@
     - TrainCarLocomotiveC17
     - TrainCarWagonC17
     - TrainCarWagonOpenC17
+    - TrainCarWagonC17
+    - TrainCarWagonC17
 
 - type: entity
   id: TrainStopC17
