@@ -557,7 +557,7 @@ public sealed class GrosseCarTest : GameTest
             var driver = entityManager.SpawnEntity(DummyId, coords);
             Assert.That(cars.TryEnterSlot(driver, car, "driver", skipDelay: true), Is.True);
 
-            var hit = new DamageSpecifier { DamageDict = { ["Blunt"] = 250 } };
+            var hit = new DamageSpecifier { DamageDict = { ["Blunt"] = 500 } };
             Assert.That(damageable.TryChangeDamage(car, hit, ignoreResistances: true), Is.True);
 
             var component = entityManager.GetComponent<GrosseCarComponent>(car);
