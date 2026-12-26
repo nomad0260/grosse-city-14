@@ -307,6 +307,28 @@
   name: sandstone
 
 - type: entity
+  parent: BaseWallC17
+  id: WallStoneC17
+  name: stone
+  suffix: WallC17
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Walls/stonewall.rsi
+  - type: Icon
+    sprite: _Grosse/Structures/Walls/stonewall.rsi
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 1500
+      behaviors:
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: IconSmooth
+    key: walls
+    base: wall
+
+- type: entity
   parent:
   - BaseStructure
   - WallIndestructible
