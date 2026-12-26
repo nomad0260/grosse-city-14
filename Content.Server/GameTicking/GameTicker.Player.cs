@@ -1,4 +1,5 @@
 using Content.Corvax.Interfaces.Server;
+using Content.Server._Grosse.DiscordAuth; // Grosse-edit
 using Content.Shared.Administration;
 using Content.Shared.CCVar;
 using Content.Shared.Database;
@@ -57,8 +58,11 @@ namespace Content.Server.GameTicking
                     // Make the player actually join the game.
                     // timer time must be > tick length
                     // Corvax-Queue-Start
-                    if (!IoCManager.Instance!.TryResolveType<IServerJoinQueueManager>(out _))
+                    // Grosse-edit-start: Discord auth holds JoinGame until the client leaves the linking screen.
+                    var discordAuth = IoCManager.Resolve<DiscordAuthManager>();
+                    if (!IoCManager.Instance!.TryResolveType<IServerJoinQueueManager>(out _) && !discordAuth.IsEnabled)
                         Timer.Spawn(0, () => _playerManager.JoinGame(args.Session));
+                    // Grosse-edit-end
                     // Corvax-Queue-End
 
                     var record = await _db.GetPlayerRecordByUserId(args.Session.UserId);

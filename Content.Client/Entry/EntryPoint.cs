@@ -1,3 +1,5 @@
+using Content.Client._Grosse.DiscordAuth; // Grosse-edit
+using Content.Corvax.Interfaces.Shared; // Grosse-edit
 using Content.Client.Administration.Managers;
 using Content.Client.Changelog;
 using Content.Client.Chat.Managers;
@@ -83,6 +85,9 @@ namespace Content.Client.Entry
         [Dependency] private ClientsidePlaytimeTrackingManager _clientsidePlaytimeManager = default!;
         [Dependency] private ClientFeedbackManager _feedbackManager = null!;
         [Dependency] private EntityScreenshotGenerator _entityScreenshotGenerator = default!; // Corvax-Wiki
+        [Dependency] private DiscordAuthManager _discordAuthManager = default!; // Grosse-edit
+        [Dependency] private ISharedSponsorsManager _sponsorsManager = default!; // Grosse-edit
+        [Dependency] private ISharedLoadoutsManager _sharedLoadoutsManager = default!; // Grosse-edit
 
         public override void PreInit()
         {
@@ -178,6 +183,9 @@ namespace Content.Client.Entry
             _userInterfaceManager.SetActiveTheme(_configManager.GetCVar(CVars.InterfaceTheme));
             _documentParsingManager.Initialize();
             _titleWindowManager.Initialize();
+            _discordAuthManager.Initialize(); // Grosse-edit
+            _sponsorsManager.Initialize(); // Grosse-edit
+            _sharedLoadoutsManager.Initialize(); // Grosse-edit
             _feedbackManager.Initialize();
 
             _baseClient.RunLevelChanged += (_, args) =>

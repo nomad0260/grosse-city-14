@@ -1,0 +1,41 @@
+# Sponsor inventory loadouts whose items already exist in this build.
+- type: loadout
+  id: PowerDrillBkm
+  storage:
+    back:
+    - PowerDrill
+
+- type: loadout
+  id: SpaceCash5000Bkm
+  storage:
+    back:
+    - SpaceCash500
+
+- type: loadout
+  id: ClothingOuterHardsuitLingBkm
+  equipment:
+    outerClothing: ClothingOuterHardsuitLing
+
+- type: loadout
+  id: FancyCrownLoadout
+  storage:
+    back:
+    - ClothingHeadHatFancyCrown
+
+- type: loadout
+  id: PresentRandomKonkursBkm
+  storage:
+    back:
+    - PresentRandom
+
+- type: loadout
+  id: ScarfSyndieKonkursBkm
+  storage:
+    back:
+    - ClothingNeckScarfStripedSyndieRed
+
+- type: loadout
+  id: BizarreHatKonkursBkm
+  storage:
+    back:
+    - ClothingHeadHatBizarreSoft

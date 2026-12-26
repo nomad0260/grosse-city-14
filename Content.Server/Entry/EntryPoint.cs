@@ -1,3 +1,5 @@
+using Content.Server._Grosse.DiscordAuth; // Grosse-edit
+using Content.Corvax.Interfaces.Shared; // Grosse-edit
 using Content.Server.Acz;
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
@@ -81,6 +83,9 @@ namespace Content.Server.Entry
         [Dependency] private ServerInfoManager _serverInfo = default!;
         [Dependency] private ServerUpdateManager _updateManager = default!;
         [Dependency] private ServerFeedbackManager _feedbackManager = null!;
+        [Dependency] private DiscordAuthManager _discordAuthManager = default!; // Grosse-edit
+        [Dependency] private ISharedSponsorsManager _sharedSponsorsManager = default!; // Grosse-edit
+        [Dependency] private ISharedLoadoutsManager _sharedLoadoutsManager = default!; // Grosse-edit
 
         public override void PreInit()
         {
@@ -138,6 +143,9 @@ namespace Content.Server.Entry
             _job.Initialize();
             _rateLimit.Initialize();
             IoCManager.Resolve<TTSManager>().Initialize(); // Corvax-TTS
+            _discordAuthManager.Initialize(); // Grosse-edit
+            _sharedSponsorsManager.Initialize(); // Grosse-edit
+            _sharedLoadoutsManager.Initialize(); // Grosse-edit
         }
 
         public override void PostInit()

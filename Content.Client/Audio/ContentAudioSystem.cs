@@ -30,6 +30,9 @@ public sealed partial class ContentAudioSystem : SharedContentAudioSystem
     public const float LobbyMultiplier = 3f;
     public const float InterfaceMultiplier = 2f;
     public const float TtsMultiplier = 3f; // Corvax-TTS
+    public const float TtsHeadsetMultiplier = 3f; // Grosse-edit
+    public const float TtsMinSliderRatio = 0.2f; // Grosse-edit: 20% minimum so TTS cannot be fully muted
+    public const float TtsAnnounceMultiplier = 2f; // Grosse-edit
 
     public override void Initialize()
     {

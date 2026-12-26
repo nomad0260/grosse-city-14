@@ -1,3 +1,6 @@
+using Content.Server._Grosse.DiscordAuth; // Grosse-edit
+using Content.Server._Grosse.Sponsors; // Grosse-edit
+using Content.Corvax.Interfaces.Shared; // Grosse-edit
 using Content.Server.Administration;
 using Content.Server.Administration.Logs;
 using Content.Server.Administration.Managers;
@@ -82,5 +85,8 @@ internal static class ServerContentIoC
         deps.Register<ServerFeedbackManager>();
         deps.Register<ISharedFeedbackManager, ServerFeedbackManager>();
         IoCManager.Register<TTSManager>(); // Corvax-TTS
+        deps.Register<DiscordAuthManager>(); // Grosse-edit
+        deps.Register<ISharedSponsorsManager, SponsorsManager>(); // Grosse-edit
+        deps.Register<ISharedLoadoutsManager, LoadoutsManager>(); // Grosse-edit
     }
 }

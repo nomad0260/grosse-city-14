@@ -1,4 +1,8 @@
-﻿using Content.Client.Administration.Managers;
+﻿using Content.Client._Grosse.DiscordAuth; // Grosse-edit
+using Content.Client._Grosse.Sponsors; // Grosse-edit
+using Content.Corvax.Interfaces.Client; // Grosse-edit
+using Content.Corvax.Interfaces.Shared; // Grosse-edit
+using Content.Client.Administration.Managers;
 using Content.Client.Changelog;
 using Content.Client.Chat.Managers;
 using Content.Client.Clickable;
@@ -38,6 +42,10 @@ namespace Content.Client.IoC
         public static void Register(IDependencyCollection collection)
         {
             SharedContentIoC.Register(collection);
+            collection.Register<DiscordAuthManager>(); // Grosse-edit
+            collection.Register<ISharedSponsorsManager, SponsorsManager>(); // Grosse-edit
+            collection.Register<ISponsorWindowCreator, SponsorWindowCreator>(); // Grosse-edit
+            collection.Register<ISharedLoadoutsManager, LoadoutsManager>(); // Grosse-edit
             collection.Register<IParallaxManager, ParallaxManager>();
             collection.Register<GeneratedParallaxCache>();
             collection.Register<EntityScreenshotRenderService>(); // Corvax-Wiki

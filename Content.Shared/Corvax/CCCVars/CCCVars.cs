@@ -49,6 +49,26 @@ public sealed class CCCVars
     public static readonly CVarDef<float> TTSVolume =
         CVarDef.Create("tts.volume", 0f, CVar.CLIENTONLY | CVar.ARCHIVE);
 
+    // Grosse-edit-start
+    /// <summary>
+    /// Default volume setting of headset (radio) TTS sound.
+    /// </summary>
+    public static readonly CVarDef<float> TTSHeadsetVolume =
+        CVarDef.Create("tts.headset_volume", 0.6f, CVar.CLIENTONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// VoiceId for announcement TTS.
+    /// </summary>
+    public static readonly CVarDef<string> TTSAnnounceVoiceId =
+        CVarDef.Create("tts.announce_voice", "Announcer", CVar.SERVERONLY | CVar.ARCHIVE);
+
+    /// <summary>
+    /// Default volume setting of TTS announcement sound.
+    /// </summary>
+    public static readonly CVarDef<float> TTSAnnounceVolume =
+        CVarDef.Create("tts.announce_volume", 0f, CVar.CLIENTONLY | CVar.ARCHIVE);
+    // Grosse-edit-end
+
     /// <summary>
     /// Count of in-memory cached tts voice lines.
     /// </summary>

@@ -78,7 +78,12 @@ public sealed partial class LoadoutGroupContainer : BoxContainer
         var groupLoadouts = _groupProto.Loadouts;
         if (collection.TryResolveType<ISharedLoadoutsManager>(out var loadoutsManager) && _groupProto.ID == "Inventory")
         {
-            groupLoadouts = loadoutsManager.GetClientPrototypes().Select(id => (ProtoId<LoadoutPrototype>)id).ToList();
+            // Grosse-edit-start: skip sponsor loadout ids that are missing from this build.
+            groupLoadouts = loadoutsManager.GetClientPrototypes()
+                .Where(id => protoMan.HasIndex<LoadoutPrototype>(id))
+                .Select(id => (ProtoId<LoadoutPrototype>)id)
+                .ToList();
+            // Grosse-edit-end
         }
         // Corvax-Loadouts-End
 

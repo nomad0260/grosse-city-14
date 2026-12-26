@@ -1,0 +1,9 @@
+discord-auth-title = Discord authorization
+discord-auth-info = To access the server you need to link your SS14 account with Discord
+discord-auth-warn = Don't worry, it only takes a couple of clicks!
+discord-auth-link = Link:
+discord-auth-browser-btn = Open in browser
+discord-auth-quit-btn = Quit
+discord-auth-qrcode = QR code of the link below to scan on your phone
+discord-auth-bypass = Skip
+role-required-discord = Discord authorization is required!

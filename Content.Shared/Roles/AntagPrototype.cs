@@ -50,6 +50,14 @@ public sealed partial class AntagPrototype : IPrototype
     [DataField, Access(typeof(SharedRoleSystem), Other = AccessPermissions.None)]
     public HashSet<JobRequirement>? Requirements;
 
+    // Grosse-edit-start
+    /// <summary>
+    /// When true, the player must complete Discord authorization to take this antag role.
+    /// </summary>
+    [DataField]
+    public bool DiscordRequired { get; private set; }
+    // Grosse-edit-end
+
     /// <summary>
     /// Optional list of guides associated with this antag. If the guides are opened, the first entry in this list
     /// will be used to select the currently selected guidebook.

@@ -1,3 +1,4 @@
+using Content.Server.Corvax.TTS; // Grosse-edit
 using Content.Shared.Chat;
 using Content.Shared.Inventory.Events;
 using Content.Shared.Radio;
@@ -110,6 +111,9 @@ public sealed partial class HeadsetSystem : SharedHeadsetSystem
         }
 
         if (TryComp(parent, out ActorComponent? actor))
+        {
             _netMan.ServerSendMessage(args.ChatMsg, actor.PlayerSession.Channel);
+            RaiseLocalEvent(parent, new RequestTtsRadioEvent(actor.PlayerSession, args.Channel, args.MessageSource, args.ChatMsg)); // Grosse-edit
+        }
     }
 }
