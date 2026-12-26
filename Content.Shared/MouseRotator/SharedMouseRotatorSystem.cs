@@ -70,6 +70,13 @@ public abstract partial class SharedMouseRotatorSystem : EntitySystem
             }
         }
 
+        if (TryComp<GrosseCarRiderComponent>(target, out var rider) &&
+            TryComp<GrosseCarComponent>(rider.Car, out var car) &&
+            car.Ride.LockRiderRotation)
+        {
+            return;
+        }
+
         if (!TryComp<MouseRotatorComponent>(target, out var rotator))
         {
             if (attached == target)

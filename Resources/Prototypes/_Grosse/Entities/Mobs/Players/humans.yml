@@ -221,15 +221,6 @@
   id: MobHumanAdministrationReferentC17
   suffix: Citizen
   components:
-  - type: TriggerOnSpawn
-    keyOut: GotRemoved
-  - type: RemoveComponentsOnTrigger
-    targetUser: false
-    keysIn:
-    - GotRemoved
-    components:
-    - type: Crawler
-  #  - type: SleepOnSSD
   - type: RandomMetadata
   - type: RandomHumanoidAppearance
   - type: Loadout
@@ -313,9 +304,12 @@
   components:
   - type: GhostRoleMobSpawner
     prototype: MobHumanCitizenRefugeeCivilianC17
+    availableTakeovers: 5
   - type: GhostRole
     name: Беженец
     description: Беженец что пытается выжить в мире где все представляет угрозу.
+    raffle:
+      settings: short
 
 - type: entity
   name: Беженец
@@ -323,15 +317,6 @@
   id: MobHumanCitizenRefugeeCivilianC17
   suffix: Citizen
   components:
-  - type: TriggerOnSpawn
-    keyOut: GotRemoved
-  - type: RemoveComponentsOnTrigger
-    targetUser: false
-    keysIn:
-    - GotRemoved
-    components:
-    - type: Crawler
-  #  - type: SleepOnSSD
   - type: RandomMetadata
   - type: RandomHumanoidAppearance
   - type: Loadout

@@ -25,6 +25,12 @@ public sealed partial class GrosseCarComponent : Component
     [DataField]
     public List<GrosseCarSlot> Slots = new();
 
+    /// <summary>
+    /// Open-seat overrides. Leave unset so existing cars keep two tracks, hidden occupants, and both hands occupied.
+    /// </summary>
+    [DataField]
+    public GrosseCarRideConfig Ride = new();
+
     [DataField]
     public TimeSpan EntryDelay = TimeSpan.FromSeconds(0.8);
 

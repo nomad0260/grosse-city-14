@@ -5,6 +5,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
 using Content.Shared.Input;
 using Content.Shared.Instruments;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
@@ -74,6 +75,8 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
 
         SubscribeLocalEvent<GrosseCarRiderComponent, UpdateCanMoveEvent>(OnRiderCanMove);
         SubscribeLocalEvent<GrosseCarRiderComponent, ComponentShutdown>(OnRiderShutdown);
+        SubscribeLocalEvent<GrosseCarRiderComponent, CanAttackFromContainerEvent>(OnRiderCanAttack);
+        SubscribeLocalEvent<GrosseCarRiderComponent, ChangeDirectionAttemptEvent>(OnRiderChangeDirection);
 
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.ShuttleBrake, InputCmdHandler.FromDelegate(OnHandbrakeDown, OnHandbrakeUp, handle: false, outsidePrediction: true))
@@ -91,6 +94,7 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
         UpdateEngine();
         UpdateMotionVisuals();
         UpdateAudio();
+        UpdateLockedRiderRotation();
     }
 
     private void OnStartup(Entity<GrosseCarComponent> ent, ref ComponentStartup args)
@@ -301,6 +305,31 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
             args.Cancel();
     }
 
+    private void OnRiderCanAttack(Entity<GrosseCarRiderComponent> ent, ref CanAttackFromContainerEvent args)
+    {
+        if (TryComp<GrosseCarComponent>(ent.Comp.Car, out var car) && car.Ride.AllowAttack)
+            args.CanAttack = true;
+    }
+
+    private void OnRiderChangeDirection(Entity<GrosseCarRiderComponent> ent, ref ChangeDirectionAttemptEvent args)
+    {
+        if (TryComp<GrosseCarComponent>(ent.Comp.Car, out var car) && car.Ride.LockRiderRotation)
+            args.Cancel();
+    }
+
+    private void UpdateLockedRiderRotation()
+    {
+        var query = EntityQueryEnumerator<GrosseCarRiderComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var rider, out var xform))
+        {
+            if (!TryComp<GrosseCarComponent>(rider.Car, out var car) || !car.Ride.LockRiderRotation)
+                continue;
+
+            if (!xform.LocalRotation.EqualsApprox(Angle.Zero, 0.001))
+                _transform.SetLocalRotation(uid, Angle.Zero, xform);
+        }
+    }
+
     private void OnRiderShutdown(Entity<GrosseCarRiderComponent> ent, ref ComponentShutdown args)
     {
         if (_timing.ApplyingState)
@@ -436,8 +465,14 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
         if (slot.IsDriver)
         {
             _mover.SetRelay(occupant, car.Owner);
-            _virtual.TryOccupyHands(car.Owner, occupant);
+            if (car.Comp.Ride.OccupiedHands > 0)
+                _virtual.TryOccupyHands(car.Owner, occupant, car.Comp.Ride.OccupiedHands);
+            else
+                _virtual.TryOccupyHands(car.Owner, occupant);
         }
+
+        if (car.Comp.Ride.LockRiderRotation)
+            _transform.SetLocalRotation(occupant, Angle.Zero);
 
         _blocker.UpdateCanMove(occupant);
 

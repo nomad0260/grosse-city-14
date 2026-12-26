@@ -57,6 +57,17 @@
       behaviors:
       - !type:DoActsBehavior
         acts: [ "Destruction" ]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.5,-0.5,0.5,-0.3"
+        density: 155
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
   - type: PointLight
     radius: 2
     energy: 3

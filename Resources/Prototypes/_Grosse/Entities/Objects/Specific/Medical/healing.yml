@@ -5,9 +5,17 @@
   description: Healthvial for C17 overwatch units, based on antlion seem.
   components:
   - type: Sprite
-    sprite: _Grosse/rsi/hlstaff/medical.rsi
-    state: aptejka-mini
+    sprite: _Grosse/Objects/Specific/Medical/beaker.rsi
+    state: beaker1
   - type: Item
+    sprite: _Grosse/Objects/Specific/Medical/beaker.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      - state: inhand-left-fill-3
+      right:
+      - state: inhand-right
+      - state: inhand-right-fill-3
     shape:
     - 0,0,0,0
   - type: Healing
@@ -38,12 +46,18 @@
   description: Medkit for C17 overwatch units, based on antlion seem.
   components:
   - type: Sprite
-    sprite: _Grosse/rsi/hlstaff/medical.rsi
-    state: aptejka
+    sprite: _Grosse/Objects/Specific/Medical/firstaidkits.rsi
+    state: firstaid
   - type: Item
+    sprite: _Grosse/Objects/Specific/Medical/firstaidkits.rsi
     size: Normal
     shape:
     - 0,0,0,1
+    inhandVisuals:
+      left:
+      - state: firstaid-inhand-left
+      right:
+      - state: firstaid-inhand-right
   - type: Healing
     damageContainers:
     - Biological

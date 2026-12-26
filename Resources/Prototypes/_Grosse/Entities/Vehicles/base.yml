@@ -106,6 +106,7 @@
   - type: Tag
     tags:
     - DoorBumpOpener
+    - ImmovableObject
   - type: UnpoweredFlashlight
     toggleAction: ActionGrosseCarToggleLight
   - type: PointLight

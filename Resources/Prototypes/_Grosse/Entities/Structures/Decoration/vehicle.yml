@@ -7,6 +7,9 @@
   - type: Sprite
     scale: 1, 1
     drawdepth: Mobs
+  - type: Tag
+    tags:
+    - ImmovableObject
 
 - type: entity
   id: UAZStructureC17

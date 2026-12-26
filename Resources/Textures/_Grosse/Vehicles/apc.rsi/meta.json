@@ -1,0 +1,21 @@
+{
+    "version": 1,
+    "size": {
+    "x": 128,
+    "y": 128
+  },
+  "license": "Grosse Private Licence",
+  "copyright": "Made for Grosse-city-14 Project by HowJours AKA Howik",
+  "states":[
+    {
+        "name": "apc-base",
+        "directions": 4
+    },
+
+    {
+      "name": "apc-turret",
+      "directions": 4
+    }
+    
+  ]
+}

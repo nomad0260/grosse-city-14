@@ -53,6 +53,10 @@
   - type: Transform
     noRot: true
   - type: Stealth
+    hadOutline: true
+    maxVisibility: 0.2
+    minVisibility: 0.2
+    enabledOnDeath: false
   - type: Appearance
   - type: TriggerOnCollide
     fixtureID: fix1

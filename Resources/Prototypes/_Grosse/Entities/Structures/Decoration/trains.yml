@@ -7,6 +7,8 @@
   placement:
     mode: AlignTileAny
   components:
+  - type: InteractionOutline
+  - type: Clickable
   - type: Sprite
     sprite: _Grosse/Structures/Railroad/train.rsi
     drawdepth: Mobs
@@ -197,7 +199,6 @@
   components:
   - type: Sprite
     sprite: _Grosse/Structures/Railroad/trains_cmb.rsi
-    offset: 0,0.85
     noRot: true
     layers:
       - state: train
@@ -206,7 +207,7 @@
       fix1:
         shape:
           !type:PhysShapeAabb
-          bounds: "-1.25,-0.25,1.25,0.25"
+          bounds: "-1.5,-0.25,1.5,0.25"
         density: 5000
         mask:
         - LargeMobMask
@@ -219,7 +220,6 @@
   name: вагон позда бритвы
   components:
   - type: Sprite
-    offset: 0.4,1
     layers:
       - state: wagon
 
@@ -229,7 +229,6 @@
   name: вагон позда бритвы
   components:
   - type: Sprite
-    offset: 0.4,1
     layers:
       - state: wagon-open
 
