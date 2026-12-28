@@ -76,6 +76,7 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
         SubscribeLocalEvent<GrosseCarRiderComponent, UpdateCanMoveEvent>(OnRiderCanMove);
         SubscribeLocalEvent<GrosseCarRiderComponent, ComponentShutdown>(OnRiderShutdown);
         SubscribeLocalEvent<GrosseCarRiderComponent, CanAttackFromContainerEvent>(OnRiderCanAttack);
+        SubscribeLocalEvent<GrosseCarRiderComponent, CanAttackTargetInContainerEvent>(OnRiderCanBeAttacked);
         SubscribeLocalEvent<GrosseCarRiderComponent, ChangeDirectionAttemptEvent>(OnRiderChangeDirection);
 
         CommandBinds.Builder
@@ -309,6 +310,29 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
     {
         if (TryComp<GrosseCarComponent>(ent.Comp.Car, out var car) && car.Ride.AllowAttack)
             args.CanAttack = true;
+    }
+
+    private void OnRiderCanBeAttacked(Entity<GrosseCarRiderComponent> ent, ref CanAttackTargetInContainerEvent args)
+    {
+        if (IsExposedRider(ent.Owner, ent.Comp))
+            args.CanAttack = true;
+    }
+
+    /// <summary>
+    /// True when the rider sits in a visible seat, such as the motorcycle driver.
+    /// Closed cars keep <c>showEnts</c> false, so their crew stays untargetable.
+    /// </summary>
+    public bool IsExposedRider(EntityUid uid, GrosseCarRiderComponent? rider = null)
+    {
+        if (!Resolve(uid, ref rider, false))
+            return false;
+
+        if (TerminatingOrDeleted(rider.Car))
+            return false;
+
+        return _container.TryGetContainingContainer((uid, null), out var container) &&
+               container.Owner == rider.Car &&
+               container.ShowContents;
     }
 
     private void OnRiderChangeDirection(Entity<GrosseCarRiderComponent> ent, ref ChangeDirectionAttemptEvent args)

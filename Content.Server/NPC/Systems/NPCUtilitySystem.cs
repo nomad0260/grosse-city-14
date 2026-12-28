@@ -34,6 +34,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Temperature.Components;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
+using Content.Shared._Grosse.Cars; // Grosse-edit
 
 namespace Content.Server.NPC.Systems;
 
@@ -60,6 +61,7 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private TurretTargetSettingsSystem _turretTargetSettings = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
+    [Dependency] private SharedGrosseCarSystem _grosseCars = default!; // Grosse-edit
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
 
     private ObjectPool<HashSet<EntityUid>> _entPool =
@@ -226,6 +228,11 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                 {
                     if (container.Owner == owner)
                         return 0f;
+
+                    // Grosse-edit-start: visible open seats, such as a motorcycle driver, stay valid NPC targets.
+                    if (_grosseCars.IsExposedRider(targetUid))
+                        return 1f;
+                    // Grosse-edit-end
 
                     if (TryComp<EntityStorageComponent>(container.Owner, out var storageComponent))
                     {

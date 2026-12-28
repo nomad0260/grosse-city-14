@@ -3,20 +3,28 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.NPC;
+using Content.Server.NPC.HTN;
+using Content.Server.NPC.Systems;
 using Content.Shared._Grosse.Cars;
 using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
+using Content.Shared.FixedPoint;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NPC.Prototypes;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Prototypes;
+using Content.Shared.Weapons.Ranged.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
+using Robust.Shared.Map;
 using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 using Robust.Shared.Physics;
@@ -32,6 +40,7 @@ public sealed class GrosseCarTest : GameTest
 {
     private const string DummyId = "GrosseCarTestDummy";
     private const string CarId = "GrosseCarTestCar";
+    private static readonly ProtoId<NpcFactionPrototype> NanoTrasenFaction = "NanoTrasen";
 
     [TestPrototypes]
     private const string Prototypes = $@"
@@ -420,6 +429,93 @@ public sealed class GrosseCarTest : GameTest
             Assert.That(CountBlockingVirtuals(entityManager, driver, bike), Is.EqualTo(0),
                 "occupancy virtual items remained after the driver left the motorbike");
         });
+    }
+
+    [Test]
+    public async Task NpcsCanTargetAndHitMotorbikeDriver()
+    {
+        var pair = Pair;
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+        var entityManager = server.EntMan;
+        var cars = entityManager.System<SharedGrosseCarSystem>();
+        var blocker = entityManager.System<ActionBlockerSystem>();
+        var factions = entityManager.System<NpcFactionSystem>();
+        var utility = entityManager.System<NPCUtilitySystem>();
+        var guns = entityManager.System<SharedGunSystem>();
+        var damageable = entityManager.System<DamageableSystem>();
+
+        EntityUid bike = default;
+        EntityUid bikeDriver = default;
+        EntityUid car = default;
+        EntityUid carDriver = default;
+        EntityUid npc = default;
+        var failures = new List<string>();
+
+        await server.WaitAssertion(() =>
+        {
+            bike = entityManager.SpawnEntity("VehicleMotorbike17", coords);
+            bikeDriver = entityManager.SpawnEntity("MobHuman", coords);
+            factions.AddFaction(bikeDriver, NanoTrasenFaction);
+            Note(failures, cars.TryEnterSlot(bikeDriver, bike, "driver", skipDelay: true),
+                "driver did not enter the motorbike");
+
+            car = entityManager.SpawnEntity("VehicleKraz17", coords.Offset(new Vector2(0f, 3f)));
+            carDriver = entityManager.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 3f)));
+            factions.AddFaction(carDriver, NanoTrasenFaction);
+            Note(failures, cars.TryEnterSlot(carDriver, car, "driver", skipDelay: true),
+                "driver did not enter the closed car");
+
+            npc = entityManager.SpawnEntity("MobCombineSoldierAR2", coords.Offset(new Vector2(4f, 0f)));
+            if (entityManager.TryGetComponent(npc, out HTNComponent? htn))
+            {
+                htn.Blackboard.SetValue(NPCBlackboard.Owner, npc);
+                entityManager.RemoveComponent<HTNComponent>(npc);
+            }
+
+            Note(failures, cars.IsExposedRider(bikeDriver), "motorbike driver should count as an exposed rider");
+            Note(failures, !cars.IsExposedRider(carDriver), "closed car driver should stay hidden");
+            Note(failures, blocker.CanAttack(npc, bikeDriver), "NPC should be able to attack the motorbike driver");
+            Note(failures, !blocker.CanAttack(npc, carDriver), "NPC should not attack a driver inside a closed car");
+
+            var blackboard = new NPCBlackboard();
+            blackboard.SetValue(NPCBlackboard.Owner, npc);
+            blackboard.SetValue("VisionRadius", 20f);
+            blackboard.SetValue("AggroVisionRadius", 20f);
+            var targets = utility.GetEntities(blackboard, "NearbyGunTargets", bestOnly: false);
+            Note(failures, targets.Entities.ContainsKey(bikeDriver),
+                "NPC gun targeting should include the motorbike driver");
+            Note(failures, !targets.Entities.ContainsKey(carDriver),
+                "NPC gun targeting should ignore a driver inside a closed car");
+        });
+        Report(failures);
+
+        await server.WaitRunTicks(1);
+
+        var startDamage = FixedPoint2.Zero;
+        var hitFailures = new List<string>();
+        await server.WaitAssertion(() =>
+        {
+            startDamage = damageable.GetTotalDamage(bikeDriver);
+            Note(hitFailures, guns.TryGetGun(npc, out var gun), "combine soldier should have a gun");
+            if (gun.Owner.IsValid())
+            {
+                Note(hitFailures, guns.AttemptShoot(npc, gun, entityManager.GetComponent<TransformComponent>(bikeDriver).Coordinates, bikeDriver),
+                    "NPC gun should fire at the motorbike driver");
+            }
+        });
+
+        await server.WaitRunTicks(15);
+
+        await server.WaitAssertion(() =>
+        {
+            Note(hitFailures, damageable.GetTotalDamage(bikeDriver) > startDamage,
+                "a shot aimed at the motorbike driver should damage the rider");
+            Note(hitFailures, damageable.GetTotalDamage(carDriver) == FixedPoint2.Zero,
+                "the closed car driver should stay unharmed");
+        });
+        Report(hitFailures);
     }
 
     [Test]

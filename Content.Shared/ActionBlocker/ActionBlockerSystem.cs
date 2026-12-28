@@ -192,7 +192,12 @@ namespace Content.Shared.ActionBlocker
             // If target is in a container can we attack
             if (target != null && _container.IsEntityInContainer(target.Value))
             {
-                return false;
+                // Grosse-edit-start: an exposed vehicle rider can still be attacked.
+                var containedEv = new CanAttackTargetInContainerEvent();
+                RaiseLocalEvent(target.Value, containedEv);
+                if (!containedEv.CanAttack)
+                    return false;
+                // Grosse-edit-end
             }
 
             _container.TryGetOuterContainer(uid, Transform(uid), out var outerContainer);

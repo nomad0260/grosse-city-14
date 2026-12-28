@@ -1,12 +1,15 @@
 using System.Numerics;
+using Content.Shared.Cover;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Effects;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Physics;
+using Content.Shared.Projectiles;
 using Content.Shared.Stunnable;
 using Content.Shared.Throwing;
+using Content.Shared.Weapons.Ranged.Components;
 using Content.Shared.Whitelist;
 using Robust.Shared.Audio;
 using Robust.Shared.Map.Components;
@@ -33,10 +36,49 @@ public sealed partial class SharedGrosseCarSystem
     [Dependency] private EntityQuery<MapGridComponent> _mapGridQuery = default!;
     [Dependency] private EntityQuery<MobStateComponent> _mobStateQuery = default!;
     [Dependency] private EntityQuery<PhysicsComponent> _physicsQuery = default!;
+    [Dependency] private EntityQuery<ProjectileComponent> _projectileQuery = default!;
+    [Dependency] private EntityQuery<TargetedProjectileComponent> _targetedProjectileQuery = default!;
 
     private void InitializeCollision()
     {
         SubscribeLocalEvent<GrosseCarComponent, StartCollideEvent>(OnStartCollide);
+        SubscribeLocalEvent<GrosseCarComponent, PreventCollideEvent>(OnCarPreventCollide, before: new[] { typeof(CoverSystem) });
+    }
+
+    /// <summary>
+    /// A contained rider has no collision, so a shot aimed at an exposed driver would pass through the bike.
+    /// Apply that hit to the rider and let the projectile ignore the hull.
+    /// </summary>
+    private void OnCarPreventCollide(Entity<GrosseCarComponent> ent, ref PreventCollideEvent args)
+    {
+        if (args.Cancelled)
+            return;
+
+        if (!_projectileQuery.TryComp(args.OtherEntity, out var projectile) || projectile.ProjectileSpent)
+            return;
+
+        if (!_targetedProjectileQuery.TryComp(args.OtherEntity, out var targeted))
+            return;
+
+        if (!_riderQuery.TryComp(targeted.Target, out var rider) || rider.Car != ent.Owner)
+            return;
+
+        if (!IsExposedRider(targeted.Target, rider))
+            return;
+
+        args.Cancelled = true;
+
+        if (_timing.ApplyingState || _net.IsClient)
+            return;
+
+        var damage = projectile.Damage * _damageable.UniversalProjectileDamageModifier;
+        var hitEv = new ProjectileHitEvent(damage, targeted.Target, projectile.Shooter);
+        RaiseLocalEvent(args.OtherEntity, ref hitEv);
+        _damageable.TryChangeDamage(targeted.Target, hitEv.Damage, projectile.IgnoreResistances, origin: projectile.Shooter);
+        projectile.ProjectileSpent = true;
+
+        if (projectile.DeleteOnCollide)
+            QueueDel(args.OtherEntity);
     }
 
     private void OnStartCollide(Entity<GrosseCarComponent> ent, ref StartCollideEvent args)
