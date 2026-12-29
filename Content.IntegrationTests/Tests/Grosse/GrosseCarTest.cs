@@ -460,12 +460,20 @@ public sealed class GrosseCarTest : GameTest
             factions.AddFaction(bikeDriver, NanoTrasenFaction);
             Note(failures, cars.TryEnterSlot(bikeDriver, bike, "driver", skipDelay: true),
                 "driver did not enter the motorbike");
+            Note(failures, factions.IsMember(bike, NanoTrasenFaction),
+                "motorbike should take the driver's faction");
+            Note(failures, factions.IsMember(bikeDriver, NanoTrasenFaction),
+                "motorbike driver should keep their faction after entering");
 
             car = entityManager.SpawnEntity("VehicleKraz17", coords.Offset(new Vector2(0f, 3f)));
             carDriver = entityManager.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 3f)));
             factions.AddFaction(carDriver, NanoTrasenFaction);
             Note(failures, cars.TryEnterSlot(carDriver, car, "driver", skipDelay: true),
                 "driver did not enter the closed car");
+            Note(failures, factions.IsMember(car, NanoTrasenFaction),
+                "closed car should take the driver's faction");
+            Note(failures, factions.IsMember(carDriver, NanoTrasenFaction),
+                "closed car driver should keep their faction after entering");
 
             npc = entityManager.SpawnEntity("MobCombineSoldierAR2", coords.Offset(new Vector2(4f, 0f)));
             if (entityManager.TryGetComponent(npc, out HTNComponent? htn))
@@ -514,6 +522,12 @@ public sealed class GrosseCarTest : GameTest
                 "a shot aimed at the motorbike driver should damage the rider");
             Note(hitFailures, damageable.GetTotalDamage(carDriver) == FixedPoint2.Zero,
                 "the closed car driver should stay unharmed");
+            Note(hitFailures, cars.TryEject((bike, entityManager.GetComponent<GrosseCarComponent>(bike)), bikeDriver, bikeDriver, skipDelay: true),
+                "motorbike driver was not ejected");
+            Note(hitFailures, !factions.IsMember(bike, NanoTrasenFaction),
+                "motorbike should drop the driver's faction after the driver leaves");
+            Note(hitFailures, factions.IsMember(bikeDriver, NanoTrasenFaction),
+                "motorbike driver should keep their faction after leaving");
         });
         Report(hitFailures);
     }

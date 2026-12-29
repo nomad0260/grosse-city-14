@@ -175,6 +175,40 @@ public sealed partial class NpcFactionSystem : EntitySystem
             RefreshFactions((ent, ent.Comp));
     }
 
+    // Grosse-edit-start: a driven vehicle takes the driver's factions, then drops them when the seat is empty.
+    /// <summary>
+    /// Replaces <paramref name="target"/> factions with those of <paramref name="source"/>.
+    /// If the source has no factions, the target stops being a faction member.
+    /// </summary>
+    public void CopyFactions(EntityUid source, EntityUid target)
+    {
+        if (!TryComp<NpcFactionMemberComponent>(source, out var sourceComp) || sourceComp.Factions.Count == 0)
+        {
+            RemComp<NpcFactionMemberComponent>(target);
+            return;
+        }
+
+        var targetComp = EnsureComp<NpcFactionMemberComponent>(target);
+        targetComp.Factions.Clear();
+        targetComp.Factions.UnionWith(sourceComp.Factions);
+        targetComp.AddFriendlyFactions = sourceComp.AddFriendlyFactions != null
+            ? new HashSet<ProtoId<NpcFactionPrototype>>(sourceComp.AddFriendlyFactions)
+            : null;
+        targetComp.AddHostileFactions = sourceComp.AddHostileFactions != null
+            ? new HashSet<ProtoId<NpcFactionPrototype>>(sourceComp.AddHostileFactions)
+            : null;
+        RefreshFactions((target, targetComp));
+    }
+
+    /// <summary>
+    /// Removes faction membership from an entity that only borrowed another entity's factions.
+    /// </summary>
+    public void RemoveFactionMember(EntityUid uid)
+    {
+        RemComp<NpcFactionMemberComponent>(uid);
+    }
+    // Grosse-edit-end
+
     public IEnumerable<EntityUid> GetNearbyHostiles(Entity<NpcFactionMemberComponent?, FactionExceptionComponent?> ent, float range)
     {
         if (!Resolve(ent, ref ent.Comp1, false))

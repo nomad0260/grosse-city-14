@@ -13,6 +13,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
@@ -44,6 +45,7 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedMoverController _mover = default!;
+    [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedVirtualItemSystem _virtual = default!;
@@ -493,6 +495,8 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
                 _virtual.TryOccupyHands(car.Owner, occupant, car.Comp.Ride.OccupiedHands);
             else
                 _virtual.TryOccupyHands(car.Owner, occupant);
+
+            _factions.CopyFactions(occupant, car.Owner);
         }
 
         if (car.Comp.Ride.LockRiderRotation)
@@ -537,6 +541,7 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
             RemComp<RelayInputMoverComponent>(occupant);
             _virtual.DeleteInHandsMatching(occupant, car.Owner);
             _ui.CloseUi(car.Owner, InstrumentUiKey.Key, occupant);
+            _factions.RemoveFactionMember(car.Owner);
         }
 
         RemComp<GrosseCarRiderComponent>(occupant);
