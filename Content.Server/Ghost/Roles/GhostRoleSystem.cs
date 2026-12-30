@@ -720,6 +720,11 @@ public sealed partial class GhostRoleSystem : EntitySystem
         if (!ghostRole.ReregisterOnGhost || component.LifeStage > ComponentLifeStage.Running)
             return;
 
+        //Grosse-remote-control-start
+        if (args.Mind.Comp.IsVisitingEntity)
+            return;
+        //Grosse-remote-control-end
+
         ghostRole.Taken = false;
         RegisterGhostRole((uid, ghostRole));
     }

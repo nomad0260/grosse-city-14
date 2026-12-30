@@ -260,9 +260,6 @@
       - UniversalUnion
   - type: ZombieImmune
   - type: FlashImmunity
-  - type: HTN
-    rootTask:
-      task: IdleCompound
   - type: Climbing
   - type: NameIdentifier
     group: GenericNumber

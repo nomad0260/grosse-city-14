@@ -3,9 +3,10 @@
   name: manhack
   suffix: suppa manhack
   parent: [ SynthMobBase, FlyingMobBase ]
-  description: Мэнхэк, в терминологии Альянса — потрошитель, иногда именуемый повстанцами как хэк — небольшой робот, используемый Альянсом для сканирования и зачистки территории.
+  description: Мэнхек, в терминологии Альянса — потрошитель, иногда именуемый повстанцами как хэк — небольшой робот, используемый Альянсом для сканирования и зачистки территории.
   components:
   - type: CombatMode
+  - type: RemotelyControllable
   - type: MeleeWeapon
     hidden: true
     soundHit:

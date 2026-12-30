@@ -5,6 +5,7 @@
   description: Городской сканер, также известный как Сканер типа I — легкобронированный робот (дрон), снабженный камерой для фото-видео съемки. Используется Альянсом для контроля над городом Сити 14.
   components:
   - type: CombatMode
+  - type: RemotelyControllable
   - type: MeleeWeapon
     hidden: true
     damage:
@@ -117,3 +118,17 @@
   - type: GhostRole
     name: Городской сканер
     description: Городской сканер, также известный как Сканер типа I — легкобронированный робот (дрон), снабженный камерой для фото-видео съемки. Используется Альянсом для контроля над городом Сити 14.
+
+- type: entity
+  id: MobCityScannerResistanceC17
+  parent: MobCityScannerC17
+  suffix: Resistance
+  components:
+  - type: Tag
+    tags:
+    - Resistance
+  - type: ActiveRadio
+    channels: []
+  - type: IntrinsicRadioTransmitter
+    channels: []
+  - type: Speech

@@ -177,3 +177,6 @@
 
 - type: Tag
   id: RebelCoupon
+
+- type: Tag
+  id: Resistance

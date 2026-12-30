@@ -1,0 +1,48 @@
+- type: entity
+  parent: BaseMachinePowered
+  id: ManhackControlDispenserC17
+  name: Manhack Station
+  description: The manhack storage station, from which they immediately become combat‑ready.
+  components:
+  - type: Sprite
+    snapCardinals: false
+    noRot: true
+    offset: 0.0, 0.5
+    drawdepth: Mobs
+    sprite: _Grosse/rsi/hlstaff/structure/ration-dispenser.rsi
+    layers:
+    - state: rationdispenser
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,0.35,0.4,0.5"
+        density: 190
+        mask:
+        - BulletImpassable
+        layer:
+        - TabletopMachineLayer
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+  - type: DeviceLinkSink
+    ports:
+      - ManhackStation
+  - type: DeviceList
+  - type: RCRemoteMashine
+    entity: MobManhackc17
+  - type: AccessReader
+    access:
+    - [ UnionCP ]
+
+- type: entity
+  parent: ManhackControlDispenserC17
+  id: ScannerControlDispenserC17
+  name: Scanner Station
+  description: The city scanners storage station, from which they immediately become combat‑ready.
+  components:
+  - type: DeviceLinkSink
+    ports:
+      - ScannerStation
+  - type: RCRemoteMashine
+    entity: MobCityScannerC17

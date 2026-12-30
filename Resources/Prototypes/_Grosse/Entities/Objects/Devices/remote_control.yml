@@ -1,0 +1,14 @@
+- type: entity
+  parent: BaseItem
+  id: ResistanceRCRemoteC17
+  name: Remote scanners control
+  description: An old gamepad with a glued screen. Now it can control hacked city scanners.
+  components:
+  - type: Sprite
+    sprite: _Grosse/Objects/Devices/remote.rsi
+    layers:
+    - state: remote
+  - type: RCRemote
+    whitelist:
+      tags:
+      - Resistance

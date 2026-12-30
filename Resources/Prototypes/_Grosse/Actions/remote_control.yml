@@ -1,0 +1,14 @@
+- type: entity
+  parent: BaseAction
+  id: ActionRCBackToBody
+  name: Return to the body
+  description: Stops controlling the object and returns you to your body.
+  components:
+  - type: Action
+    itemIconStyle: BigAction
+    icon:
+      sprite: _Grosse/Interface/Actions/remote_control.rsi
+      state: return
+    priority: -10
+  - type: InstantAction
+    event: !type:RemoteControlReturnToBodyEvent

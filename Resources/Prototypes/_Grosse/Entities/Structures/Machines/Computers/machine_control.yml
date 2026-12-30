@@ -1,0 +1,49 @@
+- type: entity
+  parent: BaseUnionComputerC17
+  id: ScannerControlComputerC17
+  name: city scanner control console
+  description: Allows you to control the city scanner for surveillance of the city.
+  components:
+  - type: ApcPowerReceiver
+  - type: Sprite
+    layers:
+    - map: ["computerLayerBody"]
+      state: console2
+    - map: ["computerLayerKeys"]
+      state: console2-unshaded
+  - type: PointLight
+    radius: 1.5
+    energy: 1.6
+    color: "#3c5eb5"
+  - type: DeviceNetwork
+    deviceNetId: Wireless
+  - type: WirelessNetworkConnection
+    range: 200000
+  - type: DeviceLinkSource
+    ports:
+      - ScannerStation
+  - type: DeviceList
+  - type: RCRemote
+  - type: RCRemoteComputer
+  - type: AccessReader
+    access:
+    - [ UnionCP ]
+
+- type: entity
+  parent: ScannerControlComputerC17
+  id: ManhackControlComputerC17
+  name: manhack arcade
+  description: Cool entertainment for any citizen of City14.
+  components:
+  - type: DeviceLinkSource
+    ports:
+      - ManhackStation
+  - type: RCRemote
+    config: !type:RemoteControlConfiguration
+      damageOnExit:
+        types:
+          Blunt: 50
+  - type: RCRemoteComputer
+  - type: AccessReader
+    access:
+    - [  ]

@@ -1,0 +1,9 @@
+rc-controlled-examine = { CAPITALIZE(SUBJECT($user)) } { CONJUGATE-HAVE($user) } связь, прикрепленная к { OBJECT($user) }.
+rc-controller-shake = Вы чувствуете, как кто-то трясет вас.
+rc-controller-damaged = Вы чувствуете острую боль!
+rc-remote-sync = Синхронизировано с {$entityName}.
+rc-remote-wiped = Соединение разорвано.
+rc-remote-wipe-verb = Разорвать
+rc-remote-not-synced = Не синхронизировано ни с одним объектом.
+rc-remote-fail = Не удается установить соединение.
+rc-remote-access = Нет доступа!

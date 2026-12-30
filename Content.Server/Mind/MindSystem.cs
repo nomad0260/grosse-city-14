@@ -1,6 +1,7 @@
 using Content.Server.Administration.Logs;
 using Content.Server.GameTicking;
 using Content.Server.Ghost;
+using Content.Shared._Grosse.Mind;  //Grosse-remote-control
 using Content.Shared.Database;
 using Content.Shared.Ghost;
 using Content.Shared.Mind;
@@ -56,6 +57,9 @@ public sealed partial class MindSystem : SharedMindSystem
         // If the player is currently visiting some other entity, simply attach to that entity.
         if (mind.VisitingEntity is {Valid: true} visiting
             && visiting != uid
+            //Grosse-remote-control-start
+            && HasComp<PersistentVisitorComponent>(mindId)
+            //Grosse-remote-control-end
             && !Deleted(visiting)
             && !Terminating(visiting))
         {
@@ -106,7 +110,8 @@ public sealed partial class MindSystem : SharedMindSystem
         }
     }
 
-    public override void Visit(EntityUid mindId, EntityUid entity, MindComponent? mind = null)
+    //Grosse-remote-control: Added persistent
+    public override void Visit(EntityUid mindId, EntityUid entity, MindComponent? mind = null, bool persistent = true)
     {
         base.Visit(mindId, entity, mind);
 
@@ -121,8 +126,11 @@ public sealed partial class MindSystem : SharedMindSystem
 
         if (HasComp<VisitingMindComponent>(entity))
         {
-            Log.Error($"Attempted to visit an entity that already has a visiting mind. Entity: {ToPrettyString(entity)}");
-            return;
+            //Grosse-remote-control-edit-start
+            //Log.Error($"Attempted to visit an entity that already has a visiting mind. Entity: {ToPrettyString(entity)}");
+            //return;
+            UnVisit(mindId, mind);
+            //Grosse-remote-control-edit-end
         }
 
         mind.VisitingEntity = entity;
@@ -130,6 +138,12 @@ public sealed partial class MindSystem : SharedMindSystem
         // EnsureComp instead of AddComp to deal with deferred deletions.
         var comp = EnsureComp<VisitingMindComponent>(entity);
         comp.MindId = mindId;
+
+        //Grosse-remote-control-edit-start
+        // If the mind is supposed to persist to the visited entity when the original entity gets deleted, mark it as such
+        if (persistent)
+            EnsureComp<PersistentVisitorComponent>(mindId);
+        //Grosse-remote-control-edit-end
 
         // Do this AFTER the entity changes above as this will fire off a player-detached event
         // which will run ghosting twice.
@@ -156,6 +170,10 @@ public sealed partial class MindSystem : SharedMindSystem
 
         if (session.AttachedEntity == mind.VisitingEntity)
             return;
+
+        //Grosse-remote-control-edit-start
+        RemComp<PersistentVisitorComponent>(mindId);
+        //Grosse-remote-control-edit-end
 
         var owned = mind.OwnedEntity;
         _players.SetAttachedEntity(session, owned);

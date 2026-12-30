@@ -3,10 +3,12 @@
   parent: BaseItem
   id: BinocularsScanner
   description: Used for long-distance surveillance.
+  suffix: Unremoveable
   components:
   - type: Sprite
     sprite: Objects/Tools/binoculars.rsi
     state: icon
+  - type: Unremoveable
   - type: Item
     size: Normal
   - type: Wieldable
