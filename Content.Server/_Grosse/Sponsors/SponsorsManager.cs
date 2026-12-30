@@ -56,7 +56,7 @@ public sealed partial class SponsorsManager : ISharedSponsorsManager
     {
         if (_cachedSponsors.TryGetValue(userId, out var sponsor) &&
             sponsor.OOCColor != null &&
-            Color.TryFromHex(sponsor.OOCColor) is { } parsed)
+            Color.TryFromHex(sponsor.OOCColor, out var parsed))
         {
             color = parsed;
             return true;
