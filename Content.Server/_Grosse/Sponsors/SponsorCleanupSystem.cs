@@ -3,7 +3,7 @@ using Content.Shared.GameTicking;
 
 namespace Content.Server._Grosse.Sponsors;
 
-public sealed class SponsorCleanupSystem : EntitySystem
+public sealed partial class SponsorCleanupSystem : EntitySystem
 {
     [Dependency] private ISharedSponsorsManager _sponsorsManager = default!;
 

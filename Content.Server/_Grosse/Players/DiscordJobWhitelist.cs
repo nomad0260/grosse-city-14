@@ -11,7 +11,7 @@ using Robust.Shared.Utility;
 
 namespace Content.Server._Grosse.Players;
 
-public sealed class DiscordJobWhitelist : EntitySystem
+public sealed partial class DiscordJobWhitelist : EntitySystem
 {
     [Dependency] private IConfigurationManager _config = default!;
     [Dependency] private DiscordAuthManager _manager = default!;
