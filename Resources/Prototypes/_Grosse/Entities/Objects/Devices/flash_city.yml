@@ -3,6 +3,7 @@
   parent: BaseItem
   id: FlashCityScanner
   description: An ultrabright flashbulb with a trigger, which causes the victim to be dazed and lose their eyesight for a moment. Useless when burnt out.
+  suffix: Unremoveable
   components:
   - type: Sprite
     sprite: Objects/Weapons/Melee/flash.rsi
@@ -13,6 +14,7 @@
       map: [ "enum.FlashVisualLayers.LightLayer" ]
       visible: false
       shader: unshaded
+  - type: Unremoveable
   - type: UseDelay
     delay: 5.0
   - type: Flash

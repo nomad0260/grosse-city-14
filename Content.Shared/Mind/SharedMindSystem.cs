@@ -254,7 +254,8 @@ public abstract partial class SharedMindSystem : EntitySystem
         return false;
     }
 
-    public virtual void Visit(EntityUid mindId, EntityUid entity, MindComponent? mind = null)
+    //Grosse-remote-control: Added persistent
+    public virtual void Visit(EntityUid mindId, EntityUid entity, MindComponent? mind = null, bool persistent = true)
     {
     }
 

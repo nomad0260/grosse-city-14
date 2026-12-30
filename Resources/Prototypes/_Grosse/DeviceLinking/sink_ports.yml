@@ -1,0 +1,9 @@
+- type: sinkPort
+  id: ManhackStation
+  name: manhack-station-control
+  description: manhack-station-control
+
+- type: sinkPort
+  id: ScannerStation
+  name: scanner-station-control
+  description: scanner-station-control

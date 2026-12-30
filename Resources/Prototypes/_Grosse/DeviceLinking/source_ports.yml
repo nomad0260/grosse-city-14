@@ -1,0 +1,11 @@
+- type: sourcePort
+  id: ManhackStation
+  name: manhack-station-control
+  description: manhack-station-control
+  defaultLinks: [ ManhackStation ]
+
+- type: sourcePort
+  id: ScannerStation
+  name: scanner-station-control
+  description: scanner-station-control
+  defaultLinks: [ ScannerStation ]
