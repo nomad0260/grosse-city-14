@@ -61,7 +61,6 @@ public sealed partial class NPCUtilitySystem : EntitySystem
     [Dependency] private TurretTargetSettingsSystem _turretTargetSettings = default!;
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private SharedStealthSystem _stealth = default!;
-    [Dependency] private SharedGrosseCarSystem _grosseCars = default!; // Grosse-edit
     [Dependency] private EntityQuery<PuddleComponent> _puddleQuery = default!;
 
     private ObjectPool<HashSet<EntityUid>> _entPool =
@@ -229,11 +228,6 @@ public sealed partial class NPCUtilitySystem : EntitySystem
                     if (container.Owner == owner)
                         return 0f;
 
-                    // Grosse-edit-start: visible open seats, such as a motorcycle driver, stay valid NPC targets.
-                    if (_grosseCars.IsExposedRider(targetUid))
-                        return 1f;
-                    // Grosse-edit-end
-
                     if (TryComp<EntityStorageComponent>(container.Owner, out var storageComponent))
                     {
                         if (storageComponent is { Open: false } && _weldable.IsWelded(container.Owner))
@@ -315,6 +309,16 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetHealthCon con:
             {
+                // Grosse-edit-start: vehicles have damage but no mob thresholds, so score remaining hull instead.
+                if (TryComp<GrosseCarComponent>(targetUid, out var car) &&
+                    TryComp(targetUid, out DamageableComponent? carDamage))
+                {
+                    var carHealth = _damageable.GetTotalDamage((targetUid, carDamage)).Float();
+                    var maxDamage = Math.Max(car.MaxDriveDamage, 1f);
+                    return Math.Clamp(1f - carHealth / maxDamage, 0.01f, 1f);
+                }
+                // Grosse-edit-end
+
                 if (!TryComp(targetUid, out DamageableComponent? damage) || !TryComp(targetUid, out MobThresholdsComponent? threshold))
                     return 0f;
 
@@ -350,6 +354,11 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetIsAliveCon:
             {
+                // Grosse-edit-start: a driven vehicle is a combat target even without MobState.
+                if (HasComp<GrosseCarComponent>(targetUid))
+                    return 1f;
+                // Grosse-edit-end
+
                 return _mobState.IsAlive(targetUid) ? 1f : 0f;
             }
             case TargetIsCritCon:

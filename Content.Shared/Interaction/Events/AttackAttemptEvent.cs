@@ -45,14 +45,4 @@ namespace Content.Shared.Interaction.Events
             Target = target;
         }
     }
-
-    // Grosse-edit-start: exposed vehicle riders can be attacked while seated in a container.
-    /// <summary>
-    /// Raised directed at an entity to check if they can be attacked while inside of a container.
-    /// </summary>
-    public sealed class CanAttackTargetInContainerEvent : EntityEventArgs
-    {
-        public bool CanAttack;
-    }
-    // Grosse-edit-end
 }
