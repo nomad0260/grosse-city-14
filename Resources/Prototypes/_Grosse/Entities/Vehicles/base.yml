@@ -8,6 +8,7 @@
   - type: InteractionOutline
   - type: Physics
     bodyType: Dynamic
+  - type: MobState
   - type: Fixtures
     fixtures:
       fix1:
