@@ -36,8 +36,7 @@ public sealed partial class SuicideSystem : EntitySystem
     {
         base.Initialize();
 
-        SubscribeLocalEvent<DamageableComponent, SuicideEvent>(OnDamageableSuicide);
-        SubscribeLocalEvent<MobStateComponent, SuicideEvent>(OnEnvironmentalSuicide);
+        SubscribeLocalEvent<MobStateComponent, SuicideEvent>(OnSuicide);
         SubscribeLocalEvent<MindContainerComponent, SuicideGhostEvent>(OnSuicideGhost);
     }
 
@@ -108,6 +107,16 @@ public sealed partial class SuicideSystem : EntitySystem
 
         if (_ghostSystem.OnGhostAttempt(victim.Comp.Mind.Value, args.CanReturnToBody, mind: mindComponent))
             args.Handled = true;
+    }
+
+    private void OnSuicide(Entity<MobStateComponent> victim, ref SuicideEvent args)
+    {
+        // Environmental suicide must run before default damage. RT 299 orders component handlers
+        // alphabetically, so a separate Damageable subscription would apply Bloodloss first.
+        OnEnvironmentalSuicide(victim, ref args);
+
+        if (!args.Handled && TryComp<DamageableComponent>(victim, out var damageable))
+            OnDamageableSuicide((victim, damageable), ref args);
     }
 
     /// <summary>

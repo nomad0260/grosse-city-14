@@ -18,9 +18,7 @@ public sealed partial class GrosseZCollapseSystem
     {
         base.Initialize();
         SubscribeLocalEvent<GrosseGridStabilityCoreComponent, AnchorStateChangedEvent>(OnCoreAnchorChanged);
-        SubscribeLocalEvent<GrosseGridStabilityCoreComponent, ReAnchorEvent>(OnCoreReAnchor);
         SubscribeLocalEvent<GrosseGridStabilitySupportComponent, AnchorStateChangedEvent>(OnSupportAnchorChanged);
-        SubscribeLocalEvent<GrosseGridStabilitySupportComponent, ReAnchorEvent>(OnSupportReAnchor);
         SubscribeLocalEvent<GrosseGridStabilityComponent, TileChangedEvent>(OnTileChanged);
         SubscribeLocalEvent<GrosseGridStabilityComponent, MapInitEvent>(OnStabilityMapInit);
         SubscribeLocalEvent<GrosseGridStabilityComponent, GridSplitEvent>(OnGridSplit);
@@ -43,20 +41,6 @@ public sealed partial class GrosseZCollapseSystem
 
         MarkDirty(gridUid);
     }
-    private void OnCoreReAnchor(Entity<GrosseGridStabilityCoreComponent> ent, ref ReAnchorEvent args)
-    {
-        if (_stabilityQuery.TryGetComponent(args.OldGrid, out var oldComp))
-        {
-            oldComp.Cores.Remove(ent.Owner);
-            MarkDirty(args.OldGrid);
-        }
-
-        if (_stabilityQuery.TryGetComponent(args.Grid, out var newComp))
-        {
-            newComp.Cores.Add(ent.Owner);
-            MarkDirty(args.Grid);
-        }
-    }
     private void OnSupportAnchorChanged(Entity<GrosseGridStabilitySupportComponent> ent, ref AnchorStateChangedEvent args)
     {
         if (args.Transform.GridUid is not { } gridUid || !_stabilityQuery.TryGetComponent(gridUid, out var comp))
@@ -71,21 +55,6 @@ public sealed partial class GrosseZCollapseSystem
         // (including whichever one this Support bridges to) the moment a job actually starts for it.
         MarkDirty(gridUid);
     }
-    private void OnSupportReAnchor(Entity<GrosseGridStabilitySupportComponent> ent, ref ReAnchorEvent args)
-    {
-        if (_stabilityQuery.TryGetComponent(args.OldGrid, out var oldComp))
-        {
-            oldComp.Supports.Remove(ent.Owner);
-            MarkDirty(args.OldGrid);
-        }
-
-        if (_stabilityQuery.TryGetComponent(args.Grid, out var newComp))
-        {
-            newComp.Supports.Add(ent.Owner);
-            MarkDirty(args.Grid);
-        }
-    }
-
     // Externally-caused tile add/remove (RCD, explosions, etc). No special-cased math for "inherit
     // from neighbor" or "reap immediately if unsupported" — the next full recompute derives both
     // correctly from ground truth on its own.

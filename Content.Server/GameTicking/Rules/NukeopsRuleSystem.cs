@@ -43,6 +43,7 @@ using System.Data;
 using System.Linq;
 using System.Text;
 using Content.Shared.CombatMode.Pacification;//Corvax-DionaPacifist
+using Content.Shared.FixedPoint;
 
 namespace Content.Server.GameTicking.Rules;
 
@@ -496,7 +497,10 @@ public sealed partial class NukeopsRuleSystem : GameRuleSystem<NukeopsRuleCompon
             if (Transform(uid).MapID != Transform(outpost).MapID) // Will receive bonus TC only on their start outpost
                 continue;
 
-            _store.TryAddCurrency(new() { { TelecrystalCurrencyPrototype, nukieRule.Comp.WarTcAmountPerNukie } }, uid, component);
+            _store.TryAddCurrency(new Dictionary<ProtoId<CurrencyPrototype>, FixedPoint2>
+            {
+                { TelecrystalCurrencyPrototype, FixedPoint2.New(nukieRule.Comp.WarTcAmountPerNukie) }
+            }, uid, component);
 
             var msg = Loc.GetString("store-currency-war-boost-given", ("target", uid));
             _popupSystem.PopupEntity(msg, uid);

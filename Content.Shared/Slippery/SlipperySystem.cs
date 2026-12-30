@@ -85,6 +85,9 @@ public sealed partial class SlipperySystem : EntitySystem
 
     private void OnEntityExit(EntityUid uid, SlipperyComponent component, ref EndCollideEvent args)
     {
+        if (TerminatingOrDeleted(args.OtherEntity))
+            return;
+
         if (HasComp<SpeedModifiedByContactComponent>(args.OtherEntity))
             _speedModifier.AddModifiedEntity(args.OtherEntity);
     }

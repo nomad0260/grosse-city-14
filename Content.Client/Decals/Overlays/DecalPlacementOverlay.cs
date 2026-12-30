@@ -5,6 +5,7 @@ using Robust.Client.Input;
 using Robust.Shared.Enums;
 using Robust.Shared.Map;
 using Robust.Shared.Prototypes;
+using Robust.Shared.GameObjects;
 
 namespace Content.Client.Decals.Overlays;
 
@@ -12,10 +13,11 @@ public sealed partial class DecalPlacementOverlay : Overlay
 {
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IInputManager _inputManager = default!;
-    [Dependency] private IMapManager _mapManager = default!;
+    [Dependency] private IEntityManager _entManager = default!;
     private readonly DecalPlacementSystem _placement;
     private readonly SharedTransformSystem _transform;
     private readonly SpriteSystem _sprite;
+    private readonly SharedMapSystem _mapSystem;
 
     public override OverlaySpace Space => OverlaySpace.WorldSpaceEntities;
 
@@ -25,6 +27,7 @@ public sealed partial class DecalPlacementOverlay : Overlay
         _placement = placement;
         _transform = transform;
         _sprite = sprite;
+        _mapSystem = _entManager.System<SharedMapSystem>();
         ZIndex = 1000;
     }
 
@@ -42,7 +45,7 @@ public sealed partial class DecalPlacementOverlay : Overlay
             return;
 
         // No map support for decals
-        if (!_mapManager.TryFindGridAt(mousePos, out var gridUid, out var grid))
+        if (!_mapSystem.TryFindGridAt(mousePos, out var gridUid, out var grid))
         {
             return;
         }

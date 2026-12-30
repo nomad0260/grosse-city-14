@@ -7,6 +7,7 @@ using Robust.Shared.Input;
 using Robust.Shared.Map;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Timing;
+using Robust.Shared.GameObjects;
 
 namespace Content.Client.Maps;
 
@@ -16,7 +17,7 @@ public sealed partial class GridDraggingSystem : SharedGridDraggingSystem
     [Dependency] private IEyeManager _eyeManager = default!;
     [Dependency] private IGameTiming _gameTiming = default!;
     [Dependency] private IInputManager _inputManager = default!;
-    [Dependency] private IMapManager _mapManager = default!;
+    [Dependency] private SharedMapSystem _mapManager = default!;
     [Dependency] private InputSystem _inputSystem = default!;
     [Dependency] private SharedTransformSystem _transformSystem = default!;
 

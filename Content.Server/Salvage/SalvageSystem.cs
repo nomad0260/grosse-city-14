@@ -18,6 +18,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Timing;
 using Content.Shared.Labels.EntitySystems;
 using Robust.Shared.EntitySerialization.Systems;
+using Robust.Shared.GameObjects;
 
 namespace Content.Server.Salvage
 {
@@ -27,7 +28,6 @@ namespace Content.Server.Salvage
         [Dependency] private IConfigurationManager _configurationManager = default!;
         [Dependency] private IGameTiming _timing = default!;
         [Dependency] private ILogManager _logManager = default!;
-        [Dependency] private IMapManager _mapManager = default!;
         [Dependency] private IPrototypeManager _prototypeManager = default!;
         [Dependency] private IRobustRandom _random = default!;
         [Dependency] private AnchorableSystem _anchorable = default!;

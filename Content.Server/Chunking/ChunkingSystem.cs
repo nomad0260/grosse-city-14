@@ -7,6 +7,7 @@ using Robust.Shared.Map.Components;
 using Robust.Shared.Player;
 using Robust.Shared.Utility;
 using ChunkIndicesEnumerator = Robust.Shared.Map.Enumerators.ChunkIndicesEnumerator;
+using Robust.Shared.GameObjects;
 
 namespace Content.Shared.Chunking;
 
@@ -17,7 +18,7 @@ namespace Content.Shared.Chunking;
 public sealed partial class ChunkingSystem : EntitySystem
 {
     [Dependency] private IConfigurationManager _configurationManager = default!;
-    [Dependency] private IMapManager _mapManager = default!;
+    [Dependency] private SharedMapSystem _mapManager = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
 
     private Box2 _baseViewBounds;

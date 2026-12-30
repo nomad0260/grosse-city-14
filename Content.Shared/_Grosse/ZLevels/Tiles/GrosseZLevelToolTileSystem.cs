@@ -5,6 +5,7 @@
 
 // Ported from crystallpunk-14/crystall-edge (MIT sublicense).
 
+using System.Linq;
 using Content.Shared._Grosse.ZLevels.Core.Components;
 using Content.Shared._Grosse.ZLevels.Core.EntitySystems;
 using Content.Shared.Administration.Logs;
@@ -137,7 +138,7 @@ public sealed partial class GrosseZLevelToolTileSystem : EntitySystem
             return;
 
         var doAfterArgs = new GrosseZLevelTileToolDoAfterEvent(GetNetEntity(gridUid), tileIndices);
-        _tool.UseTool(ent, user, ent, tileComp.Delay, tileDef.DeconstructTools, doAfterArgs, out _);
+        _tool.UseTool(ent, user, ent, tileComp.Delay, tileDef.DeconstructTools.Select(quality => quality.Id), doAfterArgs, out _);
     }
     private void OnToolTileComplete(Entity<GrosseZLevelToolTileComponent> ent, ref GrosseZLevelTileToolDoAfterEvent args)
     {
@@ -202,7 +203,7 @@ public sealed partial class GrosseZLevelToolTileSystem : EntitySystem
     private void DropItemOnLevelBelow(EntityUid gridUid, Vector2i tile, ContentTileDefinition tileDef)
     {
         var itemProto = tileDef.ItemDropPrototypeName;
-        if (itemProto == null)
+        if (string.IsNullOrEmpty(itemProto.Id))
             return;
 
         if (Transform(gridUid).MapUid is not { } mapUid ||

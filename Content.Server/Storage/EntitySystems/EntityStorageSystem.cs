@@ -7,6 +7,7 @@ using Content.Shared.Storage.Components;
 using Content.Shared.Storage.EntitySystems;
 using Robust.Server.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.GameObjects;
 
 namespace Content.Server.Storage.EntitySystems;
 
@@ -14,7 +15,7 @@ public sealed partial class EntityStorageSystem : SharedEntityStorageSystem
 {
     [Dependency] private ConstructionSystem _construction = default!;
     [Dependency] private AtmosphereSystem _atmos = default!;
-    [Dependency] private IMapManager _map = default!;
+    [Dependency] private SharedMapSystem _map = default!;
     [Dependency] private MapSystem _mapSystem = default!;
 
     public override void Initialize()

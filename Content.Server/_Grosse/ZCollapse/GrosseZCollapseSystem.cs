@@ -644,7 +644,7 @@ public sealed partial class GrosseZCollapseSystem : EntitySystem
     private void DropTileItemBelow(EntityUid gridUid, Vector2i tile, ContentTileDefinition tileDef)
     {
         var itemProto = tileDef.ItemDropPrototypeName;
-        if (itemProto == null)
+        if (string.IsNullOrEmpty(itemProto.Id))
             return;
 
         if (!TryGetOwningMap(gridUid, out var mapUid) ||

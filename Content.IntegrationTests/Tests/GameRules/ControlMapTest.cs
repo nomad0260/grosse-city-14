@@ -91,14 +91,15 @@ public sealed class ControlMapTest : GameTest
                 while (query.MoveNext(out _, out _, out var transform))
                 {
                     var pos = transform.LocalPosition;
-                    if (Math.Abs(pos.X) < 0.1f && Math.Abs(pos.Y) < 0.1f)
+                    // Anchored map entities snap to the tile center.
+                    if (Math.Abs(pos.X - 0.5f) < 0.1f && Math.Abs(pos.Y - 0.5f) < 0.1f)
                     {
                         foundAtOrigin = true;
                         break;
                     }
                 }
 
-                Assert.That(foundAtOrigin, Is.True, "ControlStub must have ControlCaptureConsole at (0,0)");
+                Assert.That(foundAtOrigin, Is.True, "ControlStub must have ControlCaptureConsole at the origin tile");
             }
             finally
             {
