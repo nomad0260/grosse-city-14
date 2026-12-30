@@ -36,7 +36,7 @@ public sealed partial class ServerRemoteControlSystem : RemoteControlSystem
 
         if (!_access.IsAllowed(args.User, ent))
         {
-            _popup.PopupClient(Loc.GetString(ent.Comp.RemoteAccessPopup), args.User, args.User, PopupType.Medium);
+            _popup.PopupEntity(Loc.GetString(ent.Comp.RemoteAccessPopup), args.User, args.User, PopupType.Medium);
             return;
         }
 

@@ -1,7 +1,7 @@
 - type: entity
   parent: BaseMachinePowered
   id: ManhackControlDispenserC17
-  name: Manhack Station
+  name: Manhack station
   description: The manhack storage station, from which they immediately become combat‑ready.
   components:
   - type: Sprite
@@ -38,7 +38,7 @@
 - type: entity
   parent: ManhackControlDispenserC17
   id: ScannerControlDispenserC17
-  name: Scanner Station
+  name: Scanner station
   description: The city scanners storage station, from which they immediately become combat‑ready.
   components:
   - type: DeviceLinkSink

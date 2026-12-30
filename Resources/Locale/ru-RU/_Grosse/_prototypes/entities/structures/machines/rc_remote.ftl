@@ -1,4 +1,4 @@
-ent-ManhackControlDispenserC17 = cтанция Мэнхеков
+ent-ManhackControlDispenserC17 = cтанция мэнхеков
     .desc = Станция хранения мэнхеков, откуда они сразу переходят в боевую готовность.
 
 ent-ScannerControlDispenserC17 = cтанция сканеров города

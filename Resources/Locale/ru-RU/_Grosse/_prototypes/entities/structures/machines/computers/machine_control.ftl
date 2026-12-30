@@ -1,5 +1,5 @@
 ent-ScannerControlComputerC17 = консоль управления городскими сканерами
     .desc = Позволяет управлять городским сканером для слежки города.
 
-ent-ScannerControlComputerC17 = мэнхек аркада
+ent-ManhackControlComputerC17 = мэнхек аркада
     .desc = Крутое развлечение для любого гражданина Сити14.
