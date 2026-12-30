@@ -61,10 +61,10 @@ public sealed partial class TTSManager
     /// <param name="speaker">Identifier of speaker</param>
     /// <param name="text">SSML formatted text</param>
     /// <returns>OGG audio bytes or null if failed</returns>
-    public async Task<byte[]?> ConvertTextToSpeech(string speaker, string text)
+    public async Task<byte[]?> ConvertTextToSpeech(string speaker, string text, string effect = "none") // Grosse-edit
     {
         WantedCount.Inc();
-        var cacheKey = GenerateCacheKey(speaker, text);
+        var cacheKey = GenerateCacheKey(speaker, text, effect);
         if (_cache.TryGetValue(cacheKey, out var data))
         {
             ReusedCount.Inc();
@@ -79,6 +79,7 @@ public sealed partial class TTSManager
             ApiToken = _apiToken,
             Text = text,
             Speaker = speaker,
+            Effect = effect, // Grosse-edit
         };
 
         var reqTime = DateTime.UtcNow;
@@ -149,9 +150,9 @@ public sealed partial class TTSManager
         _cacheKeysSeq.Clear();
     }
 
-    private string GenerateCacheKey(string speaker, string text)
+    private string GenerateCacheKey(string speaker, string text, string effect = "none") // Grosse-edit
     {
-        var key = $"{speaker}/{text}";
+        var key = $"{speaker}/{text}/{effect}";
         var bytes = System.Security.Cryptography.SHA256.HashData(Encoding.UTF8.GetBytes(key));
         return Convert.ToHexString(bytes);
     }
@@ -188,6 +189,9 @@ public sealed partial class TTSManager
 
         [JsonPropertyName("format")]
         public string Format { get; private set; } = "ogg";
+
+        [JsonPropertyName("effect")]
+        public string Effect { get; set; } = "none"; // Grosse-edit
     }
 
     private struct GenerateVoiceResponse

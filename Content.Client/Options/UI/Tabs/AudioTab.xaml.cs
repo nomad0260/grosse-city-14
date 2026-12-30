@@ -33,7 +33,20 @@ public sealed partial class AudioTab : Control
         Control.AddOptionPercentSlider(
             CCCVars.TTSVolume,
             SliderVolumeTts,
+            min: ContentAudioSystem.TtsMinSliderRatio, // Grosse-edit
             scale: ContentAudioSystem.TtsMultiplier);
+
+        // Grosse-edit-start
+        Control.AddOptionPercentSlider(
+            CCCVars.TTSHeadsetVolume,
+            SliderTtsHeadsetVolume,
+            scale: ContentAudioSystem.TtsHeadsetMultiplier);
+
+        Control.AddOptionPercentSlider(
+            CCCVars.TTSAnnounceVolume,
+            SliderTtsAnnounceVolume,
+            scale: ContentAudioSystem.TtsAnnounceMultiplier);
+        // Grosse-edit-end
         // Corvax-TTS-End
 
         Control.AddOptionPercentSlider(

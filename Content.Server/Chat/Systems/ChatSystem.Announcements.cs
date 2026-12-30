@@ -1,3 +1,4 @@
+using Content.Server._Grosse.TTS; // Grosse-edit
 using Content.Shared.Chat;
 using Content.Shared.Database;
 using Content.Shared.Station.Components;
@@ -27,7 +28,11 @@ public sealed partial class ChatSystem
         if (playSound)
         {
             if (sender == Loc.GetString("admin-announce-announcer-default")) announcementSound = new SoundPathSpecifier(CentComAnnouncementSound); // Corvax-Announcements: Support custom alert sound from admin panel
-            _audio.PlayGlobal(announcementSound ?? DefaultAnnouncementSound, Filter.Broadcast(), true, AudioParams.Default.WithVolume(-2f));
+            // Grosse-edit-start: announcements go through TTS instead of playing the sound directly.
+            announcementSound ??= DefaultAnnouncementSound;
+            var announcementEv = new AnnouncementSpokeEvent(Filter.Broadcast(), _audio.GetSound(announcementSound), announcementSound.Params, message);
+            RaiseLocalEvent(announcementEv);
+            // Grosse-edit-end
         }
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Global station announcement from {sender}: {message}");
     }
@@ -79,9 +84,13 @@ public sealed partial class ChatSystem
 
         _chatManager.ChatMessageToManyFiltered(filter, ChatChannel.Radio, message, wrappedMessage, source, false, true, colorOverride);
 
-        if (playDefaultSound)
+        if (announcementSound != null || playDefaultSound)
         {
-            _audio.PlayGlobal(announcementSound ?? DefaultAnnouncementSound, filter, true, AudioParams.Default.WithVolume(-2f));
+            // Grosse-edit-start: station announcements go through TTS instead of playing the sound directly.
+            announcementSound ??= DefaultAnnouncementSound;
+            var announcementEv = new AnnouncementSpokeEvent(filter, _audio.GetSound(announcementSound), AudioParams.Default.WithVolume(-2f), message);
+            RaiseLocalEvent(announcementEv);
+            // Grosse-edit-end
         }
 
         _adminLogger.Add(LogType.Chat, LogImpact.Low, $"Station Announcement on {station} from {sender}: {message}");

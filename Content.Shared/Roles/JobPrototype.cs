@@ -143,6 +143,14 @@ public sealed partial class JobPrototype : IPrototype
     [DataField]
     public bool Whitelisted;
 
+    // Grosse-edit-start
+    /// <summary>
+    /// When true, the player must complete Discord authorization to take this job.
+    /// </summary>
+    [DataField]
+    public bool DiscordRequired;
+    // Grosse-edit-end
+
     /// <summary>
     /// Optional list of guides associated with this role. If the guides are opened, the first entry in this list
     /// will be used to select the currently selected guidebook.

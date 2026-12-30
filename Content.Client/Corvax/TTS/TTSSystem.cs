@@ -1,6 +1,8 @@
+using Content.Client.Audio; // Grosse-edit
 using Content.Shared.Chat;
 using Content.Shared.Corvax.CCCVars;
 using Content.Shared.Corvax.TTS;
+using Content.Shared.GameTicking;
 using Robust.Client.Audio;
 using Robust.Client.ResourceManagement;
 using Robust.Shared.Audio;
@@ -22,10 +24,8 @@ public sealed partial class TTSSystem : EntitySystem
     [Dependency] private AudioSystem _audio = default!;
 
     private ISawmill _sawmill = default!;
-    private static MemoryContentRoot _contentRoot = new();
-    private static readonly ResPath Prefix = ResPath.Root / "TTS";
-
-    private static bool _contentRootAdded;
+    private readonly MemoryContentRoot _contentRoot = new();
+    private ResPath _prefix;
 
     /// <summary>
     /// Reducing the volume of the TTS when whispering. Will be converted to logarithm.
@@ -33,30 +33,37 @@ public sealed partial class TTSSystem : EntitySystem
     private const float WhisperFade = 4f;
 
     /// <summary>
-    /// The volume at which the TTS sound will not be heard.
+    /// The minimum playback volume for regular TTS.
     /// </summary>
     private const float MinimalVolume = -10f;
 
-    private float _volume = 0.0f;
-    private int _fileIdx = 0;
+    private float _volume;
+    private float _headsetVolume; // Grosse-edit
+    private ulong _fileIdx;
+    private static ulong _shareIdx;
 
     public override void Initialize()
     {
-        if (!_contentRootAdded)
-        {
-            _contentRootAdded = true;
-            _res.AddRoot(Prefix, _contentRoot);
-        }
-
+        _prefix = ResPath.Root / $"TTS{_shareIdx++}";
         _sawmill = Logger.GetSawmill("tts");
+        _res.AddRoot(_prefix, _contentRoot);
         _cfg.OnValueChanged(CCCVars.TTSVolume, OnTtsVolumeChanged, true);
+        _cfg.OnValueChanged(CCCVars.TTSHeadsetVolume, OnTtsHeadsetVolumeChanged, true); // Grosse-edit
         SubscribeNetworkEvent<PlayTTSEvent>(OnPlayTTS);
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestart);
+    }
+
+    private void OnRoundRestart(RoundRestartCleanupEvent ev)
+    {
+        _contentRoot.Clear();
     }
 
     public override void Shutdown()
     {
         base.Shutdown();
         _cfg.UnsubValueChanged(CCCVars.TTSVolume, OnTtsVolumeChanged);
+        _cfg.UnsubValueChanged(CCCVars.TTSHeadsetVolume, OnTtsHeadsetVolumeChanged); // Grosse-edit
+        _contentRoot.Dispose();
     }
 
     public void RequestPreviewTTS(string voiceId)
@@ -69,6 +76,11 @@ public sealed partial class TTSSystem : EntitySystem
         _volume = volume;
     }
 
+    private void OnTtsHeadsetVolumeChanged(float volume) // Grosse-edit
+    {
+        _headsetVolume = volume;
+    }
+
     private void OnPlayTTS(PlayTTSEvent ev)
     {
         _sawmill.Verbose($"Play TTS audio {ev.Data.Length} bytes from {ev.SourceUid} entity");
@@ -77,13 +89,13 @@ public sealed partial class TTSSystem : EntitySystem
         _contentRoot.AddOrUpdateFile(filePath, ev.Data);
 
         var audioResource = new AudioResource();
-        audioResource.Load(IoCManager.Instance!, Prefix / filePath);
+        audioResource.Load(IoCManager.Instance!, _prefix / filePath);
 
         var audioParams = AudioParams.Default
-            .WithVolume(AdjustVolume(ev.IsWhisper))
+            .WithVolume(AdjustVolume(ev.IsWhisper, ev.IsHeadset))
             .WithMaxDistance(AdjustDistance(ev.IsWhisper));
 
-        var soundSpecifier = new ResolvedPathSpecifier(Prefix / filePath);
+        var soundSpecifier = new ResolvedPathSpecifier(_prefix / filePath);
 
         if (ev.SourceUid != null)
         {
@@ -105,14 +117,15 @@ public sealed partial class TTSSystem : EntitySystem
         _contentRoot.RemoveFile(filePath);
     }
 
-    private float AdjustVolume(bool isWhisper)
+    private float AdjustVolume(bool isWhisper, bool isHeadset) // Grosse-edit
     {
-        var volume = MinimalVolume + SharedAudioSystem.GainToVolume(_volume);
+        var gain = isHeadset
+            ? _headsetVolume
+            : Math.Max(_volume, ContentAudioSystem.TtsMinSliderRatio * ContentAudioSystem.TtsMultiplier);
+        var volume = Math.Max(MinimalVolume, SharedAudioSystem.GainToVolume(gain));
 
         if (isWhisper)
-        {
             volume -= SharedAudioSystem.GainToVolume(WhisperFade);
-        }
 
         return volume;
     }

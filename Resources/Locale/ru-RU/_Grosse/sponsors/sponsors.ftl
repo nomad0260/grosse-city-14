@@ -1,0 +1,13 @@
+sponsor-win-manager-title = Спонсор панель
+sponsor-win-manager-tier = Ваш уровень:
+sponsor-win-manager-theme = Тема призрака:
+sponsor-win-manager-ghost-default = Стандартный
+sponsor-win-manager-ghost-angel = Серафим
+sponsor-win-manager-tier-0 = Бесплатный
+sponsor-win-manager-tier-1 = EAT
+sponsor-win-manager-tier-2 = Команда Разработки
+sponsor-win-manager-tier-11 = Поддержка Сервера
+sponsor-win-manager-tier-12 = Приоритетный Вход
+sponsor-win-manager-tier-23 = Администрация
+sponsor-win-manager-tier-24 = Старший состав
+sponsor-win-manager-tier-25 = Совет

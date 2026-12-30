@@ -1,4 +1,5 @@
 using System.Threading.Tasks;
+using Content.Server._Grosse.TTS; // Grosse-edit
 using Content.Shared.Chat;
 using Content.Server.Chat.Systems;
 using Content.Shared.Corvax.CCCVars;
@@ -44,14 +45,17 @@ public sealed partial class TTSSystem : EntitySystem
     public override void Initialize()
     {
         _cfg.OnValueChanged(CCCVars.TTSEnabled, v => _isEnabled = v, true);
+        _cfg.OnValueChanged(CCCVars.TTSAnnounceVoiceId, v => _voiceId = v, true); // Grosse-edit
 
         SubscribeLocalEvent<TransformSpeechEvent>(OnTransformSpeech);
         SubscribeLocalEvent<TTSComponent, EntitySpokeEvent>(OnEntitySpoke);
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        SubscribeLocalEvent<AnnouncementSpokeEvent>(OnAnnouncementSpoke); // Grosse-edit
 
         SubscribeNetworkEvent<RequestPreviewTTSEvent>(OnRequestPreviewTTS);
 
         RegisterRateLimits();
+        InitializeRadio(); // Grosse-edit
     }
 
     private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
@@ -65,15 +69,26 @@ public sealed partial class TTSSystem : EntitySystem
             !_prototypeManager.TryIndex<TTSVoicePrototype>(ev.VoiceId, out var protoVoice))
             return;
 
+        var previewText = _rng.Pick(_sampleText);
+        // Grosse-edit-start: reuse preview audio from the disk cache when it is already generated.
+        var cacheId = GetCacheId(protoVoice, $"Preview-{_sampleText.IndexOf(previewText)}");
+        var cached = await GetFromCache(cacheId);
+        if (cached != null)
+        {
+            RaiseNetworkEvent(new PlayTTSEvent(cached), Filter.SinglePlayer(args.SenderSession), false);
+            return;
+        }
+        // Grosse-edit-end
+
         if (HandleRateLimit(args.SenderSession) != RateLimitStatus.Allowed)
             return;
 
-        var previewText = _rng.Pick(_sampleText);
         var soundData = await GenerateTTS(previewText, protoVoice.Speaker);
         if (soundData is null)
             return;
 
-        RaiseNetworkEvent(new PlayTTSEvent(soundData), Filter.SinglePlayer(args.SenderSession));
+        RaiseNetworkEvent(new PlayTTSEvent(soundData), Filter.SinglePlayer(args.SenderSession), false);
+        await SaveVoiceCache(cacheId, soundData); // Grosse-edit
     }
 
     private async void OnEntitySpoke(EntityUid uid, TTSComponent component, EntitySpokeEvent args)

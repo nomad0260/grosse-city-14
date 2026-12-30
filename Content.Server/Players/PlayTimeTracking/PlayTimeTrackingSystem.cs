@@ -1,4 +1,5 @@
 using System.Linq;
+using Content.Corvax.Interfaces.Shared; // Grosse-edit
 using Content.Server.Administration;
 using Content.Server.Administration.Managers;
 using Content.Server.Afk;
@@ -37,6 +38,7 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototypes = default!;
     [Dependency] private SharedRoleSystem _roles = default!;
     [Dependency] private PlayTimeTrackingManager _tracking = default!;
+    [Dependency] private ISharedSponsorsManager _sponsorsManager = default!; // Grosse-edit
 
     public override void Initialize()
     {
@@ -243,6 +245,11 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
         if (!_cfg.GetCVar(CCVars.GameRoleTimers))
             return true;
 
+        // Grosse-edit-start: sponsors with openAllRoles skip job playtime requirements.
+        if (_sponsorsManager.IsServerAllRoles(player.UserId))
+            return true;
+        // Grosse-edit-end
+
         if (!_tracking.TryGetTrackerTimes(player, out var playTimes))
         {
             Log.Error($"Unable to check playtimes {Environment.StackTrace}");
@@ -271,6 +278,11 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
         if (!_cfg.GetCVar(CCVars.GameRoleTimers))
             return true;
 
+        // Grosse-edit-start: sponsors with openAllRoles skip antag playtime requirements.
+        if (_sponsorsManager.IsServerAllRoles(player.UserId))
+            return true;
+        // Grosse-edit-end
+
         if (!_tracking.TryGetTrackerTimes(player, out var playTimes))
         {
             Log.Error($"Unable to check playtimes {Environment.StackTrace}");
@@ -294,6 +306,11 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
         if (!_cfg.GetCVar(CCVars.GameRoleTimers))
             return roles;
 
+        // Grosse-edit-start: sponsors with openAllRoles have no playtime-locked jobs.
+        if (_sponsorsManager.IsServerAllRoles(player.UserId))
+            return roles;
+        // Grosse-edit-end
+
         if (!_tracking.TryGetTrackerTimes(player, out var playTimes))
         {
             Log.Error($"Unable to check playtimes {Environment.StackTrace}");
@@ -313,6 +330,11 @@ public sealed partial class PlayTimeTrackingSystem : EntitySystem
     {
         if (!_cfg.GetCVar(CCVars.GameRoleTimers))
             return;
+
+        // Grosse-edit-start: sponsors with openAllRoles keep every selected job.
+        if (_sponsorsManager.IsServerAllRoles(userId))
+            return;
+        // Grosse-edit-end
 
         var player = _playerManager.GetSessionById(userId);
         if (!_tracking.TryGetTrackerTimes(player, out var playTimes))

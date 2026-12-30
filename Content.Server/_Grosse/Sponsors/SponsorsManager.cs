@@ -1,0 +1,190 @@
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Net;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Threading;
+using System.Threading.Tasks;
+using Content.Corvax.Interfaces.Shared;
+using Content.Shared._Grosse.CCVar;
+using Content.Shared._Grosse.Sponsors;
+using Robust.Server.Player;
+using Robust.Shared.Configuration;
+using Robust.Shared.Network;
+using Exception = System.Exception;
+
+namespace Content.Server._Grosse.Sponsors;
+
+public sealed partial class SponsorsManager : ISharedSponsorsManager
+{
+    [Dependency] private IServerNetManager _netMgr = default!;
+    [Dependency] private IConfigurationManager _cfg = default!;
+    [Dependency] private IPlayerManager _playerManager = default!;
+
+    private readonly HttpClient _httpClient = new();
+
+    private ISawmill _sawmill = default!;
+    private string _apiUrl = string.Empty;
+
+    private readonly Dictionary<NetUserId, SponsorInfo> _cachedSponsors = new();
+    private readonly ReaderWriterLockSlim _lock = new();
+
+    public void Initialize()
+    {
+        _sawmill = Logger.GetSawmill("sponsors");
+        _cfg.OnValueChanged(CCVars.SponsorsApiUrl, s => _apiUrl = s, true);
+
+        _netMgr.RegisterNetMessage<MsgSponsorInfo>();
+
+        _netMgr.Connecting += OnConnecting;
+        _netMgr.Connected += OnConnected;
+    }
+
+    public bool TryGetServerPrototypes(NetUserId userId, [NotNullWhen(true)] out List<string>? prototypes)
+    {
+        if (_cachedSponsors.TryGetValue(userId, out var sponsor))
+        {
+            prototypes = sponsor.AllowedMarkings.ToList();
+            return true;
+        }
+
+        prototypes = null;
+        return false;
+    }
+
+    public bool TryGetServerOocColor(NetUserId userId, [NotNullWhen(true)] out Color? color)
+    {
+        if (_cachedSponsors.TryGetValue(userId, out var sponsor) &&
+            sponsor.OOCColor != null &&
+            Color.TryFromHex(sponsor.OOCColor, out var parsed))
+        {
+            color = parsed;
+            return true;
+        }
+
+        color = null;
+        return false;
+    }
+
+    public int GetServerExtraCharSlots(NetUserId userId)
+    {
+        return _cachedSponsors.TryGetValue(userId, out var sponsor) ? sponsor.ExtraSlots : 0;
+    }
+
+    public bool HaveServerPriorityJoin(NetUserId userId)
+    {
+        return _cachedSponsors.TryGetValue(userId, out var sponsor) && sponsor.HavePriorityJoin;
+    }
+
+    private async Task OnConnecting(NetConnectingArgs e)
+    {
+        SponsorInfo? info;
+        try
+        {
+            info = await LoadSponsorInfo(e.UserId);
+            if (info?.Tier == null)
+            {
+                _cachedSponsors.Remove(e.UserId);
+                return;
+            }
+        }
+        catch (Exception err)
+        {
+            _sawmill.Error(err.ToString());
+            return;
+        }
+
+        _lock.EnterWriteLock();
+        try
+        {
+            _cachedSponsors[e.UserId] = info;
+        }
+        finally
+        {
+            _lock.ExitWriteLock();
+        }
+    }
+
+    private void OnConnected(object? sender, NetChannelArgs e)
+    {
+        _lock.EnterReadLock();
+        try
+        {
+            var info = _cachedSponsors.TryGetValue(e.Channel.UserId, out var sponsor) ? sponsor : null;
+            _netMgr.ServerSendMessage(new MsgSponsorInfo { Info = info }, e.Channel);
+        }
+        finally
+        {
+            _lock.ExitReadLock();
+        }
+    }
+
+    public void Cleanup()
+    {
+        _lock.EnterWriteLock();
+        try
+        {
+            var online = _playerManager.SessionsDict.Keys.ToArray();
+            foreach (var userId in _cachedSponsors.Keys.Where(x => !online.Contains(x)).ToArray())
+            {
+                _cachedSponsors.Remove(userId);
+            }
+        }
+        finally
+        {
+            _lock.ExitWriteLock();
+        }
+    }
+
+    private async Task<SponsorInfo?> LoadSponsorInfo(NetUserId userId)
+    {
+        if (string.IsNullOrEmpty(_apiUrl))
+            return null;
+
+        var url = $"{_apiUrl}/sponsors/{userId}";
+        var response = await _httpClient.GetAsync(url);
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return null;
+
+        if (response.StatusCode != HttpStatusCode.OK)
+        {
+            var errorText = await response.Content.ReadAsStringAsync();
+            _sawmill.Error(
+                "Failed to get player sponsor data from API: [{StatusCode}] {Response}",
+                response.StatusCode,
+                errorText);
+            return null;
+        }
+
+        return await response.Content.ReadFromJsonAsync<SponsorInfo>();
+    }
+
+    public bool TryGetGhostTheme(NetUserId userId, [NotNullWhen(true)] out string? ghostTheme)
+    {
+        if (!_cachedSponsors.TryGetValue(userId, out var sponsor) || string.IsNullOrEmpty(sponsor.GhostTheme))
+        {
+            ghostTheme = null;
+            return false;
+        }
+
+        ghostTheme = sponsor.GhostTheme;
+        return true;
+    }
+
+    public bool TryGetLoadouts(NetUserId userId, [NotNullWhen(true)] out List<string>? prototypes)
+    {
+        if (!_cachedSponsors.TryGetValue(userId, out var sponsor) || sponsor.Loadouts.Length == 0)
+        {
+            prototypes = null;
+            return false;
+        }
+
+        prototypes = sponsor.Loadouts.ToList();
+        return true;
+    }
+
+    public bool IsServerAllRoles(NetUserId userId)
+    {
+        return _cachedSponsors.TryGetValue(userId, out var sponsor) && sponsor.OpenAllRoles;
+    }
+}

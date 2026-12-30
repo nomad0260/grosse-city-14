@@ -128,6 +128,8 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
             }
 
             // Corvax-Loadouts-Start
+            // Grosse-edit-start: keep sponsor inventory loadouts on a local list so the prototype is not mutated.
+            var allowedLoadouts = groupProto.Loadouts;
             if (collection.TryResolveType<ISharedLoadoutsManager>(out var loadoutsManager) && group.Id == "Inventory")
             {
                 var prototypes = new List<string>();
@@ -140,8 +142,10 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
                     prototypes = protos;
                 }
 
-                groupProto.Loadouts.AddRange(prototypes.Select(id => (ProtoId<LoadoutPrototype>)id));
+                allowedLoadouts = [..groupProto.Loadouts];
+                allowedLoadouts.AddRange(prototypes.Select(id => (ProtoId<LoadoutPrototype>)id));
             }
+            // Grosse-edit-end
             // Corvax-Loadouts-End
 
             var loadouts = groupProto.MaxLimit > 0 ? groupLoadouts[..Math.Min(groupLoadouts.Count, groupProto.MaxLimit)] : groupLoadouts;
@@ -159,7 +163,7 @@ public sealed partial class RoleLoadout : IEquatable<RoleLoadout>
                 }
 
                 // Malicious client maybe, check the group even has it.
-                if (!groupProto.Loadouts.Contains(loadout.Prototype))
+                if (!allowedLoadouts.Contains(loadout.Prototype)) // Grosse-edit
                 {
                     loadouts.RemoveAt(i);
                     continue;

@@ -1,4 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
+using Content.Client._Grosse.DiscordAuth; // Grosse-edit
+using Content.Corvax.Interfaces.Shared; // Grosse-edit
 using Content.Shared.CCVar;
 using Content.Shared.Players;
 using Content.Shared.Players.JobWhitelist;
@@ -23,6 +25,8 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private IPlayerManager _playerManager = default!;
     [Dependency] private IPrototypeManager _prototypes = default!;
+    [Dependency] private DiscordAuthManager _discordManager = default!; // Grosse-edit
+    [Dependency] private ISharedSponsorsManager _sponsorsManager = default!; // Grosse-edit
 
     private readonly Dictionary<string, TimeSpan> _roles = new();
     private readonly List<ProtoId<JobPrototype>> _jobBans = new();
@@ -143,6 +147,22 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
             return false;
         }
 
+        // Grosse-edit-start: sponsors with openAllRoles skip playtime and job requirements.
+        if (_sponsorsManager.IsClientAllRoles())
+        {
+            reason = null;
+            return true;
+        }
+        // Grosse-edit-end
+
+        // Grosse-edit-start: jobs with discordRequired stay locked until Discord authorization.
+        if (job.DiscordRequired && _discordManager.IsEnabled && !_discordManager.IsVerified)
+        {
+            reason = FormattedMessage.FromUnformatted(Loc.GetString("role-required-discord"));
+            return false;
+        }
+        // Grosse-edit-end
+
         // Check whitelist requirements
         if (!CheckWhitelist(job, out reason))
             return false;
@@ -170,6 +190,22 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
             return false;
         }
 
+        // Grosse-edit-start: sponsors with openAllRoles skip playtime and antag requirements.
+        if (_sponsorsManager.IsClientAllRoles())
+        {
+            reason = null;
+            return true;
+        }
+        // Grosse-edit-end
+
+        // Grosse-edit-start: antags with discordRequired stay locked until Discord authorization.
+        if (antag.DiscordRequired && _discordManager.IsEnabled && !_discordManager.IsVerified)
+        {
+            reason = FormattedMessage.FromUnformatted(Loc.GetString("role-required-discord"));
+            return false;
+        }
+        // Grosse-edit-end
+
         // Check whitelist requirements
         if (!CheckWhitelist(antag, out reason))
             return false;
@@ -189,6 +225,11 @@ public sealed partial class JobRequirementsManager : ISharedPlaytimeManager
 
         if (requirements == null || !_cfg.GetCVar(CCVars.GameRoleTimers))
             return true;
+
+        // Grosse-edit-start: sponsors with openAllRoles skip playtime requirements.
+        if (_sponsorsManager.IsClientAllRoles())
+            return true;
+        // Grosse-edit-end
 
         var reasons = new List<string>();
         foreach (var requirement in requirements)
