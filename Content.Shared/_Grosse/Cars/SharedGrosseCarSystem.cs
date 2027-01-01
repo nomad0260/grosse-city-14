@@ -5,6 +5,7 @@ using Content.Shared.DoAfter;
 using Content.Shared.DragDrop;
 using Content.Shared.Input;
 using Content.Shared.Instruments;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Light;
 using Content.Shared.Light.Components;
@@ -12,6 +13,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Events;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
@@ -43,6 +45,7 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
     [Dependency] private SharedUserInterfaceSystem _ui = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedMoverController _mover = default!;
+    [Dependency] private NpcFactionSystem _factions = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private SharedVirtualItemSystem _virtual = default!;
@@ -74,6 +77,8 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
 
         SubscribeLocalEvent<GrosseCarRiderComponent, UpdateCanMoveEvent>(OnRiderCanMove);
         SubscribeLocalEvent<GrosseCarRiderComponent, ComponentShutdown>(OnRiderShutdown);
+        SubscribeLocalEvent<GrosseCarRiderComponent, CanAttackFromContainerEvent>(OnRiderCanAttack);
+        SubscribeLocalEvent<GrosseCarRiderComponent, ChangeDirectionAttemptEvent>(OnRiderChangeDirection);
 
         CommandBinds.Builder
             .Bind(ContentKeyFunctions.ShuttleBrake, InputCmdHandler.FromDelegate(OnHandbrakeDown, OnHandbrakeUp, handle: false, outsidePrediction: true))
@@ -91,6 +96,7 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
         UpdateEngine();
         UpdateMotionVisuals();
         UpdateAudio();
+        UpdateLockedRiderRotation();
     }
 
     private void OnStartup(Entity<GrosseCarComponent> ent, ref ComponentStartup args)
@@ -301,6 +307,31 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
             args.Cancel();
     }
 
+    private void OnRiderCanAttack(Entity<GrosseCarRiderComponent> ent, ref CanAttackFromContainerEvent args)
+    {
+        if (TryComp<GrosseCarComponent>(ent.Comp.Car, out var car) && car.Ride.AllowAttack)
+            args.CanAttack = true;
+    }
+
+    private void OnRiderChangeDirection(Entity<GrosseCarRiderComponent> ent, ref ChangeDirectionAttemptEvent args)
+    {
+        if (TryComp<GrosseCarComponent>(ent.Comp.Car, out var car) && car.Ride.LockRiderRotation)
+            args.Cancel();
+    }
+
+    private void UpdateLockedRiderRotation()
+    {
+        var query = EntityQueryEnumerator<GrosseCarRiderComponent, TransformComponent>();
+        while (query.MoveNext(out var uid, out var rider, out var xform))
+        {
+            if (!TryComp<GrosseCarComponent>(rider.Car, out var car) || !car.Ride.LockRiderRotation)
+                continue;
+
+            if (!xform.LocalRotation.EqualsApprox(Angle.Zero, 0.001))
+                _transform.SetLocalRotation(uid, Angle.Zero, xform);
+        }
+    }
+
     private void OnRiderShutdown(Entity<GrosseCarRiderComponent> ent, ref ComponentShutdown args)
     {
         if (_timing.ApplyingState)
@@ -436,8 +467,16 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
         if (slot.IsDriver)
         {
             _mover.SetRelay(occupant, car.Owner);
-            _virtual.TryOccupyHands(car.Owner, occupant);
+            if (car.Comp.Ride.OccupiedHands > 0)
+                _virtual.TryOccupyHands(car.Owner, occupant, car.Comp.Ride.OccupiedHands);
+            else
+                _virtual.TryOccupyHands(car.Owner, occupant);
+
+            _factions.CopyFactions(occupant, car.Owner);
         }
+
+        if (car.Comp.Ride.LockRiderRotation)
+            _transform.SetLocalRotation(occupant, Angle.Zero);
 
         _blocker.UpdateCanMove(occupant);
 
@@ -478,6 +517,7 @@ public sealed partial class SharedGrosseCarSystem : EntitySystem
             RemComp<RelayInputMoverComponent>(occupant);
             _virtual.DeleteInHandsMatching(occupant, car.Owner);
             _ui.CloseUi(car.Owner, InstrumentUiKey.Key, occupant);
+            _factions.RemoveFactionMember(car.Owner);
         }
 
         RemComp<GrosseCarRiderComponent>(occupant);

@@ -1,4 +1,4 @@
-﻿using Content.Shared._Grosse.Cars;
+﻿using Content.Shared._Grosse.Cars; // Grosse-edit
 using Content.Shared.MouseRotator;
 using Content.Shared.Vehicle.Components;
 using Robust.Client.Graphics;
@@ -31,6 +31,7 @@ public sealed partial class MouseRotatorSystem : SharedMouseRotatorSystem
             return;
 
         var rotatorUid = player.Value;
+        // Grosse-edit-start: tank gunners aim the turret, and locked riders keep the vehicle facing.
         if (TryComp<GrosseCarRiderComponent>(player, out var rider) &&
             TryComp<GrosseCarJointComponent>(rider.Car, out var joint) &&
             joint.Turret is { } turret &&
@@ -39,6 +40,13 @@ public sealed partial class MouseRotatorSystem : SharedMouseRotatorSystem
         {
             rotatorUid = turret;
         }
+        else if (TryComp<GrosseCarRiderComponent>(player, out rider) &&
+                 TryComp<GrosseCarComponent>(rider.Car, out var rideCar) &&
+                 rideCar.Ride.LockRiderRotation)
+        {
+            return;
+        }
+        // Grosse-edit-end
         else if (TryComp<VehicleOperatorComponent>(player.Value, out var op) &&
             op.Vehicle is { } vehicle &&
             HasComp<MouseRotatorComponent>(vehicle))

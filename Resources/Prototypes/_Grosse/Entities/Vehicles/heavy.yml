@@ -37,6 +37,7 @@
     steerRate: 2.2
     minSteerSpeed: 0.6
     handbrakeForce: 120000
+    maxDriveDamage: 500
     driftSound:
       path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
       params:
@@ -97,7 +98,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 400
+        damage: 4000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -157,6 +158,7 @@
     minSteerSpeed: 0.4
     handbrakeForce: 100000
     engineMoveStartDuration: 4
+    maxDriveDamage: 400
     slots:
     - id: driver
       name: grosse-car-slot-driver
@@ -194,7 +196,7 @@
     thresholds:
     - trigger:
         !type:DamageTrigger
-        damage: 400
+        damage: 4000
       behaviors:
       - !type:PlaySoundBehavior
         sound:
@@ -214,147 +216,3 @@
     interfaces:
       enum.StorageUiKey.Key:
         type: StorageBoundUserInterface
-
-- type: entity
-  id: VehicleCombineAPC17
-  parent: VehicleKraz17
-  name: бронетранспартер патруля
-  description: Броневик сил патруля Альянса, основная наземная техника надзора.
-  components:
-  - type: Fixtures
-    fixtures:
-      fix1:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.8,-1.5,0.8,1.5"
-        density: 800
-        restitution: 0
-        hard: true
-        mask:
-        - MobMask
-        - BulletImpassable
-        layer:
-        - MachineLayer
-      fix2:
-        shape:
-          !type:PhysShapeAabb
-          bounds: "-0.8,-2,0.8,2"
-        hard: false
-        mask:
-        - MidImpassable
-        layer:
-        - MachineLayer
-  - type: GrosseCar
-    engineForce: 200000
-    brakeForce: 350000
-    friction: 1
-    maxForwardSpeed: 12
-    maxReverseSpeed: 4
-    steerRate: 2.5
-    minSteerSpeed: 0.4
-    handbrakeForce: 520000
-    maxDriveDamage: 1000
-    driftSound:
-      path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
-      params:
-        loop: true
-    engineStartSound:
-      path: /Audio/_Grosse/Vehicles/APC/apc_start_loop3.ogg
-    engineStopSound:
-      path: /Audio/_Grosse/Vehicles/APC/apc_shutdown.ogg
-    engineIdleSound:
-      path: /Audio/_Grosse/Vehicles/APC/apc_idle1.ogg
-    engineMoveStartSound:
-      path: /Audio/_Grosse/Vehicles/APC/apc_firstgear_loop1.ogg
-    engineMoveStartDuration: 4
-    rpmFallRate: 0.2
-    rpmRiseRate: 4
-    engineDriveSound:
-      path: /Audio/_Grosse/Vehicles/APC/apc_cruise_loop3.ogg
-      params:
-        loop: true
-    hitDamage:
-      types:
-        Blunt: 55
-    selfDamage:
-      types:
-        Blunt: 15
-    wallDamage:
-      types:
-        Blunt: 25
-    occupantDamageMultiplier: 0.1
-    slots:
-    - id: driver
-      name: grosse-car-slot-driver
-      containerId: car-driver
-      isDriver: true
-      visuals: Driver
-    - id: passenger
-      name: grosse-car-slot-passenger
-      containerId: car-passenger
-      visuals: Passenger1
-    - id: passenger2
-      name: grosse-car-slot-passenger2
-      containerId: car-passenger2
-      visuals: Passenger2
-  - type: ContainerContainer
-    containers:
-      car-driver: !type:ContainerSlot
-        showEnts: False
-        occludes: True
-        ent: null
-      car-passenger: !type:ContainerSlot
-        showEnts: False
-        occludes: True
-        ent: null
-      car-passenger2: !type:ContainerSlot
-        showEnts: False
-        occludes: True
-        ent: null
-      actions: !type:Container
-        showEnts: False
-        occludes: True
-        ents: []
-      storagebase: !type:Container
-        ents: [ ]
-  - type: Storage
-    grid:
-    - 0,0,6,6
-    maxItemSize: Ginormous
-  - type: UserInterface
-    interfaces:
-      enum.StorageUiKey.Key:
-        type: StorageBoundUserInterface
-  - type: UnpoweredFlashlight
-    toggleAction: ActionGrosseCarToggleLight
-  - type: PointLight
-    mask: /Textures/Effects/LightMasks/cone.png
-    offset: 0,-1.0
-  - type: Repairable
-    fuelCost: 25
-    doAfterDelay: 30
-    allowSelfRepair: false
-  - type: Sprite
-    sprite: _Grosse/Vehicles/combineAPC.rsi
-    layers:
-    - state: Combine-APC-car
-      map: [ "enum.GrosseCarVisualLayers.Base" ]
-    - state: Combine-APC-wind
-  - type: Appearance
-  - type: Destructible
-    thresholds:
-    - trigger:
-        !type:DamageTrigger
-        damage: 1500
-      behaviors:
-      - !type:PlaySoundBehavior
-        sound:
-          collection: MetalBreak
-      - !type:EmptyContainersBehaviour
-        containers:
-        - car-driver
-        - car-passenger
-        - car-passenger2
-        - storagebase
-      - !type:DoActsBehavior
-        acts: ["Destruction"]

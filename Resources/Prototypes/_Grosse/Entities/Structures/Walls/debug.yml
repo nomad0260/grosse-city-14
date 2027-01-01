@@ -150,6 +150,7 @@
       shader: unshaded
   - type: Marker
   - type: Airtight
+  - type: FTLSmashImmune
 
 - type: entity
   id: InvisibleDirectionalWall

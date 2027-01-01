@@ -1,96 +1,94 @@
 - type: entity
-  id: RefrigeratorC17
-  name: refrigerator
+  id: ClosetBaseC17
   parent: ClosetSteelBase
-  description: Giant industrial refrigerator for big kitchens.
+  abstract: true
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Sprite
     noRot: true
-    sprite: _Grosse/Structures/Storage/fridge.rsi
+    offset: 0,0.25
+    drawdepth: Mobs
     layers:
     - state: secure
       map: ["enum.StorageVisualLayers.Base"]
     - state: secure_door
       map: ["enum.StorageVisualLayers.Door"]
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Appearance
+  - type: EntityStorageVisuals
+    stateBaseClosed: secure
+    stateDoorOpen: secure_open
+    stateDoorClosed: secure_door
+
+- type: entity
+  id: RefrigeratorC17
+  name: refrigerator
+  parent: ClosetBaseC17
+  description: Giant industrial refrigerator for big kitchens.
+  components:
+  - type: AntiRottingContainer
+  - type: Sprite
+    sprite: _Grosse/Structures/Storage/fridge.rsi
 
 - type: entity
   id: RefrigeratorRustyC17
   name: rusty refrigerator
-  parent: ClosetSteelBase
+  parent: RefrigeratorC17
   description: Giant industrial refrigerator for big kitchens. It's rusted.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Sprite
-    noRot: true
     sprite: _Grosse/Structures/Storage/rusty_fridge.rsi
-    layers:
-    - state: secure
-      map: ["enum.StorageVisualLayers.Base"]
-    - state: secure_door
-      map: ["enum.StorageVisualLayers.Door"]
 
 - type: entity
   id: HighClosetC17
   name: high closet
-  parent: ClosetSteelBase
+  parent: ClosetBaseC17
   description: Big steel closet for some big stuff.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Sprite
-    noRot: true
     sprite: _Grosse/Structures/Storage/high.rsi
-    offset: 0,0.25
-    color: "#804804"
-    layers:
-    - state: secure
-      map: ["enum.StorageVisualLayers.Base"]
-    - state: secure_door
-      map: ["enum.StorageVisualLayers.Door"]
 
 - type: entity
   id: HighClosetRustyC17
   name: rusty high closet
-  parent: ClosetSteelBase
+  parent: HighClosetC17
   description: Big steel closet for some big stuff. It's very rusty.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Sprite
-    noRot: true
     sprite: _Grosse/Structures/Storage/rusty_high.rsi
-    layers:
-    - state: secure
-      map: ["enum.StorageVisualLayers.Base"]
-    - state: secure_door
-      map: ["enum.StorageVisualLayers.Door"]
+
+- type: entity
+  id: HighClosetWoodenC17
+  name: wooden high closet
+  parent: HighClosetC17
+  description: Big wood closet for some big stuff. It's cozy.
+  components:
+  - type: Sprite
+    color: "#804804"
+  - type: Damageable
+    damageModifierSet: Wood
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 50
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:SpawnEntitiesBehavior
+        spawn:
+          MaterialWoodPlank1:
+            min: 1
+            max: 3
 
 - type: entity
   id: LongClosetC17
   name: long closet
-  parent: ClosetSteelBase
+  parent: ClosetBaseC17
   description: Long closet for big teams.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Fixtures
     fixtures:
       fix1:
@@ -103,31 +101,13 @@
         - MachineLayer
         density: 200
   - type: Sprite
-    noRot: true
     sprite: _Grosse/Structures/Storage/long.rsi
-    offset: 0,0.25
-    layers:
-    - state: secure
-      map: ["enum.StorageVisualLayers.Base"]
-    - state: secure_door
-      map: ["enum.StorageVisualLayers.Door"]
 
 - type: entity
   id: LongClosetRustyC17
   name: rusty long closet
-  parent: ClosetSteelBase
+  parent: LongClosetC17
   description: Long closet for big teams. It's rusty.
   components:
-  - type: Appearance
-  - type: EntityStorageVisuals
-    stateBaseClosed: secure
-    stateDoorOpen: secure_open
-    stateDoorClosed: secure_door
   - type: Sprite
-    noRot: true
     sprite: _Grosse/Structures/Storage/rusty_long.rsi
-    layers:
-    - state: secure
-      map: ["enum.StorageVisualLayers.Base"]
-    - state: secure_door
-      map: ["enum.StorageVisualLayers.Door"]

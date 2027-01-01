@@ -1,0 +1,106 @@
+- type: entity
+  id: VehicleMotorbike17
+  parent: BaseVehicleC17
+  name: довоенный мотоцикл
+  description: Довоенное авто каким-то чудом уцелевшее после 7-ми часовой войны.
+  components:
+  - type: Sprite
+    sprite: _Grosse/Vehicles/motorbike.rsi
+    drawdepth: BelowMobs
+    layers:
+    - state: A1
+      map: [ "enum.GrosseCarVisualLayers.Base" ]
+    - state: A2
+    noRot: false
+  - type: GrosseCar
+    ride:
+      driftTracks: 1
+      coverLayer: A2
+      lockRiderRotation: true
+      occupiedHands: 1
+      allowAttack: true
+    engineForce: 2500
+    brakeForce: 1000
+    friction: 9
+    maxForwardSpeed: 12
+    maxReverseSpeed: 2
+    steerRate: 3
+    minSteerSpeed: 1
+    handbrakeForce: 8000
+    engineMoveStartDuration: 1
+    driftSound:
+      path: /Audio/_Grosse/Vehicles/tire_squeal.ogg
+      params:
+        loop: true
+    slots:
+    - id: driver
+      name: grosse-car-slot-driver
+      containerId: car-driver
+      isDriver: true
+      visuals: Driver
+    ramBlacklist:
+      tags:
+      - Wall
+      - ImmovableObject
+      components:
+      - Door
+      - Anchorable
+      - SpriteFade
+  - type: ContainerContainer
+    containers:
+      car-driver: !type:ContainerSlot
+        showEnts: True
+        occludes: True
+        ent: null
+      actions: !type:Container
+        showEnts: False
+        occludes: True
+        ents: []
+  - type: UnpoweredFlashlight
+    toggleAction: ActionGrosseCarToggleLight
+  - type: PointLight
+    mask: /Textures/Effects/LightMasks/cone.png
+    offset: 0,-1.0
+  - type: Repairable
+    fuelCost: 25
+    doAfterDelay: 4
+    allowSelfRepair: false
+  - type: Cover
+    shootThroughRadius: 1
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 500
+      behaviors:
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalBreak
+      - !type:EmptyContainersBehaviour
+        containers:
+        - car-driver
+      - !type:DoActsBehavior
+        acts: ["Destruction"]
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.2
+        density: 200
+        restitution: 0
+        hard: true
+        mask:
+        - MobMask
+        - BulletImpassable
+        layer:
+        - MachineLayer
+      fix2:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        mask:
+        - MidImpassable
+        layer:
+        - MachineLayer

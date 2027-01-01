@@ -8,6 +8,7 @@
   - type: InteractionOutline
   - type: Physics
     bodyType: Dynamic
+  - type: MobState
   - type: Fixtures
     fixtures:
       fix1:
@@ -106,6 +107,7 @@
   - type: Tag
     tags:
     - DoorBumpOpener
+    - ImmovableObject
   - type: UnpoweredFlashlight
     toggleAction: ActionGrosseCarToggleLight
   - type: PointLight

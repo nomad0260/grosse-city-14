@@ -9,11 +9,6 @@ namespace Content.Server._Grosse.Cars;
 public sealed partial class GrosseCarSkidSystem : EntitySystem
 {
     /// <summary>
-    /// Half the distance between the two tire tracks. KrAZ body is about 1.65 tiles wide.
-    /// </summary>
-    private const float TrackHalfWidth = 0.8f;
-
-    /// <summary>
     /// <c>dirtheavy-horizontal-slats</c> lies east-west at angle 0. World angle 0 faces south,
     /// so the streak needs a quarter turn to run along the direction of travel.
     /// </summary>
@@ -49,8 +44,15 @@ public sealed partial class GrosseCarSkidSystem : EntitySystem
             var decalAngle = Angle.FromWorldVec(travel) - gridAngle + StreakAlongTravel;
             var origin = Vector2.Transform(car.DriftDecalOffset, _transform.GetWorldMatrix(xform));
 
-            TrySkid(car, WorldToGrid(xform, origin + side * TrackHalfWidth), decalAngle);
-            TrySkid(car, WorldToGrid(xform, origin - side * TrackHalfWidth), decalAngle);
+            if (car.Ride.DriftTracks <= 1)
+            {
+                TrySkid(car, WorldToGrid(xform, origin), decalAngle);
+                continue;
+            }
+
+            var halfWidth = car.Ride.DriftTrackHalfWidth;
+            TrySkid(car, WorldToGrid(xform, origin + side * halfWidth), decalAngle);
+            TrySkid(car, WorldToGrid(xform, origin - side * halfWidth), decalAngle);
         }
     }
 

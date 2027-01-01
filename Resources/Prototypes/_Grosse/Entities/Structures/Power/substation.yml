@@ -1,0 +1,56 @@
+- type: entity
+  parent: BaseSubstation
+  id: SubstationSovietC17
+  suffix: Basic, 2.5MJ
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Power/substation.rsi
+    offset: 0.0,0.5
+    snapCardinals: false
+    noRot: true
+    drawdepth: Mobs
+    layers:
+    - state: substation
+    - state: dirt
+    - state: screen
+      shader: unshaded
+    - state: full
+      shader: unshaded
+  - type: Battery
+    maxCharge: 2500000
+    startingCharge: 2500000
+
+- type: entity
+  parent: SubstationSovietC17
+  id: SubstationSovietC17Empty
+  suffix: Empty
+  components:
+  - type: Battery
+    startingCharge: 0
+
+- type: entity
+  parent: BaseSubstation
+  id: SubstationSovietTranformatorC17
+  suffix: Big, 250MJ
+  components:
+  - type: Sprite
+    sprite: _Grosse/Structures/Power/transformator.rsi
+    offset: 0.0,0.25
+    snapCardinals: false
+    noRot: true
+    drawdepth: Mobs
+    layers:
+    - state: substation
+    - state: dirt
+    - state: screen
+      shader: unshaded
+    - state: full
+      shader: unshaded
+  - type: Battery
+    maxCharge: 250000000
+    startingCharge: 250000000
+  - type: AmbientSound
+    volume: 5
+    range: 5
+    sound:
+      path: /Audio/_Grosse/Ambience/buzzing.ogg

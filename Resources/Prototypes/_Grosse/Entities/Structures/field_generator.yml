@@ -47,6 +47,7 @@
   - type: Tag
     tags:
       - CombineStructure
+  - type: FTLSmashImmune
 
 - type: entity
   id: HoloWallC17

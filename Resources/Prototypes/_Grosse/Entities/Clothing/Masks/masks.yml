@@ -151,6 +151,7 @@
         Slash: 0.9
         Piercing: 0.9
         Heat: 0.9
+        Radiation: 0.6
   - type: EyeProtection
   - type: FlashImmunity
   - type: ShowJobIcons

@@ -5,9 +5,17 @@
   description: Healthvial for C17 overwatch units, based on antlion seem.
   components:
   - type: Sprite
-    sprite: _Grosse/rsi/hlstaff/medical.rsi
-    state: aptejka-mini
+    sprite: _Grosse/Objects/Specific/Medical/beaker.rsi
+    state: beaker1
   - type: Item
+    sprite: _Grosse/Objects/Specific/Medical/beaker.rsi
+    inhandVisuals:
+      left:
+      - state: inhand-left
+      - state: inhand-left-fill-3
+      right:
+      - state: inhand-right
+      - state: inhand-right-fill-3
     shape:
     - 0,0,0,0
   - type: Healing
@@ -15,9 +23,13 @@
     - Biological
     damage:
       types: # these are all split across multiple types
-        Blunt: -50
-        Heat: -50
-        Poison: -50
+        Blunt: -20
+        Piercing: -20
+        Slash: -20
+        Cold: -20
+        Shock: -20
+        Heat: -20
+        Poison: -20
     bloodlossModifier: -20
     delay: 1
     selfHealPenaltyMultiplier: 0
@@ -38,18 +50,28 @@
   description: Medkit for C17 overwatch units, based on antlion seem.
   components:
   - type: Sprite
-    sprite: _Grosse/rsi/hlstaff/medical.rsi
-    state: aptejka
+    sprite: _Grosse/Objects/Specific/Medical/firstaidkits.rsi
+    state: firstaid
   - type: Item
+    sprite: _Grosse/Objects/Specific/Medical/firstaidkits.rsi
     size: Normal
     shape:
     - 0,0,0,1
+    inhandVisuals:
+      left:
+      - state: firstaid-inhand-left
+      right:
+      - state: firstaid-inhand-right
   - type: Healing
     damageContainers:
     - Biological
     damage:
       types: # these are all split across multiple types
-        Blunt: -150
+        Blunt: -50
+        Piercing: -50
+        Slash: -50
+        Cold: -50
+        Shock: -50
         Heat: -150
         Poison: -150
     bloodlossModifier: -20

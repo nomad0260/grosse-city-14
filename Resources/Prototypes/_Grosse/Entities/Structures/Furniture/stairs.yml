@@ -51,7 +51,7 @@
   id: ZLevelsLadder
   parent: ZLevelLadderBase
   name: stair
-  suffix: Zlevel
+  suffix: City Zlevel
   components:
   - type: Sprite
     sprite: _Grosse/Structures/stairs.rsi
@@ -76,6 +76,107 @@
   - type: Sprite
     sprite: _Grosse/Structures/stairs.rsi
     state: lesnt1
+
+- type: entity
+  id: ZLevelsLadderInvisible
+  parent: ZLevelLadderBase
+  name: вечная невидимая лестница
+  suffix: City Zlevel
+  components:
+  - type: Sprite
+    drawdepth: Overdoors
+    sprite: Markers/cross.rsi
+    layers:
+    - state: green
+      shader: unshaded
+    - sprite: _Grosse/Structures/stairs.rsi
+      state: lestnitca
+      shader: unshaded
+      scale: 0.8, 0.8
+  - type: Tag
+    tags:
+      - ForceFixRotations
+  - type: Marker
+
+- type: entity
+  id: ZLevelsLadderSteel
+  parent: ZLevelLadderBase
+  name: стальная ступенька
+  suffix: City Zlevel
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_steel
+
+- type: entity
+  id: ZLevelsLadderSteelStage
+  parent: ZLevelLadderBase
+  name: стальная ступенька
+  suffix: City Zlevel, Одна ступень
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_steel
+
+- type: entity
+  id: ZLevelsLadderWhite
+  parent: ZLevelLadderBase
+  name: белая ступенька
+  suffix: City Zlevel
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_white
+
+- type: entity
+  id: ZLevelsLadderWhiteStage
+  parent: ZLevelLadderBase
+  name: белая ступенька
+  suffix: City Zlevel, Одна ступень
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_white
+
+- type: entity
+  id: ZLevelsLadderDark
+  parent: ZLevelLadderBase
+  name: черная ступенька
+  suffix: City Zlevel
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_dark
+
+- type: entity
+  id: ZLevelsLadderDarkStage
+  parent: ZLevelLadderBase
+  name: черная ступенька
+  suffix: City Zlevel, Одна ступень
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_dark
+
+- type: entity
+  id: ZLevelsLadderWood
+  parent: ZLevelLadderBase
+  name: деревянная ступенька
+  suffix: City Zlevel
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_wood
+
+- type: entity
+  id: ZLevelsLadderWoodStage
+  parent: ZLevelLadderBase
+  name: деревянная ступенька
+  suffix: City Zlevel, Одна ступень
+  components:
+  - type: Sprite
+    sprite: Structures/stairs.rsi
+    state: stairs_stage_wood
 
 - type: entity
   id: StairC17

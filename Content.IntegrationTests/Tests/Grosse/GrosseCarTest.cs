@@ -3,7 +3,11 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Content.IntegrationTests.Fixtures;
+using Content.Server.NPC;
+using Content.Server.NPC.HTN;
+using Content.Server.NPC.Systems;
 using Content.Shared._Grosse.Cars;
+using Content.Shared.ActionBlocker;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
 using Content.Shared.DoAfter;
@@ -12,10 +16,13 @@ using Content.Shared.Interaction.Components;
 using Content.Shared.Inventory.VirtualItem;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
+using Content.Shared.NPC.Prototypes;
+using Content.Shared.NPC.Systems;
 using Content.Shared.Prototypes;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Localization;
+using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -30,6 +37,7 @@ public sealed class GrosseCarTest : GameTest
 {
     private const string DummyId = "GrosseCarTestDummy";
     private const string CarId = "GrosseCarTestCar";
+    private static readonly ProtoId<NpcFactionPrototype> NanoTrasenFaction = "NanoTrasen";
 
     [TestPrototypes]
     private const string Prototypes = $@"
@@ -361,6 +369,201 @@ public sealed class GrosseCarTest : GameTest
     }
 
     [Test]
+    public async Task MotorbikeLeavesOneHandAndLocksFacing()
+    {
+        var pair = Pair;
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+        var entityManager = server.EntMan;
+        var cars = entityManager.System<SharedGrosseCarSystem>();
+        var hands = entityManager.System<SharedHandsSystem>();
+        var transform = entityManager.System<SharedTransformSystem>();
+        var blocker = entityManager.System<ActionBlockerSystem>();
+
+        EntityUid bike = default;
+        EntityUid driver = default;
+        var failures = new List<string>();
+
+        await server.WaitAssertion(() =>
+        {
+            bike = entityManager.SpawnEntity("VehicleMotorbike17", coords);
+            driver = entityManager.SpawnEntity(DummyId, coords);
+            transform.SetLocalRotation(driver, Angle.FromDegrees(90));
+
+            Note(failures, cars.TryEnterSlot(driver, bike, "driver", skipDelay: true), "driver did not enter the motorbike");
+            if (failures.Count > 0)
+                return;
+
+            Note(failures, CountBlockingVirtuals(entityManager, driver, bike) == 1, "motorbike should occupy one driver hand");
+            Note(failures, hands.CountFreeHands(driver) == 1, "motorbike driver should keep one free hand");
+            Note(failures, transform.GetWorldRotation(driver).EqualsApprox(transform.GetWorldRotation(bike), 0.01),
+                "motorbike rider should face the same way as the bike");
+            var attackTarget = entityManager.SpawnEntity(DummyId, coords);
+            Note(failures, blocker.CanAttack(driver, attackTarget), "motorbike driver should be able to attack from the seat");
+
+            var pistol = entityManager.SpawnEntity("Crowbar", coords);
+            Note(failures, hands.TryPickupAnyHand(driver, pistol), "motorbike driver should pick up an item with the free hand");
+
+            transform.SetLocalRotation(driver, Angle.FromDegrees(45));
+        });
+        Report(failures);
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(entityManager.GetComponent<TransformComponent>(driver).LocalRotation.EqualsApprox(Angle.Zero, 0.01),
+                "motorbike rider facing should stay locked to the bike");
+            Assert.That(cars.TryEject((bike, entityManager.GetComponent<GrosseCarComponent>(bike)), driver, driver, skipDelay: true),
+                "driver was not ejected from the motorbike");
+        });
+
+        await server.WaitRunTicks(5);
+
+        await server.WaitAssertion(() =>
+        {
+            Assert.That(CountBlockingVirtuals(entityManager, driver, bike), Is.EqualTo(0),
+                "occupancy virtual items remained after the driver left the motorbike");
+        });
+    }
+
+    [Test]
+    public async Task OccupiedVehicleCopiesDriverFaction()
+    {
+        var pair = Pair;
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+        var entityManager = server.EntMan;
+        var cars = entityManager.System<SharedGrosseCarSystem>();
+        var factions = entityManager.System<NpcFactionSystem>();
+
+        EntityUid bike = default;
+        EntityUid bikeDriver = default;
+        EntityUid car = default;
+        EntityUid carDriver = default;
+        var failures = new List<string>();
+
+        await server.WaitAssertion(() =>
+        {
+            bike = entityManager.SpawnEntity("VehicleMotorbike17", coords);
+            bikeDriver = entityManager.SpawnEntity("MobHuman", coords);
+            factions.AddFaction(bikeDriver, NanoTrasenFaction);
+            Note(failures, cars.TryEnterSlot(bikeDriver, bike, "driver", skipDelay: true),
+                "driver did not enter the motorbike");
+            Note(failures, factions.IsMember(bike, NanoTrasenFaction),
+                "motorbike should take the driver's faction");
+            Note(failures, factions.IsMember(bikeDriver, NanoTrasenFaction),
+                "motorbike driver should keep their faction after entering");
+
+            car = entityManager.SpawnEntity("VehicleKraz17", coords.Offset(new Vector2(0f, 3f)));
+            carDriver = entityManager.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 3f)));
+            factions.AddFaction(carDriver, NanoTrasenFaction);
+            Note(failures, cars.TryEnterSlot(carDriver, car, "driver", skipDelay: true),
+                "driver did not enter the closed car");
+            Note(failures, factions.IsMember(car, NanoTrasenFaction),
+                "closed car should take the driver's faction");
+            Note(failures, factions.IsMember(carDriver, NanoTrasenFaction),
+                "closed car driver should keep their faction after entering");
+
+            Note(failures, cars.TryEject((bike, entityManager.GetComponent<GrosseCarComponent>(bike)), bikeDriver, bikeDriver, skipDelay: true),
+                "motorbike driver was not ejected");
+            Note(failures, !factions.IsMember(bike, NanoTrasenFaction),
+                "motorbike should drop the driver's faction after the driver leaves");
+            Note(failures, factions.IsMember(bikeDriver, NanoTrasenFaction),
+                "motorbike driver should keep their faction after leaving");
+        });
+        Report(failures);
+    }
+
+    [Test]
+    public async Task NpcsTargetOccupiedVehicleWhenFactionAllows()
+    {
+        var pair = Pair;
+        var server = pair.Server;
+        var map = await pair.CreateTestMap();
+        var coords = map.GridCoords;
+        var entityManager = server.EntMan;
+        var cars = entityManager.System<SharedGrosseCarSystem>();
+        var factions = entityManager.System<NpcFactionSystem>();
+        var utility = entityManager.System<NPCUtilitySystem>();
+
+        EntityUid bike = default;
+        EntityUid bikeDriver = default;
+        EntityUid car = default;
+        EntityUid carDriver = default;
+        EntityUid friendlyBike = default;
+        EntityUid friendlyDriver = default;
+        EntityUid npc = default;
+        var failures = new List<string>();
+
+        await server.WaitAssertion(() =>
+        {
+            bike = entityManager.SpawnEntity("VehicleMotorbike17", coords);
+            bikeDriver = entityManager.SpawnEntity("MobHuman", coords);
+            factions.AddFaction(bikeDriver, NanoTrasenFaction);
+            Note(failures, cars.TryEnterSlot(bikeDriver, bike, "driver", skipDelay: true),
+                "driver did not enter the motorbike");
+
+            car = entityManager.SpawnEntity("VehicleKraz17", coords.Offset(new Vector2(0f, 3f)));
+            carDriver = entityManager.SpawnEntity("MobHuman", coords.Offset(new Vector2(0f, 3f)));
+            factions.AddFaction(carDriver, NanoTrasenFaction);
+            Note(failures, cars.TryEnterSlot(carDriver, car, "driver", skipDelay: true),
+                "driver did not enter the closed car");
+
+            friendlyBike = entityManager.SpawnEntity("VehicleMotorbike17", coords.Offset(new Vector2(0f, -3f)));
+            friendlyDriver = entityManager.SpawnEntity("MobCombineSoldierAR2", coords.Offset(new Vector2(0f, -3f)));
+            if (entityManager.TryGetComponent(friendlyDriver, out HTNComponent? friendlyHtn))
+            {
+                friendlyHtn.Blackboard.SetValue(NPCBlackboard.Owner, friendlyDriver);
+                entityManager.RemoveComponent<HTNComponent>(friendlyDriver);
+            }
+            Note(failures, cars.TryEnterSlot(friendlyDriver, friendlyBike, "driver", skipDelay: true),
+                "combine driver did not enter the friendly motorbike");
+
+            npc = entityManager.SpawnEntity("MobCombineSoldierAR2", coords.Offset(new Vector2(4f, 0f)));
+            if (entityManager.TryGetComponent(npc, out HTNComponent? htn))
+            {
+                htn.Blackboard.SetValue(NPCBlackboard.Owner, npc);
+                entityManager.RemoveComponent<HTNComponent>(npc);
+            }
+
+            var blackboard = new NPCBlackboard();
+            blackboard.SetValue(NPCBlackboard.Owner, npc);
+            blackboard.SetValue("VisionRadius", 20f);
+            blackboard.SetValue("AggroVisionRadius", 20f);
+
+            var gunTargets = utility.GetEntities(blackboard, "NearbyGunTargets", bestOnly: false);
+            Note(failures, gunTargets.Entities.ContainsKey(bike),
+                "NPC gun targeting should include a hostile occupied motorbike");
+            Note(failures, gunTargets.Entities.ContainsKey(car),
+                "NPC gun targeting should include a hostile occupied closed car");
+            Note(failures, !gunTargets.Entities.ContainsKey(bikeDriver),
+                "NPC gun targeting should ignore the contained motorbike driver");
+            Note(failures, !gunTargets.Entities.ContainsKey(carDriver),
+                "NPC gun targeting should ignore the contained closed car driver");
+            Note(failures, !gunTargets.Entities.ContainsKey(friendlyBike),
+                "NPC gun targeting should ignore a vehicle with a friendly faction");
+
+            var meleeTargets = utility.GetEntities(blackboard, "NearbyMeleeTargets", bestOnly: false);
+            Note(failures, meleeTargets.Entities.ContainsKey(bike),
+                "NPC melee targeting should include a hostile occupied motorbike");
+            Note(failures, meleeTargets.Entities.ContainsKey(car),
+                "NPC melee targeting should include a hostile occupied closed car");
+            Note(failures, !meleeTargets.Entities.ContainsKey(friendlyBike),
+                "NPC melee targeting should ignore a vehicle with a friendly faction");
+
+            Note(failures, cars.TryEject((bike, entityManager.GetComponent<GrosseCarComponent>(bike)), bikeDriver, bikeDriver, skipDelay: true),
+                "motorbike driver was not ejected");
+            var afterEject = utility.GetEntities(blackboard, "NearbyGunTargets", bestOnly: false);
+            Note(failures, !afterEject.Entities.ContainsKey(bike),
+                "NPC gun targeting should ignore an empty motorbike");
+        });
+        Report(failures);
+    }
+
+    [Test]
     public async Task CanEjectEachPassengerAfterDelay()
     {
         var pair = Pair;
@@ -495,7 +698,7 @@ public sealed class GrosseCarTest : GameTest
             var driver = entityManager.SpawnEntity(DummyId, coords);
             Assert.That(cars.TryEnterSlot(driver, car, "driver", skipDelay: true), Is.True);
 
-            var hit = new DamageSpecifier { DamageDict = { ["Blunt"] = 250 } };
+            var hit = new DamageSpecifier { DamageDict = { ["Blunt"] = 500 } };
             Assert.That(damageable.TryChangeDamage(car, hit, ignoreResistances: true), Is.True);
 
             var component = entityManager.GetComponent<GrosseCarComponent>(car);

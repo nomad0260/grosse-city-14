@@ -34,6 +34,7 @@ using Content.Shared.Mobs.Components;
 using Content.Shared.Temperature.Components;
 using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
+using Content.Shared._Grosse.Cars; // Grosse-edit
 
 namespace Content.Server.NPC.Systems;
 
@@ -308,6 +309,16 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetHealthCon con:
             {
+                // Grosse-edit-start: vehicles have damage but no mob thresholds, so score remaining hull instead.
+                if (TryComp<GrosseCarComponent>(targetUid, out var car) &&
+                    TryComp(targetUid, out DamageableComponent? carDamage))
+                {
+                    var carHealth = _damageable.GetTotalDamage((targetUid, carDamage)).Float();
+                    var maxDamage = Math.Max(car.MaxDriveDamage, 1f);
+                    return Math.Clamp(1f - carHealth / maxDamage, 0.01f, 1f);
+                }
+                // Grosse-edit-end
+
                 if (!TryComp(targetUid, out DamageableComponent? damage) || !TryComp(targetUid, out MobThresholdsComponent? threshold))
                     return 0f;
 
@@ -343,6 +354,11 @@ public sealed partial class NPCUtilitySystem : EntitySystem
             }
             case TargetIsAliveCon:
             {
+                // Grosse-edit-start: a driven vehicle is a combat target even without MobState.
+                if (HasComp<GrosseCarComponent>(targetUid))
+                    return 1f;
+                // Grosse-edit-end
+
                 return _mobState.IsAlive(targetUid) ? 1f : 0f;
             }
             case TargetIsCritCon:

@@ -1,4 +1,4 @@
-﻿using Content.Shared._Grosse.Cars;
+﻿using Content.Shared._Grosse.Cars; // Grosse-edit
 using Content.Shared.Interaction;
 using Content.Shared.Vehicle.Components;
 
@@ -57,6 +57,7 @@ public abstract partial class SharedMouseRotatorSystem : EntitySystem
         // Allow the attached player, a vehicle operator, or the tank's gunner (or the driver, if that seat is empty).
         if (attached != target)
         {
+            // Grosse-edit-start: a tank gunner may rotate the turret they are aiming.
             if (TryComp<GrosseCarTurretComponent>(target, out var turret) &&
                 turret.Hull is { } hull &&
                 TryComp<GrosseCarJointComponent>(hull, out var joint))
@@ -64,11 +65,21 @@ public abstract partial class SharedMouseRotatorSystem : EntitySystem
                 if (!EntityManager.System<SharedGrosseCarJointSystem>().CanAim(attached, (hull, joint)))
                     return;
             }
+            // Grosse-edit-end
             else if (!TryComp<VehicleOperatorComponent>(attached, out var op) || op.Vehicle != target)
             {
                 return;
             }
         }
+
+        // Grosse-edit-start: locked riders ignore mouse rotation requests.
+        if (TryComp<GrosseCarRiderComponent>(target, out var rider) &&
+            TryComp<GrosseCarComponent>(rider.Car, out var car) &&
+            car.Ride.LockRiderRotation)
+        {
+            return;
+        }
+        // Grosse-edit-end
 
         if (!TryComp<MouseRotatorComponent>(target, out var rotator))
         {

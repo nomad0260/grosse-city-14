@@ -24,7 +24,8 @@
     access: [["Engineering"]]
   - type: Sprite
     drawdepth: OverMobs #grosse-edit
-    sprite: Structures/Power/apc.rsi
+    sprite: _Grosse/Structures/Wallmount/apc.rsi  #grosse-edit
+    offset: 0.0,0.2
     layers:
     - state: base
     - state: panel

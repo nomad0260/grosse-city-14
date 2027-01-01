@@ -154,14 +154,30 @@ public abstract partial class SharedVirtualItemSystem : EntitySystem
     /// </summary>
     public void TryOccupyHands(EntityUid blockingEnt, EntityUid user)
     {
+        TryOccupyHands(blockingEnt, user, count: null); // Grosse-edit
+    }
+
+    // Grosse-edit-start: vehicles can occupy only some of the driver's hands.
+    /// <summary>
+    /// Occupies up to <paramref name="count"/> hands with unremoveable virtual copies of <paramref name="blockingEnt"/>.
+    /// A null count occupies every hand.
+    /// </summary>
+    public void TryOccupyHands(EntityUid blockingEnt, EntityUid user, int? count)
+    {
+        var occupied = 0;
         foreach (var _ in _handsSystem.EnumerateHands(user))
         {
+            if (count is { } limit && occupied >= limit)
+                break;
+
             if (!TrySpawnVirtualItemInHand(blockingEnt, user, out var virtualItem, dropOthers: true, silent: true))
                 break;
 
             EnsureComp<UnremoveableComponent>(virtualItem.Value);
+            occupied++;
         }
     }
+    // Grosse-edit-end
 
     /// <summary>
     /// Scan the user's hands until we find the virtual entity, if the

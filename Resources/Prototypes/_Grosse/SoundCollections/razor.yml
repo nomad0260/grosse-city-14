@@ -1,0 +1,5 @@
+- type: soundCollection
+  id: TrainRazor
+  files:
+  - /Audio/_Grosse/Vehicles/razor_train_wheels_loop1.ogg
+  - /Audio/_Grosse/Vehicles/razor_train_wheels_loop2.ogg

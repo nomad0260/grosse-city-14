@@ -16,6 +16,9 @@
       collection: trashBagRustle
     storageInsertSound:
       collection: trashBagRustle
+  - type: ThrowInsertContainer
+    containerId: storagebase
+    probability: 0.67 #sixseven
   - type: UserInterface
     interfaces:
       enum.StorageUiKey.Key:
@@ -51,6 +54,9 @@
       collection: trashBagRustle
     storageInsertSound:
       collection: trashBagRustle
+  - type: ThrowInsertContainer
+    containerId: storagebase
+    probability: 0.67 #sixseven
   - type: UserInterface
     interfaces:
       enum.StorageUiKey.Key:
@@ -83,6 +89,9 @@
     noRot: true
     sprite: _Grosse/Structures/Furniture/trash-bin.rsi
     state: trash-bin
+  - type: ThrowInsertContainer
+    containerId: storagebase
+    probability: 0.67 #sixseven
   - type: InteractionOutline
   - type: Physics
   - type: Fixtures
