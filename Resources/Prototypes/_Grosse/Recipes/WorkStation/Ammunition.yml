@@ -1,0 +1,39 @@
+- type: workStationRecipe
+  id: CrossbowBolt
+  result: 
+    CrossbowBoltCartridge: 1
+  stacks:
+    MetalRod: 5
+
+- type: workStationRecipe
+  id: CartridgePistol
+  result: 
+    CartridgePistol: 5
+  stacks:
+    Steel: 2
+
+- type: workStationRecipe
+  id: CartridgeMagnum
+  result: 
+    CartridgeMagnum: 3
+  stacks:
+    Steel: 1
+  prototypes:
+    CrossbowBoltCartridge: 1
+
+- type: workStationRecipe
+  id: CartridgeRifleLight762x39
+  result: 
+    CartridgeRifleLight762x39: 5
+  stacks:
+    MetalRod: 1
+    Plasteel: 1
+
+- type: workStationRecipe
+  id: CartridgeRifleLight762x54
+  result: 
+    CartridgeRifleLight762x54: 5
+  stacks:
+    Plasteel: 1
+  prototypes:
+    GunPowderCMB: 1
