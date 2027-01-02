@@ -1,0 +1,55 @@
+- type: workStationRecipe
+  id: WeaponRevolverSelfmade
+  result: 
+    WeaponRevolverSelfmade: 1
+  stacks:
+    Steel: 2
+  prototypes:
+    ComponentWoodenBlank: 1
+  doAfter: 5
+
+- type: workStationRecipe
+  id: WeaponSubMachineGunSelfmadeC17
+  result: 
+    WeaponSubMachineGunSelfmadeC17: 1
+  stacks:
+    Steel: 5
+  prototypes:
+    WeaponRevolverSelfmade: 1
+  doAfter: 8
+
+- type: workStationRecipe
+  id: WeaponCrossbowC17
+  result: 
+    WeaponCrossbowC17: 1
+  stacks:
+    Steel: 5
+    MetalRodC17: 5
+  prototypes:
+    WeaponSubMachineGunSelfmadeC17: 1
+    ComponentWoodenBlank: 1
+    PowerCellCombineUnion17: 1
+  doAfter: 12
+
+- type: workStationRecipe
+  id: WeaponShotgunSelfmade
+  result: 
+    WeaponShotgunSelfmade: 1
+  stacks:
+    Steel: 5
+  prototypes:
+    WeaponShotgunSelfmadeMini: 1
+    ComponentWoodenBlank: 1
+  doAfter: 12
+
+- type: workStationRecipe
+  id: WeaponRifleSelfmadeAK
+  result: 
+    WeaponRifleSelfmadeAK: 1
+  stacks:
+    Steel: 5
+    WoodPlank: 4
+  prototypes:
+    WeaponRifleSelfmadeBoltAction: 1
+    ComponentWoodenBlank: 1
+  doAfter: 15

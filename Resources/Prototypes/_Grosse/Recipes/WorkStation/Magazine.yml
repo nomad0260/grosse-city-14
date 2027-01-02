@@ -1,0 +1,18 @@
+- type: workStationRecipe
+  id: MagazineSelfmadeSMGMagEmptyC17
+  result: 
+    MagazineSelfmadeSMGMagEmptyC17: 1
+  stacks:
+    Steel: 2
+    MetalRodC17: 4
+  doAfter: 2
+
+- type: workStationRecipe
+  id: MagazineRifleLightEmpty762x39
+  result: 
+    MagazineRifleLightEmpty762x39: 1
+  stacks:
+    Steel: 2
+    MetalRodC17: 1
+    Plastic: 2
+  doAfter: 2

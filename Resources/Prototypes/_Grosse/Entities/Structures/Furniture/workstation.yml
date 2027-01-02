@@ -45,12 +45,40 @@
   id: WorkStationC17
   parent: WorkStationBase
   name: верстак
-  description: Крутой стол.
+  description: Позволяет создавать различные вещи. Вы можете узнать рецепты в справочнике
   components:
   - type: Sprite
     sprite: _Grosse/Objects/Devices/workbench.rsi
     layers:
     - state: icon
+  - type: WorkStation
+    recipes:
+    - SmokingPipe
+    - CrossbowBolt
+    - CartridgePistol
+    - CartridgeRifleLight762x39
+    - CartridgeMagnum
+    - CartridgeRifleLight762x54
+    - MagazineSelfmadeSMGMagEmptyC17
+    - MagazineRifleLightEmpty762x39
+    - WeaponRevolverSelfmade
+    - WeaponSubMachineGunSelfmadeC17
+    - WeaponCrossbowC17
+    - WeaponShotgunSelfmade
+    - WeaponRifleSelfmadeAK
+    containerId: storagebase
+  - type: Storage
+    grid:
+    - 0,0,6,3
+    maxItemSize: Huge
+  - type: ContainerContainer
+    containers:
+      storagebase: !type:Container
+        ents: []
+  - type: UserInterface
+    interfaces:
+      enum.StorageUiKey.Key:
+        type: StorageBoundUserInterface
   - type: Destructible
     thresholds:
     - trigger:
@@ -79,6 +107,9 @@
     tags:
       - WorkBench
   - type: Appearance
+  - type: GuideHelp
+    guides:
+    - WorkStation
 
 - type: entity
   id: WorkStationDryerC17

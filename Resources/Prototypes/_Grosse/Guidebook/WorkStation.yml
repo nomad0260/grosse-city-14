@@ -1,0 +1,5 @@
+#Todo: Нормальный гайдбук как сделано для рецептов еды
+- type: guideEntry
+  id: WorkStation
+  name: guide-entry-work-station
+  text: "/ServerInfo/Grosse/Guidebook/WorkStation.xml"

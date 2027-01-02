@@ -1,0 +1,7 @@
+- type: workStationRecipe
+  id: SmokingPipe
+  result: 
+    SmokingPipe: 1
+  stacks:
+    WoodPlank: 1
+  doAfter: 1
