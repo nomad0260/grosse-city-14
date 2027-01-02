@@ -19,6 +19,9 @@ public sealed partial class WorkStationComponent : Component
     [DataField]
     public LocId CraftFailedPopup = "craft-failed";
 
+    /// <summary>
+    /// A container in which the crafting ingredients will be stored and used.
+    /// </summary>
     [DataField]
     public string ContainerId = "work_station_container";
 

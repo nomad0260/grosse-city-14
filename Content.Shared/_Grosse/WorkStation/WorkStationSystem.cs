@@ -1,4 +1,5 @@
 using Content.Shared.DoAfter;
+using Content.Shared.Popups;
 using Content.Shared.Stacks;
 using Content.Shared.Tag;
 using Content.Shared.Verbs;
@@ -13,6 +14,7 @@ public abstract partial class WorkStationSystem : EntitySystem
     [Dependency] private SharedContainerSystem _container = default!;
     [Dependency] private IPrototypeManager _prototypeManager = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private SharedPopupSystem _popup = default!;
 
     public override void Initialize()
     {
@@ -56,6 +58,7 @@ public abstract partial class WorkStationSystem : EntitySystem
 
         if (ent.Comp.DoAfter != null)
         {
+            // We don’t want any unforeseen consequences.
             _doAfter.Cancel(ent.Comp.DoAfter.Value);
             ent.Comp.DoAfter = null;
         }
@@ -73,7 +76,6 @@ public abstract partial class WorkStationSystem : EntitySystem
             {
                 if (!stacks.TryAdd(stack.StackTypeId, stack.Count))
                     stacks[stack.StackTypeId] += stack.Count;
-                continue;
             }
 
             if (TryComp<TagComponent>(contained, out var tag))
@@ -96,7 +98,10 @@ public abstract partial class WorkStationSystem : EntitySystem
         var recipe = GetRecipe(ent.Comp.Recipes, prototypes, tags, stacks);
 
         if (recipe == null)
+        {
+            _popup.PopupClient(Loc.GetString(ent.Comp.CraftFailedPopup), user, user, PopupType.Medium);
             return;
+        }
 
         _doAfter.TryStartDoAfter(new DoAfterArgs(EntityManager, user, recipe.DoAfter, new CraftCompleteEvent(recipe), ent, ent)
         {
@@ -119,6 +124,7 @@ public abstract partial class WorkStationSystem : EntitySystem
         {
             var recipe = _prototypeManager.Index(recipeId);
 
+            // Check that all the items are present in the required quantity.
             if (recipe.Ingredients.Prototypes.All(i => prototypes.ContainsKey(i.Key) && prototypes[i.Key] >= i.Value) &&
                recipe.Ingredients.Tags.All(i => tags.ContainsKey(i.Key) && tags[i.Key] >= i.Value) &&
                recipe.Ingredients.Stacks.All(i => stacks.ContainsKey(i.Key) && stacks[i.Key] >= i.Value))

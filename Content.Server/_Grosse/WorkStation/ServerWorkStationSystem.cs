@@ -27,6 +27,7 @@ public sealed partial class ServerWorkStationSystem : WorkStationSystem
             }
         }
 
+        // Remove ingredients
         foreach (var (stack, count) in recipe.Ingredients.Stacks)
         {
             var curCount = count;
