@@ -18,6 +18,7 @@ public abstract partial class WorkStationSystem : EntitySystem
     {
         base.Initialize();
         SubscribeLocalEvent<WorkStationComponent, ComponentInit>(OnInit);
+        SubscribeLocalEvent<WorkStationComponent, MapInitEvent>(OnMapInit);
         SubscribeLocalEvent<WorkStationComponent, GetVerbsEvent<Verb>>(OnVerb);
         SubscribeLocalEvent<WorkStationComponent, EntRemovedFromContainerMessage>(OnRemovedFromContainer);
         SubscribeLocalEvent<WorkStationComponent, CraftCompleteEvent>(OnCraftComplete);
@@ -26,7 +27,9 @@ public abstract partial class WorkStationSystem : EntitySystem
     private void OnInit(Entity<WorkStationComponent> ent, ref ComponentInit args)
     {
         ent.Comp.Storage = _container.EnsureContainer<Container>(ent, ent.Comp.ContainerId);
-
+    }
+    private void OnMapInit(Entity<WorkStationComponent> ent, ref MapInitEvent args)
+    {
         ent.Comp.Recipes = ent.Comp.Recipes.OrderByDescending(x => _prototypeManager.Index(x).IngredientCount()).ToList();
     }
 
