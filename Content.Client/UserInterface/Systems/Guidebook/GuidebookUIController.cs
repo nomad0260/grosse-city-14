@@ -16,6 +16,7 @@ using static Robust.Client.UserInterface.Controls.BaseButton;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
+using Content.Shared._Grosse.Prototypes; // Grosse-new-guidebook
 
 namespace Content.Client.UserInterface.Systems.Guidebook;
 
@@ -182,7 +183,10 @@ public sealed partial class GuidebookUIController : UIController, IOnStateEntere
 
         if (guides == null)
         {
-            guides = _prototypeManager.EnumeratePrototypes<GuideEntryPrototype>()
+            // Grosse-new-guidebook-edit
+            //guides = _prototypeManager.EnumeratePrototypes<GuideEntryPrototype>()
+            //    .ToDictionary(x => new ProtoId<GuideEntryPrototype>(x.ID), x => (GuideEntry) x);
+            guides = _prototypeManager.EnumerateGrosse<GuideEntryPrototype>()
                 .ToDictionary(x => new ProtoId<GuideEntryPrototype>(x.ID), x => (GuideEntry) x);
         }
         else if (includeChildren)

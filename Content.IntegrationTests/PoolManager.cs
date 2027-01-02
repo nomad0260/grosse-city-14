@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Reflection;
 using Content.IntegrationTests.Pair;
+using Content.Shared._Grosse.Prototypes;
 using Content.Shared.CCVar;
 using Robust.UnitTesting;
 
@@ -99,6 +100,7 @@ public sealed class ContentPoolManager : PoolManager<TestPair>
 
     public override void Startup(params Assembly[] extraAssemblies)
     {
+        GrossePrototypeExtensions.FilterGrosse = false;
         DefaultCvars.AddRange(PoolManager.TestCvars);
 
         var shared = extraAssemblies
